@@ -1,0 +1,1 @@
+### Architettura generale del sistema (MPICH)

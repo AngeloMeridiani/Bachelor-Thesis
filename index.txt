@@ -1,0 +1,59 @@
+INTRODUZIONE
+1) Motivazioni
+2) Cos'è MPI?
+3) Perché MPICH?
+4) Architettura generale del sistema (MPICH)
+
+Stato dell'arte: L'Algoritmo BINE
+1) Cos'è l'algoritmo BINE? 
+2) Vantaggi rispetto all'algoritmo binomiale tradizionale
+3) Come funziona l'algoritmo BINE?
+4) Architettura BINE
+
+IMPLEMENTAZIONE
+1) Broadcast e Reduce
+    - Spiegazione generale delle collettive
+    - Descrizione delle modifiche effettuate per ottimizzarle
+    - Gestione dei buffer in place e dei datatype non builtin
+2) Scatter e Gather
+    - Spiegazione generale delle collettive
+    - Descrizione delle modifiche effettuate per ottimizzarle
+    - Gestione dei buffer in place e dei datatype non builtin
+3) Allgather
+    - Spiegazione generale della collettiva
+    - Descrizione delle modifiche effettuate per ottimizzarla
+    - Gestione dei buffer in place e dei datatype non builtin
+4) Reduce-scatter
+    - Spiegazione generale della collettiva
+    - Descrizione delle modifiche effettuate per ottimizzarla
+    - Gestione dei buffer in place e dei datatype non builtin
+5) Allreduce
+    - Spiegazione generale della collettiva
+    - Descrizione delle modifiche effettuate per ottimizzarla
+    - Gestione dei buffer in place e dei datatype non builtin
+6) Alltoall
+    - Spiegazione generale della collettiva
+    - Descrizione delle modifiche effettuate per ottimizzarla
+    - Gestione dei buffer in place e dei datatype non builtin
+
+TEST E BENCHMARK
+1) Spiegazione generale del sistema di benchmark (Test eseguiti su Leonardo Supercomputer di Cineca)
+2) Risultati dei test (Vari grafici) 
+    2.1) Evidenziare il miglioramento delle performance (almeno uno per implementazione).
+
+CONCLUSIONE + LAVORI FUTURI
+    - Estendere le implementazioni per funzionare 
+      anche per un numero di processi diverso da potenza di 2. 
+    - Sfruttare i device di rete (per esempio InfiniBand)
+    - Implementare l'algoritmo anche per collettive non bloccanti (Uso del framework TSP).
+
+RIFERIMENTI (Bibliografia)
+
+APPENDICE (se necessario)
+    - Architettura MPICH
+    - TSP
+
+RINGRAZIAMENTI (forse)
+    - Mi sa tocca citare Cineca
+
+FINE
