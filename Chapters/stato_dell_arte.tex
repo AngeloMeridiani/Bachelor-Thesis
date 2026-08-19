@@ -1,0 +1,65 @@
+\chapter{Stato dell'arte: L'Algoritmo BINE}
+\section{Cos'è l'algoritmo BINE?}
+\section{Vantaggi rispetto all'algoritmo binomiale tradizionale}
+\section{Come funziona l'algoritmo BINE?}
+
+\begin{figure}[htpb]
+\centering
+\begin{tabular}{cc}
+\begin{tikzpicture}[
+  level distance=1.5cm,
+  level 1/.style={sibling distance=2.5cm},
+  level 2/.style={sibling distance=1.5cm},
+  every node/.style = {
+    shape=circle, 
+    draw, 
+    thick, 
+    fill=blue!10,
+    minimum size=0.8cm
+  },
+  edge from parent/.style={draw, thick, -latex}
+]
+\node {0}
+  child { node {4}
+    child { node {6} 
+      child { node {7} }
+    }
+    child { node {5} }
+  }
+  child { node {2}
+    child { node {3} }
+  }
+  child { node {1} };
+\end{tikzpicture}
+&
+\begin{tikzpicture}[
+  level distance=1.5cm,
+  level 1/.style={sibling distance=1.8cm},
+  level 2/.style={sibling distance=0.9cm},
+  every node/.style = {
+    shape=circle, 
+    draw, 
+    thick, 
+    fill=green!10,
+    minimum size=0.8cm
+  },
+  edge from parent/.style={draw, thick, -latex}
+]
+\node {0}
+  child { node {4}
+    child { node {5} }
+    child { node {6} }
+    child { node {7} }
+  }
+  child { node {1} }
+  child { node {2} }
+  child { node {3} };
+\end{tikzpicture} \\
+\\
+\textbf{(a) Binomiale Classico} & \textbf{(b) Albero BINE (Topology-Aware)}
+\end{tabular}
+\caption{Confronto logico tra l'albero binomiale classico e un possibile albero BINE (8 processi divisi su 2 nodi).}
+\label{fig:bine_comparison}
+\end{figure}
+
+\section{Architettura BINE}

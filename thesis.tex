@@ -2,7 +2,7 @@
 % !TeX program = pdflatex
 % !TeX spellcheck = it_IT
 
-\documentclass[binding=0.6cm, oneside, noexaminfo]{sapthesis}
+\documentclass[binding=0.6cm, italian, oneside, noexaminfo]{sapthesis}
 
 
 \usepackage[T1]{fontenc}
@@ -13,8 +13,9 @@
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{color}
+\usepackage{xcolor}
 \definecolor{gray}{gray}{0.4}
-\definecolor{sfondoblu}{rgb}{0.94,0.97,1}
+\definecolor{sfondoblu}{RGB}{51,117,166}
 \usepackage{curve2e}
 \usepackage{listings}
 \usepackage{tikz}
@@ -29,10 +30,19 @@
 	morekeywords={submitdate, cycle,  courseorganizer, AcademicYear, copyyear, Faculty, course, PhDorganizer, IDnumber, advisor, coadvisor, examdate, examiner, authoremail, frontmatter, mainmatter, maketitle, tableofcontents, chapter, appendix, backmatter, dedication, selectlanguage, tutor, tutorcoord, thesistype, customdirectorlabel, schoolname, schooladdress, schoolwebsite, schoolprincipal, phantomsection, director, hypersetup},
 	columns=flexible
 }
+\lstdefinestyle{C} {
+    backgroundcolor=\color{sfondoblu},
+    basicstyle=\ttfamily\small,
+    frame=single,
+    framerule=0.4pt,
+    columns=fullflexible,
+    breaklines=true,
+    breakatwhitespace=false,
+    keepspaces=true,
+    showstringspaces=false
+}
 
 \definecolor{sapred}{rgb}{0.5098039,0.1411765,0.2}
-
-\usepackage{multicol}
 
 \usepackage[english]{babel}
 \usepackage[bookmarks=true,hyperfootnotes=false]{hyperref}
@@ -48,9 +58,14 @@
 			pdfkeywords={thesis, sapienza, roma, university}
 }
 
+% \examdate{}
+% \examiner{}
+% \examiner{}
+% \examiner{}
+
 \title{Implementation of the BINE tree Algorithm in MPICH}
 \author{Angelo Meridiani}
-\authoremail{meridiani.2108333@studenti.uniroma1.it} 
+\authoremail{meridiani.2108333@studenti.uniroma1.it}
 \IDnumber{2108333}
 \course{Informatica}
 \courseorganizer{Facolt\`a di Ingegneria dell'informazione, informatica e statistica}
@@ -58,6 +73,8 @@
 \advisor{Prof. De Sensi}
 \copyyear{2026}
 \thesistype{Bachelor's Thesis}
+
+\versiondate{\today}
 
 % degree
   \providecommand{\degree}{\mbox{\textdegree}}
@@ -109,240 +126,29 @@
 \frontmatter
 \maketitle
 
-\chapter*{Abstract}
-% TODO: Inserire qui il testo dell'abstract
+\input{Chapters/ringraziamenti}
+
+\begin{abstract}
+    Questo è il riassunto della tesi (circa 10 righe)
+\end{abstract}
 
 \tableofcontents
 \clearpage
 
 \mainmatter
-\chapter{Introduzione}
-\section{Motivazioni}
 
-    Negli ultimi anni, lo sviluppo tecnologico si è scontrato con limiti fisici e termici insormontabili. 
-    Questa barriera rende sempre più difficile, se non impossibile,
-    continuare ad aumentare le frequenze operative e le prestazioni dei singoli core—un fenomeno noto in letteratura come \textbf{Power Wall}.
+\input{Chapters/introduzione}
 
-    Di conseguenza, la crescita prestazionale dei moderni supercomputer non può più fare affidamento 
-    esclusivamente sull'aumento della velocità di clock (il cosiddetto approccio \emph{scale-up}).
-    Diventa quindi necessario abbracciare appieno il paradigma del \textbf{calcolo distribuito} (\emph{scale-out}), dove migliaia di nodi collaborano per risolvere problemi complessi.
+\input{Chapters/stato_dell_arte}
 
-\section{Cos'è MPI?}
-    MPI (Message Passing Interface) è lo standard \emph{de facto} per il calcolo distribuito e definisce le operazioni 
-    punto-punto e collettive usate per la comunicazione tra i processi in esecuzione su uno o più nodi, in modo efficiente e portabile.
-\begin{figure}[htpb]
-\centering
-\begin{tikzpicture}[
-    % Definisco gli stili per i nodi (processi e blocchi di dati)
-    process/.style={rectangle, draw, thick, rounded corners=2pt, minimum width=1cm, minimum height=0.6cm, fill=blue!10},
-    data/.style={rectangle, draw, minimum width=0.6cm, minimum height=0.6cm, fill=orange!30},
-    arrow/.style={-latex, thick}
-]
+\input{Chapters/implementazione}
 
-% ==============================
-% 1. ESEMPIO: BROADCAST
-% ==============================
-\node at (0.5, 3) {\textbf{MPI\_Bcast}};
+\input{Chapters/test_e_benchmark}
 
-% --- Situazione Iniziale (Sinistra) ---
-\node[process] (P0_b) at (-2, 2) {P0};
-\node[process] (P1_b) at (-2, 1) {P1};
-\node[process] (P2_b) at (-2, 0) {P2};
-\node[process] (P3_b) at (-2, -1) {P3};
-\node[data] at (-1.2, 2) {A}; % Solo P0 ha il dato A
-
-% --- Freccia di transizione ---
-\draw[arrow] (-0.3, 0.5) -- (1.3, 0.5);
-
-% --- Situazione Finale (Destra) ---
-\node[process] (P0_a) at (2, 2) {P0};
-\node[process] (P1_a) at (2, 1) {P1};
-\node[process] (P2_a) at (2, 0) {P2};
-\node[process] (P3_a) at (2, -1) {P3};
-% Ora tutti hanno il dato A
-\node[data] at (2.8, 2) {A};
-\node[data] at (2.8, 1) {A};
-\node[data] at (2.8, 0) {A};
-\node[data] at (2.8, -1) {A};
-
-
-% ==============================
-% 2. ESEMPIO: SCATTER
-% ==============================
-% Lo sposto più a destra (x = 7) per metterli affiancati
-\node at (7.5, 3) {\textbf{MPI\_Scatter}};
-
-% --- Situazione Iniziale (Sinistra) ---
-\node[process] (S_P0_b) at (5, 2) {P0};
-\node[process] (S_P1_b) at (5, 1) {P1};
-\node[process] (S_P2_b) at (5, 0) {P2};
-\node[process] (S_P3_b) at (5, -1) {P3};
-
-% P0 ha un array di dati (A, B, C, D)
-\node[data] (d1) at (5.8, 2) {A};
-\node[data, anchor=west] (d2) at (d1.east) {B};
-\node[data, anchor=west] (d3) at (d2.east) {C};
-\node[data, anchor=west] (d4) at (d3.east) {D};
-
-% --- Freccia di transizione ---
-\draw[arrow] (7.2, 0.5) -- (8.3, 0.5);
-
-% --- Situazione Finale (Destra) ---
-\node[process] (S_P0_a) at (9, 2) {P0};
-\node[process] (S_P1_a) at (9, 1) {P1};
-\node[process] (S_P2_a) at (9, 0) {P2};
-\node[process] (S_P3_a) at (9, -1) {P3};
-
-% I dati sono stati distribuiti
-\node[data] at (9.8, 2) {A};
-\node[data] at (9.8, 1) {B};
-\node[data] at (9.8, 0) {C};
-\node[data] at (9.8, -1) {D};
-
-\end{tikzpicture}
-\caption{Rappresentazione logica di due operazioni collettive in MPI. A sinistra il Broadcast distribuisce una copia dello stesso dato a tutti i processi, a destra lo Scatter partiziona un array inviandone un blocco a ciascun processo.}
-\label{fig:mpi_collectives}
-\end{figure}
-
-\section{Perché MPICH?}
-
-    E' una delle implementazioni più diffuse di MPI, sviluppata da Argonne National Laboratory. 
-    Nel 2024 MPICH ha ricevuto il premio \textbf{\textit{2024 ACM Software System Award}}, dall'\textbf{\textit{Association for Computing Machinery}}, 
-    che riconosce il contributo che Argonne ha dato nel campo del calcolo ad alte prestazioni.
-
-\section{Architettura generale del sistema (MPICH)}
-
-\chapter{Stato dell'arte: L'Algoritmo BINE}
-\section{Cos'è l'algoritmo BINE?}
-\section{Vantaggi rispetto all'algoritmo binomiale tradizionale}
-\section{Come funziona l'algoritmo BINE?}
-
-\begin{figure}[htpb]
-\centering
-\begin{tabular}{cc}
-\begin{tikzpicture}[
-  level distance=1.5cm,
-  level 1/.style={sibling distance=2.5cm},
-  level 2/.style={sibling distance=1.5cm},
-  every node/.style = {
-    shape=circle, 
-    draw, 
-    thick, 
-    fill=blue!10,
-    minimum size=0.8cm
-  },
-  edge from parent/.style={draw, thick, -latex}
-]
-\node {0}
-  child { node {4}
-    child { node {6} 
-      child { node {7} }
-    }
-    child { node {5} }
-  }
-  child { node {2}
-    child { node {3} }
-  }
-  child { node {1} };
-\end{tikzpicture}
-&
-\begin{tikzpicture}[
-  level distance=1.5cm,
-  level 1/.style={sibling distance=1.8cm},
-  level 2/.style={sibling distance=0.9cm},
-  every node/.style = {
-    shape=circle, 
-    draw, 
-    thick, 
-    fill=green!10,
-    minimum size=0.8cm
-  },
-  edge from parent/.style={draw, thick, -latex}
-]
-\node {0}
-  child { node {4}
-    child { node {5} }
-    child { node {6} }
-    child { node {7} }
-  }
-  child { node {1} }
-  child { node {2} }
-  child { node {3} };
-\end{tikzpicture} \\
-\\
-\textbf{(a) Binomiale Classico} & \textbf{(b) Albero BINE (Topology-Aware)}
-\end{tabular}
-\caption{Confronto logico tra l'albero binomiale classico e un possibile albero BINE (8 processi divisi su 2 nodi).}
-\label{fig:bine_comparison}
-\end{figure}
-
-\section{Architettura BINE}
-
-\chapter{Implementazione}
-
-\section{Gestione comune dei buffer in place e dei datatype non builtin}
-\section{Descrizione delle modifiche applicate}
-
-\clearpage
-\section{Broadcast e Reduce}
-
-\clearpage
-\section{Scatter e Gather}
-
-\clearpage
-\section{Allgather}
-
-\clearpage
-\section{Reduce-scatter}
-
-\clearpage
-\section{Allreduce}
-
-\clearpage
-\section{Alltoall}
-
-\chapter{Test e Benchmark}
-\section{Metodologia e setup sperimentale}
-
-    Test eseguiti su Leonardo Supercomputer di Cineca:
-
-\section{Risultati dei test}
-    Di seguito vengono presentati i grafici relativi ai benchmark eseguiti per valutare le prestazioni delle operazioni collettive.
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.9\textwidth]{images/allgather_16_int32_2026_07_27___18_09_45_se_barplot.pdf}
-    \caption{Risultati per l'operazione Allgather.}
-    \label{fig:allgather_barplot}
-\end{figure}
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.9\textwidth]{images/allreduce_16_int32_2026_08_02___23_01_18_se_barplot.pdf}
-    \caption{Risultati per l'operazione Allreduce.}
-    \label{fig:allreduce_barplot}
-\end{figure}
-
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.9\textwidth]{images/boxplot.pdf}
-    \caption{Boxplot riassuntivo delle misurazioni.}
-    \label{fig:boxplot}
-\end{figure}
-
-\chapter{Conclusione e Lavori Futuri}
-\section{Conclusioni}
-\section{Sviluppi futuri}
-\begin{itemize}
-    \item Estendere le implementazioni per funzionare anche per un numero di processi diverso da potenza di 2.
-    \item Sfruttare i device di rete (per esempio InfiniBand).
-    \item Implementare l'algoritmo anche per collettive non bloccanti (Uso del framework TSP).
-\end{itemize}
-
-\chapter*{ACKNOWLEDGMENT}
+\input{Chapters/conclusione}
 
 \backmatter
-\clearpage
+\cleardoublepage
 \phantomsection
 \addcontentsline{toc}{chapter}{\bibname}
 \nocite{*}
