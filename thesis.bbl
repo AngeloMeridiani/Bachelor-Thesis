@@ -1,4 +1,9 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
+
+\bibitem{cineca_leonardo_system}
+{CINECA}.
+\newblock {Leonardo HPC System Architecture}, 2026.
+\newblock Accessed: 2026-08-20.
 
 \bibitem{leonardo_cineca}
 {CINECA Supercomputing Centre, SuperComputing Applications and Innovation
@@ -20,6 +25,32 @@ William Gropp, Ewing Lusk, Nathan Doss, and Anthony Skjellum.
 \newblock A high-performance, widely portable mpi implementation.
 \newblock {\em Parallel computing}, 22(6):789--828, 1996.
 
+\bibitem{MPICH}
+William Gropp, Ewing~(Rusty) Lusk, Rajeev Thakur, Pavan Balaji, Thomas Gillis,
+  Yanfei Guo, Rob Latham, Ken Raffenetti, and Hui Zhou.
+\newblock Mpich.
+\newblock [Computer Software] \url{https://doi.org/10.11578/dc.20200514.13},
+  jun 2023.
+
+\bibitem{10.1177/10943420241311608}
+Yanfei Guo, Ken Raffenetti, Hui Zhou, Pavan Balaji, Min Si, Abdelhalim Amer,
+  Shintaro Iwasaki, Sangmin Seo, Giuseppe Congiu, Robert Latham, Lena Oden,
+  Thomas Gillis, Rohit Zambre, Kaiming Ouyang, Charles Archer, Wesley Bland,
+  Jithin Jose, Sayantan Sur, Hajime Fujita, Dmitry Durnov, Michael Chuvelev,
+  Gengbin Zheng, Alex Brooks, Sagar Thapaliya, Taru Doodi, Maria Garazan, Steve
+  Oyanagi, Marc Snir, and Rajeev Thakur.
+\newblock Preparing mpich for exascale.
+\newblock {\em Int. J. High Perform. Comput. Appl.}, 39(2):283–305, March
+  2025.
+
+\bibitem{10.1177/10943420241263544}
+Michael Heroux, Hui Zhou, Ken Raffenetti, Yanfei Guo, Thomas Gillis, Robert
+  Latham, and Rajeev Thakur.
+\newblock Designing and prototyping extensions to the message passing interface
+  in mpich.
+\newblock {\em Int. J. High Perform. Comput. Appl.}, 38(5):527–545, September
+  2024.
+
 \bibitem{ma2011process}
 Teng Ma, Thomas Herault, George Bosilca, and Jack~J Dongarra.
 \newblock Process distance-aware adaptive mpi collective communications.
@@ -31,6 +62,13 @@ Teng Ma, Thomas Herault, George Bosilca, and Jack~J Dongarra.
 {MPI Forum}.
 \newblock {\em {MPI}: A Message-Passing Interface Standard Version 4.0}.
 \newblock High Performance Computing Center Stuttgart (HLRS), 2021.
+
+\bibitem{11520486}
+Saverio Pasqualoni, Tommaso Bonato, Lorenzo Piarulli, Torsten Hoefler, Marco
+  Canini, and Daniele De~Sensi.
+\newblock Pico: Performance insights for collective operations.
+\newblock In {\em ISC High Performance 2026 Research Paper Proceedings (41st
+  International Conference)}, pages 1--14, 2026.
 
 \bibitem{bine2025}
 Daniele~De Sensi, Saverio Pasqualoni, Lorenzo Piarulli, Tommaso Bonato, Seydou

@@ -1,8 +1,26 @@
-\chapter{Conclusione e Lavori Futuri}
-\section{Conclusioni}
-\section{Sviluppi futuri}
-\begin{itemize}
-    \item Estendere le implementazioni per funzionare anche per un numero di processi diverso da potenza di 2.
-    \item Sfruttare i device di rete (per esempio InfiniBand).
-    \item Implementare l'algoritmo anche per collettive non bloccanti (Uso del framework TSP).
-\end{itemize}
+\chapter{Conclusione}
+
+    \section{Valutazione generale delle performance su Leonardo}
+    \begin{figure}[H]
+        \centering  
+        \includegraphics[width=\textwidth]{images/boxplot.pdf}
+        \caption{Boxplot riassuntivo delle misurazioni.}
+        \label{fig:boxplot}
+    \end{figure}
+
+    % sezione da inserire se accettano la PR
+
+    Un ultimo passo dopo l'integrazione degli algoritmi nella libreria consisterà nell'integrarli nelle euristiche di 
+    selezione da parte dei revisori dell'Argonne National Laboratory, 
+    così che vengano scelti in totale autonomia anche senza specificare apposite CVAR.
+
+\chapter{Sviluppi Futuri}
+
+    Nonostante gli ottimi risultati raggiunti, è possibile estendere ulteriormente il contributo alla libreria MPICH. 
+    Tra i principali sviluppi futuri vi è l'estensione delle implementazioni per supportare nativamente 
+    un numero di processi non strettamente pari a una potenza di due, ampliandone così i casi d'uso generali. 
+    Inoltre, un passo fondamentale consiste nell'implementazione dell'algoritmo per le collettive non bloccanti sfruttando 
+    il framework TSP di MPICH (i cui dettagli sono approfonditi in Appendice). 
+    Il framework TSP, infatti, modella le dipendenze delle operazioni tramite un Directed Acyclic Graph (DAG) in grado di interfacciarsi a 
+    bassissimo livello con l'hardware: questo permette di schedulare e passare i dati direttamente alla scheda di rete (es. dispositivi InfiniBand). 
+    Un simile approccio consentirebbe un offloading quasi totale delle comunicazioni, massimizzando l'overlap tra calcolo e rete e sfruttando a pieno le potenzialità dei supercomputer moderni.

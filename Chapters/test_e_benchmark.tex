@@ -2,27 +2,54 @@
 \section{Metodologia e setup sperimentale}
 
     Test eseguiti su Leonardo Supercomputer di Cineca:
-
-\section{Risultati dei test}
-    Di seguito vengono presentati i grafici relativi ai benchmark eseguiti per valutare le prestazioni delle operazioni collettive.
-
-\begin{figure}[htpb]
+    \begin{table}[htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{images/allgather_16_int32_2026_07_27___18_09_45_se_barplot.pdf}
-    \caption{Risultati per l'operazione Allgather.}
-    \label{fig:allgather_barplot}
-\end{figure}
+    \caption{\textbf{Specifiche hardware e software del setup sperimentale sul Cineca Leonardo (\#12 Top500) \cite{cineca_leonardo_system}.}}
+    \label{tab:setup_sperimentale_hardware}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Componente} & \textbf{Specifiche (Modulo DCGP)} \\
+        \midrule
+        \textbf{Sistema Operativo} & Red Hat Enterprise Linux 8.7 (Ootpa) \\
+        \textbf{Nodi di calcolo} & 1536 nodi \\
+        \textbf{CPU per nodo} & 2 $\times$ 56-core Intel Xeon Platinum 8480+ CPU, 2.0 GHz (SapphireRapids) \\
+        \textbf{RAM per nodo} & 512 GB \\
+        \textbf{Rete Interna} & 200G HDR Infiniband Dragonfly+ \\
+        \textbf{Job Scheduler} & SLURM 22.05 \\
+        \bottomrule
+    \end{tabular}
+    \end{table}
 
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.9\textwidth]{images/allreduce_16_int32_2026_08_02___23_01_18_se_barplot.pdf}
-    \caption{Risultati per l'operazione Allreduce.}
-    \label{fig:allreduce_barplot}
-\end{figure}
+    \begin{table}[htbp]
+        \centering
+    \caption{\textbf{Specifiche software della libreria usata (MPICH).}}
+    \label{tab:setup_sperimentale_software}
+    \begin{tabular}{lll}
+            \toprule
+            \textbf{Componente} & \textbf{Nome Componente} & \textbf{Versione} \\
+            \midrule
+            \textbf{Libreria} & MPICH & 5.0.0b1 \\
+            \textbf{Compilatore} & \texttt{mpicc} & GCC 14.2.0 \\
+            \textbf{Esecutore} & \texttt{mpiexec} & HYDRA 5.0.0b1 \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
 
-\begin{figure}[htpb]
-    \centering
-    \includegraphics[width=0.9\textwidth]{images/boxplot.pdf}
-    \caption{Boxplot riassuntivo delle misurazioni.}
-    \label{fig:boxplot}
-\end{figure}
+    Per la corretta esecuzione dei test è stato usato il framework PICO 
+    (Performance Insights for Collective Operations) \cite{11520486},
+    che permette di facilitare la configurazione dell'esecuzione, l'esecuzione stessa dei test 
+    e la generazione dei grafici delle performance, automatizzando parte del lavoro.
+
+    \subsection{Contributo a PICO}
+        Il nostro contributo a MPICH ha portato ad un caso di molteplici implementazioni per lo stesso algoritmo,
+        che ha portato e implementare una nuova CVAR in MPICH per selezionare la sub-implementation.
+        PICO prima permetteva di selezionare solo una CVAR, dunque è stata aggiunto un nuovo campo nella configurazione json,
+        chiamato \texttt{bine\_imp}, per selezionare la sotto-implementazione 
+        dell'algoritmo \texttt{bine} delle collettive \texttt{allgather} e \texttt{reduce\_scatter}.
+
+        \begin{figure}[H]
+            \centering 
+            \caption{Esempio di CVAR per la chiamata \texttt{MPI\_Allgather} (variabile d'ambiente per selezionare l'algoritmo in MPICH).} 
+            \texttt{MPICH\_CVAR\_ALLGATHER\_INTRA\_ALGORITHM=bine}\\
+            \texttt{MPICH\_CVAR\_ALLGATHER\_BINE\_TYPE=permute}
+        \end{figure}

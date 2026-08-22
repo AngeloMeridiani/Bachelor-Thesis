@@ -1,22 +1,89 @@
 \chapter{Implementazione}
 
-\section{Gestione comune dei buffer in place e dei datatype non builtin}
-\section{Descrizione delle modifiche applicate}
+% placeholder per avere il blocco per il codice a portata di mano
 
-\clearpage
+\begin{lstlisting}[language=C]
+int MPI_Bcast(void *buffer, int count, int root) {
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+    // Esempio logica di invio semplificata
+    if (rank == root) {
+        for (int step = 0; step < size; step++) {
+            if (rank != step) {
+                MPI_Send(buffer, count, MPI_INT, step, 0, MPI_COMM_WORLD);
+            }
+        }
+    } else {
+        MPI_Recv(buffer, count, MPI_INT, root, 0, MPI_COMM_WORLD, NULL);
+    }
+    return MPI_SUCCESS;
+}
+\end{lstlisting}
+
+% placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Algoritmo di Broadcast (Semplificato)}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}
+
+\section{Porting e Ottimizazioni}
+
+    In questa sezione introduttiva conviene spiegare a parole invece
+    di inserire un blocco di pseudocodice.
+
+    \begin{table}[H]
+        \centering
+        \caption{Confronto tra API standard e funzioni MPICH}
+        \begin{tabular}{ll}
+            \toprule
+            \textbf{Placeholder} & \textbf{Funzione MPICH} \\
+            \midrule
+            \texttt{MPI\_Send} & \texttt{MPIC\_Send} \\
+            \texttt{MPI\_Recv} & \texttt{MPIC\_Recv} \\
+            \texttt{memcpy} & \texttt{MPIR\_Localcopy} \\
+            \texttt{malloc} & \texttt{MPIR\_CHKLMEM\_MALLOC} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+
 \section{Broadcast e Reduce}
 
-\clearpage
+    Entrambe le collettive presentano due implementazioni:
+    una per piccoli messaggi, basata sulla latenza, e una per grandi messaggi, basata sulla larghezza di banda.
+
 \section{Scatter e Gather}
 
-\clearpage
-\section{Allgather}
+\section{Allgather e Reduce-scatter}
 
-\clearpage
-\section{Reduce-scatter}
+    \begin{figure}[htpb]
+        \centering
+        \includegraphics[width=\textwidth]{images/allgather_16_int32_2026_07_27___18_09_45_se_barplot.pdf}
+        \caption{Risultati per l'operazione Allgather.}
+        \label{fig:allgather_barplot}
+    \end{figure}
 
-\clearpage
 \section{Allreduce}
 
-\clearpage
+    \begin{figure}[htpb]
+        \centering
+        \includegraphics[width=\textwidth]{images/allreduce_16_int32_2026_08_02___23_01_18_se_barplot.pdf}
+        \caption{Risultati per l'operazione Allreduce.}
+        \label{fig:allreduce_barplot}
+    \end{figure}
+
 \section{Alltoall}

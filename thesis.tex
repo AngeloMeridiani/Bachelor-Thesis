@@ -12,7 +12,10 @@
 \usepackage[varg,cmintegrals,cmbraces]{newtxmath}
 \usepackage{microtype}
 \usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
 \usepackage{color}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
 \usepackage{xcolor}
 \definecolor{gray}{gray}{0.4}
 \definecolor{sfondoblu}{RGB}{51,117,166}
@@ -121,6 +124,11 @@
 \usepackage{titlesec}
 \titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter.\quad}{0pt}{}
 
+\makeatletter
+\renewcommand{\fnum@algocf}{\AlCapSty{\AlCapNameSty{}}}
+\makeatother
+\SetAlgoCaptionSeparator{}
+
 \begin{document}
 
 \frontmatter
@@ -129,7 +137,7 @@
 \input{Chapters/ringraziamenti}
 
 \begin{abstract}
-    Questo è il riassunto della tesi (circa 10 righe)
+    Questo è il riassunto della tesi (circa 6-7 righe).
 \end{abstract}
 
 \tableofcontents
@@ -141,9 +149,9 @@
 
 \input{Chapters/stato_dell_arte}
 
-\input{Chapters/implementazione}
-
 \input{Chapters/test_e_benchmark}
+
+\input{Chapters/implementazione}
 
 \input{Chapters/conclusione}
 

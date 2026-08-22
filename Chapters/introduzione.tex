@@ -2,16 +2,23 @@
 \section{Motivazioni}
 
     Negli ultimi anni, lo sviluppo tecnologico si è scontrato con limiti fisici e termici insormontabili. 
-    Questa barriera rende sempre più difficile, se non impossibile,
-    continuare ad aumentare le frequenze operative e le prestazioni dei singoli core—un fenomeno noto in letteratura come \textbf{Power Wall}.
-
+    Questa barriera rende sempre più difficile continuare ad aumentare le frequenze operative 
+    e le prestazioni dei singoli core. Questo fenomeno è noto in letteratura come \textbf{Power Wall}.
     Di conseguenza, la crescita prestazionale dei moderni supercomputer non può più fare affidamento 
     esclusivamente sull'aumento della velocità di clock (il cosiddetto approccio \emph{scale-up}).
-    Diventa quindi necessario abbracciare appieno il paradigma del calcolo distribuito scale-out, dove migliaia di nodi collaborano per risolvere problemi complessi.
+    Diventa quindi necessario abbracciare appieno il paradigma del calcolo distribuito scale-out, 
+    dove migliaia di nodi collaborano per risolvere problemi complessi.
+    Per questo motivo è necessario cerca costantemente di migliorare la comunicazione tra i nodi,
+    creando nuovi algoritmi.
+    L'algoritmo BINE (binomial negabinary). 
 
 \section{Cos'è MPI?}
-    MPI (Message Passing Interface) è lo standard \emph{de facto} per il calcolo distribuito e definisce le operazioni 
-    punto-punto e collettive usate per la comunicazione tra i processi in esecuzione su uno o più nodi, in modo efficiente e portabile.
+
+    MPI (Message Passing Interface) è lo standard \emph{de facto} per il calcolo distribuito e definisce un insieme di funzioni API 
+    per la comunicazione tra i processi in esecuzione su uno o più nodi, in modo efficiente e portabile, all'interno di un cluster.
+    Le funzioni API possono essere punto-a-punto, dove due nodi inviano e ricevono messaggi, 
+    oppure collettive, dove tutti i processi di un comunicatore sono coinvolte nella comunicazione.
+    
 \begin{figure}[htpb]
 \centering
 \begin{tikzpicture}[
@@ -82,14 +89,34 @@
 \node[data] at (9.8, -1) {D};
 
 \end{tikzpicture}
-\caption{Rappresentazione logica di due operazioni collettive in MPI. A sinistra il Broadcast distribuisce una copia dello stesso dato a tutti i processi, a destra lo Scatter partiziona un array inviandone un blocco a ciascun processo.}
+\caption{Rappresentazione logica di due operazioni collettive in MPI. 
+          A sinistra il Broadcast distribuisce una copia dello stesso dato a tutti i processi, 
+          a destra lo Scatter partiziona un array inviandone un blocco a ciascun processo.}
 \label{fig:mpi_collectives}
 \end{figure}
 
 \section{Perché MPICH?}
 
-    E' una delle implementazioni più diffuse di MPI, sviluppata da Argonne National Laboratory \cite{MPICH, 10.1177/10943420241311608, 10.1177/10943420241263544}.
-    Nel 2024 MPICH ha ricevuto il premio \textbf{\textit{2024 ACM Software System Award}}, dall'\textbf{\textit{Association for Computing Machinery}}, 
+    E' una delle implementazioni più diffuse di MPI, sviluppata da Argonne National Laboratory 
+    \cite{MPICH, 10.1177/10943420241311608, 10.1177/10943420241263544}.
+    Nel 2024 MPICH ha ricevuto il premio \textbf{\textit{2024 ACM Software System Award}}, 
+    dall'\textbf{\textit{Association for Computing Machinery}},
     che riconosce il contributo che Argonne ha dato nel campo del calcolo ad alte prestazioni.
 
 \section{Architettura generale del sistema (MPICH)}
+
+    \begin{description}
+        \item[mpi.h] \hfill \\
+            
+        \item[mpiimpl.h] \hfill \\
+            
+        \item[Abstract device layer - ADI] \hfill \\
+            
+        \item[Device layer - CH3 e CH4] \hfill \\
+            
+        \item[Collectives] \hfill \\
+            
+        \item[MPL - MPI Portable Library] \hfill \\
+            
+    \end{description}
+

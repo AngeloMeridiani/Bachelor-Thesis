@@ -4,64 +4,88 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
+\providecommand \oddpage@label [2]{}
 \babel@aux{english}{}
+\citation{MPICH}
+\citation{10.1177/10943420241311608}
+\citation{10.1177/10943420241263544}
 \@writefile{toc}{\contentsline {chapter}{\numberline {1}Introduzione}{1}{chapter.1}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{loa}{\addvspace {10\p@ }}
 \@writefile{toc}{\contentsline {section}{\numberline {1.1}Motivazioni}{1}{section.1.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {1.2}Cos'è MPI?}{1}{section.1.2}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Rappresentazione logica di due operazioni collettive in MPI. A sinistra il Broadcast distribuisce una copia dello stesso dato a tutti i processi, a destra lo Scatter partiziona un array inviandone un blocco a ciascun processo.}}{1}{figure.caption.3}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{fig:mpi_collectives}{{1.1}{1}{Rappresentazione logica di due operazioni collettive in MPI. A sinistra il Broadcast distribuisce una copia dello stesso dato a tutti i processi, a destra lo Scatter partiziona un array inviandone un blocco a ciascun processo}{figure.caption.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {1.3}Perché MPICH?}{1}{section.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.3}Perché MPICH?}{2}{section.1.3}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {1.4}Architettura generale del sistema (MPICH)}{2}{section.1.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {chapter}{\numberline {2}Stato dell'arte: L'Algoritmo BINE}{3}{chapter.2}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{loa}{\addvspace {10\p@ }}
 \@writefile{toc}{\contentsline {section}{\numberline {2.1}Cos'è l'algoritmo BINE?}{3}{section.2.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {2.2}Vantaggi rispetto all'algoritmo binomiale tradizionale}{3}{section.2.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {2.3}Come funziona l'algoritmo BINE?}{3}{section.2.3}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {2.1}{\ignorespaces Confronto logico tra l'albero binomiale classico e un possibile albero BINE (8 processi divisi su 2 nodi).}}{3}{figure.caption.4}\protected@file@percent }
 \newlabel{fig:bine_comparison}{{2.1}{3}{Confronto logico tra l'albero binomiale classico e un possibile albero BINE (8 processi divisi su 2 nodi)}{figure.caption.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {2.4}Architettura BINE}{3}{section.2.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {3}Implementazione}{4}{chapter.3}\protected@file@percent }
+\citation{cineca_leonardo_system}
+\citation{cineca_leonardo_system}
+\citation{11520486}
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}Test e Benchmark}{4}{chapter.3}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {3.1}Gestione comune dei buffer in place e dei datatype non builtin}{4}{section.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.2}Descrizione delle modifiche applicate}{4}{section.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.3}Broadcast e Reduce}{5}{section.3.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.4}Scatter e Gather}{6}{section.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.5}Allgather}{7}{section.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.6}Reduce-scatter}{8}{section.3.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.7}Allreduce}{9}{section.3.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.8}Alltoall}{10}{section.3.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Test e Benchmark}{11}{chapter.4}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}Metodologia e setup sperimentale}{4}{section.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces \textbf  {Specifiche hardware e software del setup sperimentale sul Cineca Leonardo (\#12 Top500) \cite  {cineca_leonardo_system}.}}}{4}{table.caption.5}\protected@file@percent }
+\newlabel{tab:setup_sperimentale_hardware}{{3.1}{4}{\textbf {Specifiche hardware e software del setup sperimentale sul Cineca Leonardo (\#12 Top500) \cite {cineca_leonardo_system}.}}{table.caption.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces \textbf  {Specifiche software della libreria usata (MPICH).}}}{4}{table.caption.6}\protected@file@percent }
+\newlabel{tab:setup_sperimentale_software}{{3.2}{4}{\textbf {Specifiche software della libreria usata (MPICH).}}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.1}Contributo a PICO}{4}{subsection.3.1.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Esempio di CVAR per la chiamata \texttt  {MPI\_Allgather} (variabile d'ambiente per selezionare l'algoritmo in MPICH).}}{5}{figure.caption.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Implementazione}{6}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Metodologia e setup sperimentale}{11}{section.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Risultati dei test}{11}{section.4.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Risultati per l'operazione Allgather.}}{11}{figure.caption.5}\protected@file@percent }
-\newlabel{fig:allgather_barplot}{{4.1}{11}{Risultati per l'operazione Allgather}{figure.caption.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Risultati per l'operazione Allreduce.}}{12}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:allreduce_barplot}{{4.2}{12}{Risultati per l'operazione Allreduce}{figure.caption.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Boxplot riassuntivo delle misurazioni.}}{12}{figure.caption.7}\protected@file@percent }
-\newlabel{fig:boxplot}{{4.3}{12}{Boxplot riassuntivo delle misurazioni}{figure.caption.7}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Conclusione e Lavori Futuri}{13}{chapter.5}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces Algoritmo di Broadcast (Semplificato)}}{6}{algocf.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Porting e Ottimizazioni}{6}{section.4.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Confronto tra API standard e funzioni MPICH}}{7}{table.caption.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Broadcast e Reduce}{7}{section.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Scatter e Gather}{7}{section.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Allgather e Reduce-scatter}{7}{section.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Risultati per l'operazione Allgather.}}{7}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:allgather_barplot}{{4.1}{7}{Risultati per l'operazione Allgather}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Allreduce}{7}{section.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.6}Alltoall}{7}{section.4.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Risultati per l'operazione Allreduce.}}{8}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:allreduce_barplot}{{4.2}{8}{Risultati per l'operazione Allreduce}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Conclusione}{9}{chapter.5}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Conclusioni}{13}{section.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Sviluppi futuri}{13}{section.5.2}\protected@file@percent }
+\@writefile{loa}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Valutazione generale delle performance su Leonardo}{9}{section.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Boxplot riassuntivo delle misurazioni.}}{9}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:boxplot}{{5.1}{9}{Boxplot riassuntivo delle misurazioni}{figure.caption.11}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Sviluppi Futuri}{10}{chapter.6}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{loa}{\addvspace {10\p@ }}
 \citation{*}
 \bibstyle{plain}
 \bibdata{bibliography}
-\bibcite{leonardo_cineca}{1}
-\bibcite{mpich_ch4_2018}{2}
-\bibcite{gropp1996high}{3}
-\bibcite{ma2011process}{4}
-\bibcite{mpi40}{5}
-\bibcite{bine2025}{6}
-\bibcite{shpiner2017dragonfly}{7}
-\bibcite{top500_2026}{8}
-\bibcite{yang2016watch}{9}
-\@writefile{toc}{\contentsline {chapter}{Bibliography}{14}{section*.8}\protected@file@percent }
-\gdef \@abspage@last{19}
+\bibcite{cineca_leonardo_system}{1}
+\bibcite{leonardo_cineca}{2}
+\bibcite{mpich_ch4_2018}{3}
+\bibcite{gropp1996high}{4}
+\bibcite{MPICH}{5}
+\bibcite{10.1177/10943420241311608}{6}
+\bibcite{10.1177/10943420241263544}{7}
+\bibcite{ma2011process}{8}
+\bibcite{mpi40}{9}
+\bibcite{11520486}{10}
+\@writefile{toc}{\contentsline {chapter}{Bibliography}{11}{section*.12}\protected@file@percent }
+\bibcite{bine2025}{11}
+\bibcite{shpiner2017dragonfly}{12}
+\bibcite{top500_2026}{13}
+\bibcite{yang2016watch}{14}
+\gdef \@abspage@last{17}
