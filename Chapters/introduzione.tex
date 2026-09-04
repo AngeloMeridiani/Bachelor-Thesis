@@ -1,122 +1,113 @@
 \chapter{Introduzione}
 \section{Motivazioni}
 
-    Negli ultimi anni, lo sviluppo tecnologico si è scontrato con limiti fisici e termici insormontabili. 
-    Questa barriera rende sempre più difficile continuare ad aumentare le frequenze operative 
-    e le prestazioni dei singoli core. Questo fenomeno è noto in letteratura come \textbf{Power Wall}.
+    Negli ultimi anni, lo sviluppo tecnologico si è scontrato con limiti fisici e termici che rendono 
+    sempre più difficile continuare ad aumentare le prestazioni dei singoli core. 
+    Questo fenomeno è noto come \textbf{Power Wall}.
     Di conseguenza, la crescita prestazionale dei moderni supercomputer non può più fare affidamento 
     esclusivamente sull'aumento della velocità di clock (il cosiddetto approccio \emph{scale-up}).
     Diventa quindi necessario abbracciare appieno il paradigma del calcolo distribuito scale-out, 
-    dove migliaia di nodi collaborano per risolvere problemi complessi.
-    Per questo motivo è necessario cerca costantemente di migliorare la comunicazione tra i nodi,
+    dove migliaia di nodi collaborano per risolvere problemi complessi. Questo tipo di soluzione
+    diventa indispensabile per la risoluzione di problemi sempre più complessi, come il training di modelli di LLM, 
+    la ricerca di nuovi farmaci, il protein folding,
+    la decodifica del DNA, l'analisi e la modellazione del clima.
+    Per questo motivo si cerca costantemente di migliorare la comunicazione tra i nodi,
     creando nuovi algoritmi.
-    L'algoritmo BINE (binomial negabinary). 
+    L'obiettivo del tirocinio è stato proprio quello di implementare nella libreria MPICH
+    il BINE Tree (binomial negabinary), una famiglia di algoritmi di collettive sviluppati da HLC-Lab
+    della Sapienza Università di Roma, guidato dal professore Daniele De Sensi, e successivamente valutarne le
+    prestazioni rispetto agli altri algoritmi implementati in MPICH.
 
 \section{Cos'è MPI?}
 
-    MPI (Message Passing Interface) è lo standard \emph{de facto} per il calcolo distribuito e definisce un insieme di funzioni API 
-    per la comunicazione tra i processi in esecuzione su uno o più nodi, in modo efficiente e portabile, all'interno di un cluster.
+    MPI (Message Passing Interface) è lo standard \emph{de facto} per il calcolo distribuito di sistemi \texttt{MIMD} (Multiple Instruction Multiple Data)
+    e definisce un insieme di funzioni API per la comunicazione tra i processi in esecuzione su uno o più nodi, in modo efficiente e portabile, 
+    all'interno di un cluster.
     Le funzioni API possono essere punto-a-punto, dove due nodi inviano e ricevono messaggi, 
     oppure collettive, dove tutti i processi di un comunicatore sono coinvolte nella comunicazione.
     
-\begin{figure}[htpb]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[
-    % Definisco gli stili per i nodi (processi e blocchi di dati)
-    process/.style={rectangle, draw, thick, rounded corners=2pt, minimum width=1cm, minimum height=0.6cm, fill=blue!10},
-    data/.style={rectangle, draw, minimum width=0.6cm, minimum height=0.6cm, fill=orange!30},
-    arrow/.style={-latex, thick}
+    font=\sffamily,
+    process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.2cm, minimum height=0.7cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries},
+    data/.style={rectangle, draw=orange!80!black, thick, minimum width=0.6cm, minimum height=0.6cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries},
+    arrow/.style={-Latex, thick, color=gray!80},
+    label text/.style={font=\sffamily\large\bfseries, color=gray!80!black}
 ]
 
 % ==============================
-% 1. ESEMPIO: BROADCAST
+% 1. BROADCAST
 % ==============================
-\node at (0.5, 3) {\textbf{MPI\_Bcast}};
+\node[label text] at (0.5, 3.5) {\texttt{MPI\_Bcast}};
 
-% --- Situazione Iniziale (Sinistra) ---
 \node[process] (P0_b) at (-2, 2) {P0};
-\node[process] (P1_b) at (-2, 1) {P1};
-\node[process] (P2_b) at (-2, 0) {P2};
-\node[process] (P3_b) at (-2, -1) {P3};
-\node[data] at (-1.2, 2) {A}; % Solo P0 ha il dato A
+\node[process] (P1_b) at (-2, 0.8) {P1};
+\node[process] (P2_b) at (-2, -0.4) {P2};
+\node[process] (P3_b) at (-2, -1.6) {P3};
+\node[data] at (-1, 2) {A}; 
 
-% --- Freccia di transizione ---
-\draw[arrow] (-0.3, 0.5) -- (1.3, 0.5);
+\draw[arrow] (-0.3, 0.2) -- (1.3, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Broadcast};
 
-% --- Situazione Finale (Destra) ---
+
 \node[process] (P0_a) at (2, 2) {P0};
-\node[process] (P1_a) at (2, 1) {P1};
-\node[process] (P2_a) at (2, 0) {P2};
-\node[process] (P3_a) at (2, -1) {P3};
-% Ora tutti hanno il dato A
-\node[data] at (2.8, 2) {A};
-\node[data] at (2.8, 1) {A};
-\node[data] at (2.8, 0) {A};
-\node[data] at (2.8, -1) {A};
+\node[process] (P1_a) at (2, 0.8) {P1};
+\node[process] (P2_a) at (2, -0.4) {P2};
+\node[process] (P3_a) at (2, -1.6) {P3};
 
+\node[data] at (3, 2) {A};
+\node[data] at (3, 0.8) {A};
+\node[data] at (3, -0.4) {A};
+\node[data] at (3, -1.6) {A};
 
 % ==============================
-% 2. ESEMPIO: SCATTER
+% 2. SCATTER
 % ==============================
-% Lo sposto più a destra (x = 7) per metterli affiancati
-\node at (7.5, 3) {\textbf{MPI\_Scatter}};
+\node[label text] at (7.5, 3.5) {\texttt{MPI\_Scatter}};
 
-% --- Situazione Iniziale (Sinistra) ---
 \node[process] (S_P0_b) at (5, 2) {P0};
-\node[process] (S_P1_b) at (5, 1) {P1};
-\node[process] (S_P2_b) at (5, 0) {P2};
-\node[process] (S_P3_b) at (5, -1) {P3};
+\node[process] (S_P1_b) at (5, 0.8) {P1};
+\node[process] (S_P2_b) at (5, -0.4) {P2};
+\node[process] (S_P3_b) at (5, -1.6) {P3};
 
-% P0 ha un array di dati (A, B, C, D)
-\node[data] (d1) at (5.8, 2) {A};
-\node[data, anchor=west] (d2) at (d1.east) {B};
-\node[data, anchor=west] (d3) at (d2.east) {C};
-\node[data, anchor=west] (d4) at (d3.east) {D};
+\node[data] (d1) at (6, 2) {A};
+\node[data, anchor=west, xshift=-0.4pt] (d2) at (d1.east) {B};
+\node[data, anchor=west, xshift=-0.4pt] (d3) at (d2.east) {C};
+\node[data, anchor=west, xshift=-0.4pt] (d4) at (d3.east) {D};
 
-% --- Freccia di transizione ---
-\draw[arrow] (7.2, 0.5) -- (8.3, 0.5);
+\draw[arrow] (6.8, 0.2) -- (8.3, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Scatter};
 
-% --- Situazione Finale (Destra) ---
 \node[process] (S_P0_a) at (9, 2) {P0};
-\node[process] (S_P1_a) at (9, 1) {P1};
-\node[process] (S_P2_a) at (9, 0) {P2};
-\node[process] (S_P3_a) at (9, -1) {P3};
+\node[process] (S_P1_a) at (9, 0.8) {P1};
+\node[process] (S_P2_a) at (9, -0.4) {P2};
+\node[process] (S_P3_a) at (9, -1.6) {P3};
 
-% I dati sono stati distribuiti
-\node[data] at (9.8, 2) {A};
-\node[data] at (9.8, 1) {B};
-\node[data] at (9.8, 0) {C};
-\node[data] at (9.8, -1) {D};
+\node[data] at (10, 2) {A};
+\node[data] at (10, 0.8) {B};
+\node[data] at (10, -0.4) {C};
+\node[data] at (10, -1.6) {D};
+
+\draw[dashed, color=gray!40, thick] (3.8, 4) -- (3.8, -2.5);
 
 \end{tikzpicture}
 \caption{Rappresentazione logica di due operazioni collettive in MPI. 
-          A sinistra il Broadcast distribuisce una copia dello stesso dato a tutti i processi, 
-          a destra lo Scatter partiziona un array inviandone un blocco a ciascun processo.}
+          A sinistra il \texttt{Broadcast} distribuisce una copia dello stesso dato a tutti i processi, 
+          a destra lo \texttt{Scatter} partiziona un array inviandone un blocco a ciascun processo.}
 \label{fig:mpi_collectives}
 \end{figure}
 
 \section{Perché MPICH?}
 
     E' una delle implementazioni più diffuse di MPI, sviluppata da Argonne National Laboratory 
-    \cite{MPICH, 10.1177/10943420241311608, 10.1177/10943420241263544}.
-    Nel 2024 MPICH ha ricevuto il premio \textbf{\textit{2024 ACM Software System Award}}, 
-    dall'\textbf{\textit{Association for Computing Machinery}},
+    \cite{MPICH, 10.1177/10943420241311608, 10.1177/10943420241263544}. Ha l'obiettivo di fornire un'implementazione
+    open-source e portabile per diverse piattaforme di calcolo e comunicazione, cluster, sistemi e reti ad alta velocità.
+    Nel 2024 MPICH ha ricevuto il premio \textbf{\texttt{2024 ACM Software System Award}}, 
+    dall'\textbf{\texttt{Association for Computing Machinery}},
     che riconosce il contributo che Argonne ha dato nel campo del calcolo ad alte prestazioni.
 
-\section{Architettura generale del sistema (MPICH)}
-
-    \begin{description}
-        \item[mpi.h] \hfill \\
-            
-        \item[mpiimpl.h] \hfill \\
-            
-        \item[Abstract device layer - ADI] \hfill \\
-            
-        \item[Device layer - CH3 e CH4] \hfill \\
-            
-        \item[Collectives] \hfill \\
-            
-        \item[MPL - MPI Portable Library] \hfill \\
-            
-    \end{description}
-
+    \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.80\textwidth]{images/MPICH_Arch.drawio.pdf}
+    \caption{Architettura generale del sistema (MPICH)}
+    \label{fig:mpich_arch}
+    \end{figure}

@@ -1,0 +1,180 @@
+% =============================================================
+%  BINE Tree Diagram — TikZ
+%  Include with: \input{tikz_figures/bine_tree}
+%  Requires: \usetikzlibrary{arrows.meta} (already loaded)
+% =============================================================
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily, >=Latex]
+
+% ───────────── Color definitions (one per node) ─────────────
+\definecolor{c0}{HTML}{43A047}    % Green
+\definecolor{c1}{HTML}{1B5E20}    % Dark Green
+\definecolor{c2}{HTML}{1976D2}    % Blue
+\definecolor{c3}{HTML}{42A5F5}    % Light Blue
+\definecolor{c4}{HTML}{6D4C41}    % Brown
+\definecolor{c5}{HTML}{8D6E63}    % Light Brown
+\definecolor{c6}{HTML}{757575}    % Gray
+\definecolor{c7}{HTML}{9E9D24}    % Olive
+\definecolor{c8}{HTML}{283593}    % Indigo
+\definecolor{c9}{HTML}{4E342E}    % Dark Brown
+\definecolor{c10}{HTML}{00838F}   % Teal
+\definecolor{c11}{HTML}{1565C0}   % Royal Blue
+\definecolor{c12}{HTML}{E65100}   % Deep Orange
+\definecolor{c13}{HTML}{EF6C00}   % Orange
+\definecolor{c14}{HTML}{F9A825}   % Yellow
+\definecolor{c15}{HTML}{9E9D24}   % Yellow-Green
+
+% ───────────── Styles ─────────────
+\tikzset{
+    % Tree node
+    tn/.style={circle, draw=#1, fill=#1!12, thick, minimum size=9mm, 
+               inner sep=0pt, font=\sffamily\bfseries\small, text=#1},
+    % Grid node (smaller)
+    gn/.style={circle, draw=#1, fill=#1!10, semithick, minimum size=7mm,
+               inner sep=0pt, font=\sffamily\bfseries\scriptsize, text=#1},
+    % Edge label (white background)
+    el/.style={font=\sffamily\tiny, fill=white, inner sep=1pt},
+    % Input vector box
+    vb/.style={rectangle, draw=#1, fill=#1!20, semithick,
+               minimum width=6mm, minimum height=6mm, inner sep=0pt,
+               font=\sffamily\bfseries\scriptsize, text=#1!80!black},
+    % Arrow shorthand
+    arr/.style={-{Latex[length=2mm]}, thick, shorten >=2pt, shorten <=2pt},
+}
+
+% ═══════════════════════════════════════════════════════════════
+%  TITLE
+% ═══════════════════════════════════════════════════════════════
+\node[font=\sffamily\bfseries\Large] at (4, 10) {Bine Tree};
+
+% ═══════════════════════════════════════════════════════════════
+%  TREE  (left half)
+% ═══════════════════════════════════════════════════════════════
+
+% ── Level 0: Root ──
+\node[tn=c0] (t0) at (2, 8.8) {0};
+
+% ── Level 1: Children of root ──
+\node[tn=c1]  (t1)  at (-0.8, 7) {1};
+\node[tn=c15] (t15) at (1,    7) {15};
+\node[tn=c3]  (t3)  at (3,    7) {3};
+\node[tn=c11] (t11) at (7,    7) {11};
+
+% ── Level 2 ──
+\node[tn=c14] (t14) at (-1.5, 5.2) {14};
+\node[tn=c2]  (t2)  at (2,    5.2) {2};
+\node[tn=c4]  (t4)  at (3.8,  5.2) {4};
+\node[tn=c10] (t10) at (5.8,  5.2) {10};
+\node[tn=c12] (t12) at (7,    5.2) {12};
+\node[tn=c8]  (t8)  at (8.5,  5.2) {8};
+
+% ── Level 3 ──
+\node[tn=c5]  (t5)  at (3.8, 3.4) {5};
+\node[tn=c13] (t13) at (7.5, 3.4) {13};
+\node[tn=c9]  (t9)  at (8.5, 3.4) {9};
+\node[tn=c7]  (t7)  at (9.5, 3.4) {7};
+
+% ── Level 4 ──
+\node[tn=c6]  (t6)  at (9.5, 1.7) {6};
+
+% ── Tree edges ──
+% Level 0 → 1
+\draw[thick]         (t0) -- node[el, left]      {$1$}  (t1);
+\draw[thick]         (t0) -- node[el, right=1pt]  {$-1$} (t15);
+\draw[thick]         (t0) -- node[el, right]      {$3$}  (t3);
+\draw[thick, dashed] (t0) -- node[el, above]      {$-5$} (t11);
+
+% Level 1 → 2
+\draw[thick] (t1)  -- node[el, left]      {$-1$} (t14);
+\draw[thick] (t3)  -- node[el, left]      {$-1$} (t2);
+\draw[thick] (t3)  -- node[el, right]     {$1$}  (t4);
+\draw[thick] (t11) -- node[el, left]      {$-1$} (t10);
+\draw[thick] (t11) -- node[el, left=1pt]  {$1$}  (t12);
+\draw[thick] (t11) -- node[el, right]     {$-3$} (t8);
+
+% Level 2 → 3
+\draw[thick] (t4) -- node[el, left]      {$1$}  (t5);
+\draw[thick] (t8) -- node[el, left]      {$-1$} (t13);
+\draw[thick] (t8) -- node[el, left=1pt]  {$1$}  (t9);
+\draw[thick] (t8) -- node[el, right]     {$-1$} (t7);
+
+% Level 3 → 4
+\draw[thick] (t7) -- node[el, right] {$-1$} (t6);
+
+% ═══════════════════════════════════════════════════════════════
+%  COMMUNICATION GRID  (right half, 4 × 4)
+% ═══════════════════════════════════════════════════════════════
+
+% Place 16 grid nodes
+\foreach \ri in {0,...,3} {
+    \foreach \ci in {0,...,3} {
+        \pgfmathtruncatemacro{\nid}{\ri*4 + \ci}
+        \pgfmathsetmacro{\gx}{12.5 + \ci*1.4}
+        \pgfmathsetmacro{\gy}{8.8 - \ri*1.4}
+        \node[gn=c\nid] (g\nid) at (\gx, \gy) {\nid};
+    }
+}
+
+% "A" label with upward arrow
+\node[font=\sffamily\bfseries] (alabel) at (17.2, 9.2) {A};
+\draw[->, thick] (17.2, 9.5) -- (17.2, 10.1);
+
+% "C" label with downward arrow
+\node[font=\sffamily\bfseries] (clabel) at (14.6, 3.6) {C};
+\draw[->, thick] (14.6, 3.4) -- (14.6, 2.7);
+
+% ── Grid arrows: communication pattern ──
+
+% Distance +1 (green → right)
+\foreach \s/\d in {0/1, 4/5, 8/9} {
+    \draw[arr, c0!80] (g\s) -- (g\d);
+}
+
+% Distance −1 (orange ← left)
+\foreach \s/\d in {3/2, 7/6, 11/10} {
+    \draw[arr, c12!80] (g\s) -- (g\d);
+}
+
+% Distance +3 (blue, long right — curved above)
+\draw[arr, c2!80, bend left=18] (g0) to (g3);
+
+% Distance −3 (blue, long left — curved below)
+\draw[arr, c2!80, bend left=18] (g11) to (g8);
+
+% Wrapping: end of row → start of next row
+\draw[arr, c14!80, bend right=30] (g3) to (g4);
+\draw[arr, c14!80, bend right=30] (g11) to (g12);
+
+% Cross-row arrows (subtler)
+\draw[arr, c15!60, bend right=15] (g0) to (g15);
+\draw[arr, c11!60, bend left=12]  (g0) to (g11);
+\draw[arr, c14!60]                (g1) to (g14);
+\draw[arr, c7!60, bend left=18]   (g8) to (g7);
+
+% ═══════════════════════════════════════════════════════════════
+%  INPUT VECTOR  (bottom)
+% ═══════════════════════════════════════════════════════════════
+
+\node[font=\sffamily\bfseries\small, anchor=east] at (0.5, 0.2) {Input Vector};
+
+% 16 colored boxes
+\foreach \vi in {0,...,15} {
+    \pgfmathsetmacro{\vx}{1.2 + \vi*0.75}
+    \node[vb=c\vi] (v\vi) at (\vx, 0.2) {\vi};
+}
+
+% Dashed grouping rectangles  (adjust to match your data partition)
+\draw[dashed, thick, gray!50] (0.85, -0.2)  rectangle (5.30,  0.65);
+\draw[dashed, thick, gray!50] (5.35, -0.2)  rectangle (7.55,  0.65);
+\draw[dashed, thick, gray!50] (7.60, -0.2)  rectangle (12.80, 0.65);
+
+\end{tikzpicture}%
+}
+\caption{Struttura del BINE Tree per 16 nodi: albero di comunicazione (sinistra),
+         pattern di comunicazione sulla griglia $4 \times 4$ (destra)
+         e vettore di input partizionato (basso).}
+\label{fig:bine_tree_structure}
+\end{figure}

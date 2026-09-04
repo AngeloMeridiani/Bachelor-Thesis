@@ -6,7 +6,7 @@
     \centering
     \caption{\textbf{Specifiche hardware e software del setup sperimentale sul Cineca Leonardo (\#12 Top500) \cite{cineca_leonardo_system}.}}
     \label{tab:setup_sperimentale_hardware}
-    \begin{tabular}{ll}
+    \begin{tabular}{l p{10cm}}
         \toprule
         \textbf{Componente} & \textbf{Specifiche (Modulo DCGP)} \\
         \midrule
@@ -15,36 +15,49 @@
         \textbf{CPU per nodo} & 2 $\times$ 56-core Intel Xeon Platinum 8480+ CPU, 2.0 GHz (SapphireRapids) \\
         \textbf{RAM per nodo} & 512 GB \\
         \textbf{Rete Interna} & 200G HDR Infiniband Dragonfly+ \\
-        \textbf{Job Scheduler} & SLURM 22.05 \\
+        \textbf{Job Scheduler} & SLURM 25.05.7 \\
         \bottomrule
     \end{tabular}
     \end{table}
 
+    %*** ipc feature : xpmem
+    %*** gpu support : disabled
+    %*** MPICH Flags:
+    %***   libmpi.so CFLAGS:  -O2
+    %***   mpicc CFLAGS: 
+    %***   Runtime checking of AVX2/AVX512F is enabled for selected functions in libmpi.so
+
     \begin{table}[htbp]
         \centering
-    \caption{\textbf{Specifiche software della libreria usata (MPICH).}}
-    \label{tab:setup_sperimentale_software}
-    \begin{tabular}{lll}
+        \setlength{\tabcolsep}{4pt} % Riduce lo spazio orizzontale tra le colonne
+        \caption{\textbf{Specifiche software della libreria usata (MPICH).}}
+        \label{tab:setup_sperimentale_software}
+        \begin{tabular}{lll}
             \toprule
             \textbf{Componente} & \textbf{Nome Componente} & \textbf{Versione} \\
             \midrule
             \textbf{Libreria} & MPICH & 5.0.0b1 \\
+            \textbf{Device / Netmod} & CH4 + UCX & - \\
             \textbf{Compilatore} & \texttt{mpicc} & GCC 14.2.0 \\
-            \textbf{Esecutore} & \texttt{mpiexec} & HYDRA 5.0.0b1 \\
+            \textbf{Process Manager} & \texttt{mpiexec} & HYDRA 5.0.0b1 \\
+            \textbf{Ipc feature} & xpmem & - \\
+            \textbf{CFLAGS} & -O2 & - \\
+            
             \bottomrule
         \end{tabular}
     \end{table}
 
-    Per la corretta esecuzione dei test è stato usato il framework PICO 
-    (Performance Insights for Collective Operations) \cite{11520486},
+    Per semplicità ogni test è stato eseguito ponendo root $r=0$, come tipo di dato \texttt{int32} e,
+    per la loro corretta esecuzione, è stato usato il framework PICO
+    (Performance Insights for Collective Operations)\cite{11520486},
     che permette di facilitare la configurazione dell'esecuzione, l'esecuzione stessa dei test 
     e la generazione dei grafici delle performance, automatizzando parte del lavoro.
 
     \subsection{Contributo a PICO}
-        Il nostro contributo a MPICH ha portato ad un caso di molteplici implementazioni per lo stesso algoritmo,
-        che ha portato e implementare una nuova CVAR in MPICH per selezionare la sub-implementation.
-        PICO prima permetteva di selezionare solo una CVAR, dunque è stata aggiunto un nuovo campo nella configurazione json,
-        chiamato \texttt{bine\_imp}, per selezionare la sotto-implementazione 
+        Il contributo a MPICH ha portato ad un caso di molteplici implementazioni per lo stesso algoritmo,
+        che ha portato ad implementare una nuova CVAR in MPICH per selezionare la variante dell'algoritmo.
+        PICO prima permetteva di selezionare solo una CVAR, dunque è stato aggiunto un nuovo campo nella configurazione json,
+        chiamato \texttt{bine\_imp}, per selezionare la sotto-implementazione
         dell'algoritmo \texttt{bine} delle collettive \texttt{allgather} e \texttt{reduce\_scatter}.
 
         \begin{figure}[H]
@@ -53,3 +66,93 @@
             \texttt{MPICH\_CVAR\_ALLGATHER\_INTRA\_ALGORITHM=bine}\\
             \texttt{MPICH\_CVAR\_ALLGATHER\_BINE\_TYPE=permute}
         \end{figure}
+
+\section{Benchmark Results}
+    % formule a portata di mano
+    Formula dello Speedup rispetto all'algoritmo di default: $S = \frac{T_{\text{default}}}{T_{\text{BINE}}}$ \\
+    Formula dell'efficienza dell'algoritmo di BINE: $E = \frac{T_{\text{serial}}}{p * T_{\text{parallel}}}$
+\subsection{Broadcast e Reduce}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/bcast_32_int32_barplot.pdf}}
+        \caption{Risultati per 32 nodi per l'operazione Broadcast.}
+        \label{fig:bcast_barplot}
+    \end{figure}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/reduce_32_int32_barplot.pdf}}
+        \caption{Risultati per 32 nodi per l'operazione Reduce.}
+        \label{fig:reduce_barplot}
+    \end{figure}
+
+
+
+\subsection{Scatter e Gather}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.10\textwidth]{images/gather_32_int32_barplot.pdf}}
+        \caption{Risultati per 32 nodi per l'operazione Gather.}
+        \label{fig:gather_barplot}
+    \end{figure}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.10\textwidth]{images/scatter_32_int32_barplot.pdf}}
+        \caption{Risultati per 32 nodi per l'operazione Scatter.}
+        \label{fig:scatter_barplot}
+    \end{figure}
+
+
+
+\subsection{Allgather e Reduce-scatter} \label{sec:allgather_reduce_scatter}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/allgather_16_int32_barplot.pdf}}
+        \caption{Risultati per 16 nodi per l'operazione Allgather.}
+        \label{fig:allgather_barplot}
+    \end{figure}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/allgather_32_int32_barplot.pdf}}
+        \caption{Risultati per 32 nodi per l'operazione Allgather.}
+        \label{fig:allgather_barplot}
+    \end{figure}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/reduce_scatter_32_int32_barplot.pdf}}
+        \caption{Risultati per 32 nodi per l'operazione Reduce-Scatter.}
+        \label{fig:reduce_scatter_barplot}
+    \end{figure}
+
+
+\subsection{Allreduce}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/allreduce_16_int32_barplot.pdf}}
+        \caption{Risultati per 16 nodi per l'operazione Allreduce.}
+        \label{fig:allreduce_16_barplot}
+    \end{figure}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/allreduce_32_int32_barplot.pdf}}
+        \caption{Risultati per 32 nodi per l'operazione Allreduce.}
+        \label{fig:allreduce_32_barplot}
+    \end{figure}
+
+
+\subsection{Alltoall}
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/alltoall_32_int32_barplot.pdf}}
+        \caption{Risultati per 32 nodi per l'operazione Alltoall.}
+        \label{fig:alltoall_32_barplot}
+    \end{figure}

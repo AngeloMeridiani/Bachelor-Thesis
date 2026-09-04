@@ -6,19 +6,21 @@
 
 
 \usepackage[T1]{fontenc}
-\usepackage[scaled=1]{newtxtext}
 \usepackage{textcomp}
 \usepackage{amsmath}
-\usepackage[varg,cmintegrals,cmbraces]{newtxmath}
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{epigraph}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{trees, positioning, arrows.meta}
+\let\Bbbk\relax
 \usepackage{color}
 \usepackage[linesnumbered,ruled,vlined]{algorithm2e}
 \usepackage{xcolor}
 \definecolor{gray}{gray}{0.4}
-\definecolor{sfondoblu}{RGB}{51,117,166}
+\definecolor{sfondoneutro}{RGB}{245, 245, 245}
 \usepackage{curve2e}
 \usepackage{listings}
 \usepackage{tikz}
@@ -26,7 +28,7 @@
 	basicstyle=\scriptsize\ttfamily,
 	keywordstyle=\color{blue}\bfseries,
 	commentstyle=\color{gray},
-	backgroundcolor=\color{sfondoblu},
+	backgroundcolor=\color{sfondoneutro},
 	frameround=tttt,
 	frame=tlrb,
 	escapechar=|,
@@ -34,7 +36,7 @@
 	columns=flexible
 }
 \lstdefinestyle{C} {
-    backgroundcolor=\color{sfondoblu},
+    backgroundcolor=\color{sapred!20},
     basicstyle=\ttfamily\small,
     frame=single,
     framerule=0.4pt,
@@ -47,19 +49,7 @@
 
 \definecolor{sapred}{rgb}{0.5098039,0.1411765,0.2}
 
-\usepackage[english]{babel}
-\usepackage[bookmarks=true,hyperfootnotes=false]{hyperref}
-\hypersetup{
-			colorlinks=true,
-			linkcolor=black,
-			anchorcolor=black,
-			citecolor=blue,
-			urlcolor=blue,
-			linktoc=none,
-			pdftitle={Implementation of the BINE tree Algorithm in MPICH},
-			pdfauthor={Angelo Meridiani},
-			pdfkeywords={thesis, sapienza, roma, university}
-}
+% \usepackage[english]{babel}
 
 % \examdate{}
 % \examiner{}
@@ -121,13 +111,25 @@
   % measurement unit
   \providecommand*{\un}[1]{\ensuremath{\mathrm{\,#1}}}
 
-\usepackage{titlesec}
-\titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter.\quad}{0pt}{}
+% \usepackage{titlesec}
+% \titleformat{\chapter}[hang]{\normalfont\huge\bfseries}{\thechapter.\quad}{0pt}{}
 
 \makeatletter
 \renewcommand{\fnum@algocf}{\AlCapSty{\AlCapNameSty{}}}
 \makeatother
 \SetAlgoCaptionSeparator{}
+
+\usepackage{hyperref}
+\hypersetup{
+			colorlinks=true,
+			linkcolor=sapred,
+			anchorcolor=sapred,
+			citecolor=sapred,
+			urlcolor=sapred,
+			pdftitle={Implementation of the BINE tree Algorithm in MPICH},
+			pdfauthor={Angelo Meridiani},
+			pdfkeywords={thesis, sapienza, roma, university}
+}
 
 \begin{document}
 
@@ -149,9 +151,9 @@
 
 \input{Chapters/stato_dell_arte}
 
-\input{Chapters/test_e_benchmark}
-
 \input{Chapters/implementazione}
+
+\input{Chapters/test_e_benchmark}
 
 \input{Chapters/conclusione}
 
