@@ -21,13 +21,13 @@
 \chapter{Implementazione}
 
     % Per il contributo a MPICH ho integrato 8 collettive e un totale di 16 implementazioni.
-    \section{Selezione degli Algoritmi}
+    \section{Algorithm Selection}
         In MPICH gli algoritmi vengono scelti tramite delle variabili d'ambiente (\textbf{CVAR}),
         definite ad alto livello con il prefisso \texttt{MPICH\_CVAR\_*} (ad es. \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\allowbreak\_INTRA\_ALGORITHM} = \texttt{bine}), 
         mentre a basso livello come \texttt{MPIR\_CVAR\_*}. Per alcune collettive è stato
         inoltre necessario aggiungere più valori per la CVAR di selezione dell'algoritmo, essendo che
         un caso particolare sono allgather e reduce\_scatter.
-        Per queste due, infatti, al momento sono state implementate rispettivamente quattro e tre varianti (Spiegate in \ref{sec:allgather_reduce_scatter}).
+        Per queste due al momento sono state implementate rispettivamente quattro e tre varianti (Spiegate in \ref{sec:allgather_reduce_scatter}).
 
         \begin{table}[htbp]
             \centering
@@ -47,18 +47,18 @@
         \vspace{1em}
 
         Tutti gli algoritmi sono definiti nello stesso file, poiché condividono la stessa logica e l'unica differenza
-        si ha nel modo in cui viene gestita la permutazione. Questa struttura ci è stata consigliata da \textbf{Michael Wilking},
+        si ha nel modo in cui viene gestita la permutazione. Questa struttura è stata consigliata da \textbf{Michael Wilking},
         uno dei revisori di MPICH, che ci ha fornito questa Pull Request come riferimento:
         \href{https://github.com/pmodels/mpich/pull/7177/files}{\texttt{PR 7177}}.
 
         \vspace{1em}
 
-        Quindi si è integrata una CVAR per selezionare la variante di questi algoritmi. Per definirla
-        si è presa come riferimento la CVAR \textit{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak TREE\_TYPE} per definire il tipo di albero (K-ARY,
-        KNOMIAL, TOPOLOGY-AWARE, ecc.), usando \textit{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak INTRA\_ALGORITHM} = \textbf{TREE}.
-        La CVAR è definita come segue: viene costruita una struct e una funzione a basso livello che 
-        restituisce il valore corretto e viene passato alla funzione come parametro. Se non viene definito un valore
-        valido da terminale, viene scelto il valore di default, che per entrambe le CVAR è \textit{permute} = \textit{MPIR\_BINE\_TYPE\_PERMUTE}.
+        E' stata quindi integrata una CVAR per selezionare la variante di questi algoritmi. Per la sua definizione
+        si è presa come riferimento la CVAR \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak TREE\_TYPE} per definire il tipo di albero \textit{(K{}-ARY,
+        KNOMIAL, TOPOLOGY{}-AWARE, ecc.)}, usando \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak INTRA\_ALGORITHM} = \textbf{TREE}.
+        Per la selezione sono state aggiunte e utilizzate una enum \texttt{MPIR\_BINE\_TYPE\_T} e una funzione a basso livello, 
+        la quale restituisce il valore corretto e viene passato alla funzione come parametro. Se non viene definito un valore
+        valido tramite variabile d'ambiente o non viene fornita la CVAR, viene scelto il valore di default, che per entrambe è \texttt{permute = MPIR\_BINE\_TYPE\_PERMUTE}.
 
         \vspace{1em}
 
@@ -101,16 +101,15 @@ int MPIR_Allgather_intra_bine(const void *sendbuf, MPI_Aint sendcount,
                 recvtype, comm_ptr, coll_attr);
         break;
     }
-    /* Macro che legge il valore di mpi_errno e, se diverso da quello di successo, esegue un goto a fn_fail */
     MPIR_ERR_CHECK(mpi_errno);
     ...
 }  
 \end{lstlisting}
 
     Per la lettura della nuova CVAR e il passaggio del suo valore all'algoritmo è stato modificato il file
-    \textbf{maint/gen\_coll.py}. Il file legge da \textbf{src/mpi/coll/coll\_algorithms.txt}, che contiene, per ogni algoritmo,
-    nome, func-commkind (es. bcast-intra), extra\_params (come \texttt{bine\_type}), 
-    cvar\_params e restrictions (es. se funziona solo con numero di processi pari a potenze di 2).
+    \texttt{maint/gen\_coll.py}. Il file legge da \texttt{src/mpi/coll/coll\_algorithms.txt}, che contiene, per ogni algoritmo,
+    \texttt{nome}, \texttt{func-commkind} (es. \texttt{bcast-intra}), \texttt{extra\_params} (come \texttt{bine\_type}), 
+    \texttt{cvar\_params} e \texttt{restrictions} (es. se funziona solo con numero di processi pari a potenze di 2).
     
     Sono state aggiunte le seguenti istruzioni:
     \begin{lstlisting}[language=Python, basicstyle=\ttfamily\footnotesize]
@@ -118,9 +117,8 @@ elif kind == "cvar":
     prefix = "MPIR_CVAR_%s_" % func_name.upper() 
     tmp = prefix + cvar_params[i]
     ...
-    /* Per leggere il valore della CVAR MPIR_CVAR_{COLL_NAME}_BINE_TYPE, 
-     * con "COLL_NAME" = "ALLGATHER" o "REDUCE_SCATTER"
-     */
+    # Per leggere il valore della CVAR MPIR_CVAR_{COLL_NAME}_BINE_TYPE, 
+    # con "COLL_NAME" = "ALLGATHER" o "REDUCE_SCATTER"
     if re.match(r"%sBINE_TYPE" % prefix, tmp):
         newname = "MPIR_%s_bine_type" % func_name.capitalize()
         tmp = re.sub(r"%sBINE_TYPE" % prefix, newname, tmp)
@@ -131,19 +129,19 @@ elif kind == "cvar":
     La CVAR prima di essere passata alla funzione viene convertita nel valore enum dalla funzione 
     \texttt{get\_bine\_type\_from\_string(const char* bine\_str)}, poiché da terminale viene passata come stringa. 
 
-    Dopo aver letto il file sopracitato, genera il file 
-    \textbf{src/mpi/coll/mpir\_coll.c} e \textbf{src/mpi/coll/include/coll\_algos.h}.
+    Il file, dopo aver letto \texttt{src/mpi/coll/\allowbreak coll\_algorithms.txt}, genera 
+    \texttt{src/mpi/coll/\allowbreak mpir\_coll.c} e \texttt{src/mpi/coll/include/\allowbreak coll\_algos.h}.
     Il primo contiene i dispatcher ed uno switch per ogni collettiva per la selezione delle CVAR.
     Il secondo gli header con i prototipi delle funzioni algoritmo raccolti dal generatore.
 
     \begin{table}[htbp]
     \centering
     \setlength{\tabcolsep}{4pt}
-    \caption{\textbf{Le modifiche sono state apportate nelle seguenti directory:}}
+    \caption{\textbf{Directory modificate per l'implementazione degli algoritmi BINE.}}
     \label{tab:modifiche_mpich}
     \begin{tabular}{l p{8cm}}
         \toprule
-        \textbf{PATH} & \textbf{Aggiunte} \\
+        \textbf{PATH} & \textbf{Descrizione} \\
         \midrule
         \textbf{src/mpi/coll/} & Implementazione degli algoritmi BINE.\\
         \textbf{test/mpi/} & Aggiunti test per gli algoritmi BINE.\\
@@ -186,8 +184,8 @@ elif kind == "cvar":
     \end{table}
 
     % sezione sui datatype
-    \section{Datatype e Buffer non contigui in memoria}
-
+    \section{Non-contiguous Datatypes and Buffers}
+    
         \begin{lstlisting}[language=C]
 /* Ad inizio algoritmo, per impacchettare i dati*/
 MPIR_Localcopy(sendbuf, sendcount, sendtype, tmpbuf, nbytes, MPIR_BYTE_INTERNAL);
@@ -196,20 +194,23 @@ MPIR_Localcopy(sendbuf, sendcount, sendtype, tmpbuf, nbytes, MPIR_BYTE_INTERNAL)
 MPIR_Localcopy(tmpbuf, nbytes, MPIR_BYTE_INTERNAL, recvbuf, recvcount, recvtype);
         \end{lstlisting}
 
-        Questa funzione permette di impacchettare i dati in un buffer composto da byte contigui in memoria.
-        L'importanza deriva dal fatto che le funzioni MPI punto-a-punto, come \texttt{MPIC\_Send()}, \texttt{MPIC\_Recv()} e \texttt{MPIC\_SendRecv()},
-        operano su buffer contigui in memoria. Se il buffer in input non è contiguo, la funzione esegue un impacchettamento ad ogni
+        Questa funzione del livello \textbf{MPIR - Device Independent} permette di impacchettare i dati in un buffer composto da byte contigui in memoria.
+        È molto importante perché le funzioni MPI punto-a-punto, come \texttt{MPIC\_Send()}, \texttt{MPIC\_Recv()} e \texttt{MPIC\_SendRecv()},
+        operano su buffer contigui in memoria. Di conseguenza, se il buffer in input non è contiguo, queste funzioni eseguono un impacchettamento ad ogni
         chiamata, causando un overhead considerevole.
         Per alcune collettive, come quelle di riduzione, non è possibile impacchettare i dati a causa della funzione
-        \texttt{MPIR\_Reduce\_Local(src, dst, count, datatype, op)}, che richiede che gli elementi dei buffer siano allineati.
+        \texttt{MPIR\_Reduce\_Local(src, dst, count, datatype, op)}, che richiede che gli elementi dei buffer siano allineati. \\
+
+        Questa funzione non opera direttamente sulla copia, ma chiama una funzione del \textbf{Typerep layer}, chiamata 
+        \texttt{do\_localcopy} che gestisce la copia in modo ottimizzato, anche tra memoria Host e Device.
 
 \section{MPI\_IN\_PLACE}
 
     È una costante speciale usata nelle operazioni collettive, per utilizzare lo stesso buffer sia come input che output,
     così da ottimizzare l'uso di memoria.
-    In caso di operazioni asimmetriche (i.e. Bcast, Scatter, Gather), dove il root è definito come argomento, solo il processo radice può 
+    In caso di operazioni con root esplicito (i.e. Bcast, Scatter, Gather), solo il processo radice può 
     definire la costante \textbf{MPI\_IN\_PLACE}, mentre gli altri definiranno il buffer di invio come output. 
-    Per le operazioni simmetriche (i.e Allreduce, Allgather), essendo il root non definito, ogni processo definisce allo stesso modo gli argomenti.
+    Per le operazioni dove il root non è definito (i.e Allreduce, Allgather), invece, ogni processo definisce allo stesso modo gli argomenti.
 
     \begin{lstlisting}[language=C]
 if (sendbuf == MPI_IN_PLACE) {
@@ -227,35 +228,64 @@ if (sendbuf != MPI_IN_PLACE) {
 
     Invece nel caso dei nodi non radice, per migliorare le performance nel caso di buffer non contigui,
     viene allocato un buffer temporaneo e i dati vengono impacchettati al suo interno.
+    L'uso di questa costante riduce il consumo di memoria, ma causa maggiore overhead a causa della copia dei dati.
+    È quindi consigliato usarla per scenari con poca memoria o con messaggi di grandi dimensioni.
 
-\section{Configurazione e Building}
+\section{Configuration and Building}
 
-    All'interno della directory \texttt{mpich/build}: \\
+    All'interno della directory \texttt{mpich/build} si eseguono: \\
     ../configure --enable-strict --prefix="/home/<user\_name>/mpich\_install" --with-device=ch4:ucx \\
-    make -j \\
-    make install \\
+    \texttt{--enable-strict}: permette di abilitare i warning del compilatore. \\
+    \texttt{--prefix}: permette di specificare il percorso di installazione di MPICH; è importante per isolare l'installazione e per evitare conflitti. \\
+    \texttt{--with-device}: permette di specificare il dispositivo di rete da usare; di default ch4 sceglie quello supportato dalla macchina. \\
+    \texttt{make -j<num\_processi>}: compila il backend di MPICH e i vari algoritmi. \\
+    \texttt{make install}: installa MPICH. \\
+
+    Alla fine del processo, è possibile usare il compilatore e il process manager installati in /home/<user\_name>/mpich\_install/bin/
     
-    --enable-strict è il flag nativo di MPICH che permette di abilitare i warning del compilatore. \\
-    --prefix è il flag che permette di specificare il percorso di installazione di MPICH. \\
-    --with-device=ch4:ucx è il flag che permette di specificare il dispositivo di rete da usare. \\
-    Di default ch4 sceglie quello supportato dalla macchina. ucx è la libreria supportata da Leonardo. 
+\section{BINE Library}
 
-\section{Design e Descrizione delle Collettive} 
-\subsection{Broadcast e Reduce}
+    Il file header \texttt{src/mpi/include/mpir\_bine.h} contiene le strutture dati e le funzioni 
+    che definiscono la logica BINE. Tra le funzioni maggiormente usate ci sono 
+    \texttt{MPII\_Bine\_pi}, che calcola la destinazione di un processo in un dato step,
+    \texttt{MPII\_Bine\_reorder\_blocks}, che riordina i blocchi di un buffer in base a una data permutazione,
+    \texttt{MPII\_Bine\_binary\_to\_negabinary} e \texttt{MPII\_Bine\_negabinary\_to\_binary}, che calcolano rispettivamente
+    la rappresentazione negabinaria e binaria di un rank.
+    A supporto di queste funzioni, sono definite tre strutture dati:
+    \textit{rhos[]}, che è una sequenza di coefficienti negabinari per la costruzione dell'albero;
+    \textit{smallest\_negabinary[]} e \textit{largest\_negabinary[]}, usati come confine nel calcolo dei range.
+    
 
-    Entrambe le collettive presentano due implementazioni:
-    una per piccoli messaggi, basata sulla latenza, e una per grandi messaggi, basata sulla larghezza di banda.
+
+\section{Collectives Design and Description} 
+\subsection{Broadcast}
+    La collettiva Broadcast presenta due implementazioni: una per piccoli messaggi, basata sulla latenza, e una per grandi messaggi, basata sulla larghezza di banda.
     Nel primo caso, nella fase di comunicazione viene inviato l'intero buffer in un unico passaggio. Nel secondo caso,
-    entrambi gli algoritmi usano due strategie differenti. 
-    Nella bcast si basa su una fase di scatter seguita da una fase di allgather. Nella reduce si ha invece una fase di
-    reduce\_scatter seguita da una fase di gather.
+    l'algoritmo si basa su una fase di scatter seguita da una fase di allgather.
+    \subsection{BINE Latency}
+    
+    \subsection{BINE Bandwidth}
+
+\subsection{Reduce}
+
+    Similmente alla Broadcast, anche la Reduce presenta due implementazioni in base alla dimensione del messaggio.
+    Per i piccoli messaggi viene inviato l'intero buffer in un unico passaggio, mentre per i messaggi grandi
+    si ha una fase di reduce\_scatter seguita da una fase di gather.
 
 
-\subsection{Scatter e Gather}
+\subsection{Scatter}
 
 
 
-\subsection{Allgather e Reduce-scatter} 
+\subsection{Gather}
+
+
+
+\subsection{Allgather} 
+
+
+
+\subsection{Reduce-scatter} 
 
 
 

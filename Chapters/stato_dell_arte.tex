@@ -1,4 +1,4 @@
-\chapter{Stato dell'arte: BINE Tree}
+\chapter{BINE Tree}
 \section{La notazione negabinaria}
 
     La notazione negabinaria permette di rappresentare qualsiasi numero senza l'uso
@@ -12,3 +12,17 @@
     mantenendo le caratteristiche degli alberi binomiali e a farfalla, riducendo il traffico globale del 33\%.
 
     \input{tikz_figures/bine_tree}
+
+\section{Modello di Hockney}
+
+    Il modello di Hockney è ampiamente utilizzato nel calcolo parallelo per stimare il tempo teorico di comunicazione 
+    punto-a-punto tra due nodi. Il tempo totale $T$ per il trasferimento di un messaggio viene modellato mediante un'equazione lineare:
+    \[ T = \alpha + n\beta \]
+    dove:
+    \begin{itemize}
+        \item $\alpha$: Tempo fisso necessario per preparare e inviare un messaggio. 
+        Indipendente dalla grandezza. Equivale alla latenza.
+        \item n: dimensione del pacchetto (in byte).
+        \item $\beta$: tempo di trasmissione per singolo byte. Corrisponde all'inverso della larghezza di banda.
+        \item p: Numero di processi del comunicatore.
+    \end{itemize}
