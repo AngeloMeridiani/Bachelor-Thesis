@@ -11,7 +11,7 @@
     % 3. Identifica le funzioni specifiche da colorare
     emph={MPIR_Localcopy},
     emphstyle=\color{coloreFunzioni}\bfseries,
-    emph=[2]{mpi_errno, MPIR_BINE_TYPE_PERMUTE, MPIR_BINE_TYPE_SEND_REMAP, MPIR_BINE_TYPE_BLOCK_BY_BLOCK, MPIR_BINE_TYPE_TWO_BLOCKS},
+    emph=[2]{mpi_errno, bine_type, MPIR_BINE_TYPE_PERMUTE, MPIR_BINE_TYPE_SEND_REMAP, MPIR_BINE_TYPE_BLOCK_BY_BLOCK, MPIR_BINE_TYPE_TWO_BLOCKS},
     emphstyle=[2]\color{rossoScuro}\bfseries,
     showstringspaces=false,
     breaklines=true,
@@ -44,14 +44,10 @@
             \end{tabular}
         \end{table}
 
-        \vspace{1em}
-
         Tutti gli algoritmi sono definiti nello stesso file, poiché condividono la stessa logica e l'unica differenza
-        si ha nel modo in cui viene gestita la permutazione. Questa struttura è stata consigliata da \textbf{Michael Wilking},
+        si ha nel modo in cui viene gestita la permutazione. Questa struttura è stata consigliata da \textbf{Michael Wilkins},
         uno dei revisori di MPICH, che ci ha fornito questa Pull Request come riferimento:
         \href{https://github.com/pmodels/mpich/pull/7177/files}{\texttt{PR 7177}}.
-
-        \vspace{1em}
 
         E' stata quindi integrata una CVAR per selezionare la variante di questi algoritmi. Per la sua definizione
         si è presa come riferimento la CVAR \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak TREE\_TYPE} per definire il tipo di albero \textit{(K{}-ARY,
@@ -59,8 +55,6 @@
         Per la selezione sono state aggiunte e utilizzate una enum \texttt{MPIR\_BINE\_TYPE\_T} e una funzione a basso livello, 
         la quale restituisce il valore corretto e viene passato alla funzione come parametro. Se non viene definito un valore
         valido tramite variabile d'ambiente o non viene fornita la CVAR, viene scelto il valore di default, che per entrambe è \texttt{permute = MPIR\_BINE\_TYPE\_PERMUTE}.
-
-        \vspace{1em}
 
 \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
 int MPIR_Allgather_intra_bine(const void *sendbuf, MPI_Aint sendcount,
@@ -195,14 +189,14 @@ MPIR_Localcopy(tmpbuf, nbytes, MPIR_BYTE_INTERNAL, recvbuf, recvcount, recvtype)
         \end{lstlisting}
 
         Questa funzione del livello \textbf{MPIR - Device Independent} permette di impacchettare i dati in un buffer composto da byte contigui in memoria.
-        È molto importante perché le funzioni MPI punto-a-punto, come \texttt{MPIC\_Send()}, \texttt{MPIC\_Recv()} e \texttt{MPIC\_SendRecv()},
+        È molto importante perché le funzioni MPI punto-a-punto, come \texttt{MPIC\_Send}, \texttt{MPIC\_Recv} e \texttt{MPIC\_SendRecv},
         operano su buffer contigui in memoria. Di conseguenza, se il buffer in input non è contiguo, queste funzioni eseguono un impacchettamento ad ogni
         chiamata, causando un overhead considerevole.
         Per alcune collettive, come quelle di riduzione, non è possibile impacchettare i dati a causa della funzione
-        \texttt{MPIR\_Reduce\_Local(src, dst, count, datatype, op)}, che richiede che gli elementi dei buffer siano allineati. \\
+        \texttt{MPIR\_Reduce\_Local}, che richiede che gli elementi dei buffer siano allineati.
 
         Questa funzione non opera direttamente sulla copia, ma chiama una funzione del \textbf{Typerep layer}, chiamata 
-        \texttt{do\_localcopy} che gestisce la copia in modo ottimizzato, anche tra memoria Host e Device.
+        \texttt{do\_localcopy}, che gestisce la copia in modo ottimizzato, anche tra memoria Host e Device.
 
 \section{MPI\_IN\_PLACE}
 
@@ -231,25 +225,44 @@ if (sendbuf != MPI_IN_PLACE) {
     L'uso di questa costante riduce il consumo di memoria, ma causa maggiore overhead a causa della copia dei dati.
     È quindi consigliato usarla per scenari con poca memoria o con messaggi di grandi dimensioni.
 
-\section{Configuration and Building}
-
-    All'interno della directory \texttt{mpich/build} si eseguono: \\
-    ../configure --enable-strict --prefix="/home/<user\_name>/mpich\_install" --with-device=ch4:ucx \\
-    \texttt{--enable-strict}: permette di abilitare i warning del compilatore. \\
-    \texttt{--prefix}: permette di specificare il percorso di installazione di MPICH; è importante per isolare l'installazione e per evitare conflitti. \\
-    \texttt{--with-device}: permette di specificare il dispositivo di rete da usare; di default ch4 sceglie quello supportato dalla macchina. \\
-    \texttt{make -j<num\_processi>}: compila il backend di MPICH e i vari algoritmi. \\
-    \texttt{make install}: installa MPICH. \\
-
-    Alla fine del processo, è possibile usare il compilatore e il process manager installati in /home/<user\_name>/mpich\_install/bin/
+% ============================================================================== %
+%                      DIFFERENZA TRA LATENCY E BANDWIDTH                        %
+% ============================================================================== %
+\section{Packet Transmission Optimizations}
     
+    \subsection{Latency-optimized Algorithms}
+        Sono algoritmi specializzati nella trasmissione di piccoli pacchetti.
+        La logica di base è simile per tutte le implementazioni:
+        \begin{itemize}
+            \item Ad ogni step $s$ di comunicazione, il processo che nell'albero è allo step $s$ invia l'intero pacchetto al processo successivo
+            al livello $s+1$ per algoritmi di distribuzione (come il Broadcast) oppure $s-1$ nel caso di algoritmi di raccolta (come il Gather).
+            Poiché il pacchetto è di piccole dimensioni, la rete non verrà affollata da troppi pacchetti, minimizzando l'impatto della latenza.
+        \end{itemize}
+
+    \subsection{Bandwidth-optimized Algorithms}
+        Sono algoritmi progettati per la trasmissione di pacchetti di grandi dimensioni.
+        A differenza degli algoritmi ottimizzati per la latenza, per grandi quantità di dati
+        è inefficiente inviare l'intero pacchetto, poiché intaserebbe la rete. 
+        Invece, si divide la comunicazione in due fasi distinte, entrambe basate su un albero recursive doubling o halving:
+
+        \begin{itemize}
+            \item \textbf{Prima fase:} consiste in un partizionamento (basato su un'operazione \textit{Scatter} o \textit{Reduce-scatter}), 
+                in cui i dati viaggiano seguendo un albero \textbf{recursive halving}.
+            \item \textbf{Seconda fase:} consiste in una raccolta (basata su un'operazione \textit{Gather} o l'\textit{Allgather}), 
+                in cui i frammenti vengono ricomposti seguendo un albero \textbf{recursive doubling}.
+        \end{itemize}
+
+
+% ============================================================================== %
+%                                BINE LIBRARY                                    %
+% ============================================================================== %
 \section{BINE Library}
 
     Il file header \texttt{src/mpi/include/mpir\_bine.h} contiene le strutture dati e le funzioni 
     che definiscono la logica BINE. Tra le funzioni maggiormente usate ci sono 
-    \texttt{MPII\_Bine\_pi}, che calcola la destinazione di un processo in un dato step,
-    \texttt{MPII\_Bine\_reorder\_blocks}, che riordina i blocchi di un buffer in base a una data permutazione,
-    \texttt{MPII\_Bine\_binary\_to\_negabinary} e \texttt{MPII\_Bine\_negabinary\_to\_binary}, che calcolano rispettivamente
+    \texttt{MPII\_Bine\allowbreak\_pi}, che calcola la destinazione di un processo in un dato step,
+    \texttt{MPII\_Bine\allowbreak\_reorder\_blocks}, che riordina i blocchi di un buffer in base a una data permutazione,
+    \texttt{MPII\_Bine\allowbreak\_binary\_to\_negabinary} e \texttt{MPII\_Bine\allowbreak\_negabinary\_to\_binary}, che calcolano rispettivamente
     la rappresentazione negabinaria e binaria di un rank.
     A supporto di queste funzioni, sono definite tre strutture dati:
     \textit{rhos[]}, che è una sequenza di coefficienti negabinari per la costruzione dell'albero;
@@ -258,39 +271,118 @@ if (sendbuf != MPI_IN_PLACE) {
 
 
 \section{Collectives Design and Description} 
+% ============================================================================== %
+%                                 BROADCAST                                      %
+% ============================================================================== %
 \subsection{Broadcast}
     La collettiva Broadcast presenta due implementazioni: una per piccoli messaggi, basata sulla latenza, e una per grandi messaggi, basata sulla larghezza di banda.
     Nel primo caso, nella fase di comunicazione viene inviato l'intero buffer in un unico passaggio. Nel secondo caso,
     l'algoritmo si basa su una fase di scatter seguita da una fase di allgather.
-    \subsection{BINE Latency}
-    
-    \subsection{BINE Bandwidth}
 
+    \paragraph{Latency:}
+        \[ Costo = \log(p) \alpha + n \log(p) \beta \]
+    \paragraph{Bandwidth:}
+        \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta \]
+
+% ============================================================================== %
+%                                  REDUCE                                        %
+% ============================================================================== %
 \subsection{Reduce}
 
     Similmente alla Broadcast, anche la Reduce presenta due implementazioni in base alla dimensione del messaggio.
     Per i piccoli messaggi viene inviato l'intero buffer in un unico passaggio, mentre per i messaggi grandi
     si ha una fase di reduce\_scatter seguita da una fase di gather.
 
+    \paragraph{Latency:}
+        \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma \]
+    \paragraph{Bandwidth:}
+        \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma \]
 
+% ============================================================================== %
+%                                  SCATTER                                       %
+% ============================================================================== %
 \subsection{Scatter}
 
+    Questo algoritmo è basato su un albero recursive halving e 
+    viene impiegato per messaggi di piccola e grande dimensione.
+    Durante l'esecuzione, tutti i nodi (ad eccezione dei nodi foglia dell'albero) 
+    necessitano dell'allocazione di un buffer temporaneo per memorizzare i dati in ricezione.
+    Inoltre, qualora il nodo radice non coincida con il \textit{rank} 0, il buffer di invio (\texttt{sendbuf}) 
+    viene riordinato in base ai rank relativi tramite una copia di appoggio;
+    ciò garantisce che tutti gli invii effettuati dalla radice operino su aree di memoria contigue e rispettino l'ordine logico corretto.
+    Ad ogni passo di comunicazione, ciascun rank invia la metà inferiore o la metà superiore del proprio buffer rimanente $[a, b]$.
+    Ad esempio, se un processo possiede $k$ blocchi di dati, inoltrerà i blocchi compresi 
+    nell'intervallo $[a, (a + \frac{k}{2}) \bmod p]$, oppure nell'intervallo $[(b - \frac{k}{2}) \bmod p, b]$.
 
+    Il costo teorico di comunicazione è pari a:
+        \[ Costo = \log(p) \alpha + n \left( \frac{p-1}{p} \right) \beta \]
 
+% ============================================================================== %
+%                                  GATHER                                        %
+% ============================================================================== %
 \subsection{Gather}
 
+    Basato su un albero recursive halving, come la variante binomiale,
+    questo algoritmo raccoglie i dati in un unico processo, partendo dalle foglie fino alla radice dell'albero.
+    La differenza principale nella comunicazione rispetto all'algoritmo binomiale è che, se il processo 
+    ha $k$ blocchi, riceve i successivi $k$ blocchi, quindi $[b + 1, b + k]$.
+    Nell'algoritmo BINE invece il processo può ricevere i blocchi 
+    $[(b + 1) \bmod p, (b + k) \bmod p]$ o $[(a - k) \bmod p, (a - 1) \bmod p]$, estendendo il proprio buffer
+    verso l'alto o verso il basso.
 
+    Il costo teorico di comunicazione è pari a: 
+        \[ Costo = \log(p) \alpha + n \left( \frac{p-1}{p} \right) \beta \]
 
+% ============================================================================== %
+%                                 ALLGATHER                                      %
+% ============================================================================== %
 \subsection{Allgather} 
 
+    \paragraph{Permute:}
+        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+    \paragraph{Block by Block:}
+        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+    \paragraph{Send Remap:}
+        \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta \]
+    \paragraph{Two Transmissions:}
+        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
 
+% ============================================================================== %
+%                              REDUCE-SCATTER                                    %
+% ============================================================================== %
+\subsection{Reduce-scatter}
 
-\subsection{Reduce-scatter} 
+    \paragraph{Permute:}
+        \[ Costo = \log(p) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
+    \paragraph{Block by Block:}
+        \[ Costo = \log(p) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
+    \paragraph{Send Remap:}
+        \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
 
-
-
+% ============================================================================== %
+%                                 ALLREDUCE                                      %
+% ============================================================================== %
 \subsection{Allreduce}
+    Per Allreduce, come per Reduce, sono stati implementati due varianti, rispettivamente per messaggi piccoli e lunghi.
+    \paragraph{Latency:}
+        Blocco per gestire numero di processi diverso da potenza di due.
+        Ciclo di comunicazione dove partecipano solo pof2 processi.
+        Invio finale ai restanti processi che non hanno partecipato alla comunicazione.
+        \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma\]
+    \paragraph{Bandwidth:}
+        Prima fase di recursive halving Reduce-Scatter seguita da una fase di recursive doubling Allgather.
+        \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma\]
 
-
+% ============================================================================== %
+%                                 ALLTOALL                                       %
+% ============================================================================== %
 \subsection{Alltoall}
-
+    Concettualmente, l'operazione di \textit{Alltoall} può essere interpretata come una variante della \textit{Allreduce} per piccoli vettori. Tuttavia, a differenza di quest'ultima, 
+    in ogni passo di comunicazione i processi inviano $n/2$ byte e i dati ricevuti vengono semplicemente 
+    concatenati con quelli già presenti nel buffer locale, anziché essere aggregati tramite un'operazione matematica.
+    Ad ogni iterazione, ciascun processo riorganizza il proprio buffer: i dati da conservare vengono spostati nella porzione sinistra, 
+    mentre quelli destinati all'invio successivo vengono spostati nella porzione destra, 
+    adottando una logica di rotazione simile a quella impiegata nell'algoritmo di Bruck. 
+    Durante l'intera esecuzione, ogni processo tiene traccia della posizione esatta dei blocchi. 
+    Infine, a conclusione dell'algoritmo, è necessario un ultimo step di permutazione per ripristinare il corretto ordinamento dei dati.
+    \[ Costo = \log(p)\alpha + \left(\frac{n}{2}\right)\log(p)\beta \]

@@ -7,31 +7,51 @@
     Di conseguenza, la crescita prestazionale dei moderni supercomputer non può più fare affidamento 
     esclusivamente sull'aumento della velocità di clock (il cosiddetto approccio \emph{scale-up}).
     Diventa quindi necessario abbracciare appieno il paradigma del calcolo distribuito scale-out, 
-    dove migliaia di nodi collaborano per risolvere problemi complessi. Questo tipo di soluzione
-    diventa indispensabile per la risoluzione di problemi sempre più complessi, come il training di modelli di LLM, 
-    la ricerca di nuovi farmaci, il protein folding,
+    dove migliaia di nodi collaborano per risolvere problemi sempre più complessi,
+    come il training di LLM, la ricerca di nuovi farmaci, il protein folding, 
     la decodifica del DNA, l'analisi e la modellazione del clima.
-    Per questo motivo si cerca costantemente di migliorare la comunicazione tra i nodi,
-    creando nuovi algoritmi.
-    L'obiettivo del tirocinio è stato proprio quello di implementare nella libreria MPICH
-    il BINE Tree (binomial negabinary), una famiglia di algoritmi di collettive sviluppati da HLC-Lab
-    della Sapienza Università di Roma, guidato dal professore Daniele De Sensi, e successivamente valutarne le
-    prestazioni rispetto agli altri algoritmi implementati in MPICH.
 
-\section{Cos'è MPI?}
+\section{MPI}
 
-    MPI (Message Passing Interface) è lo standard \emph{de facto} per il calcolo distribuito di sistemi \texttt{MIMD} (Multiple Instruction Multiple Data)
+    MPI (Message Passing Interface) è lo standard \emph{de facto} per il calcolo distribuito di sistemi MIMD (Multiple Instruction Multiple Data)
     e definisce un insieme di funzioni API per la comunicazione tra i processi in esecuzione su uno o più nodi, in modo efficiente e portabile, 
     all'interno di un cluster.
     Le funzioni API possono essere punto-a-punto, dove due nodi inviano e ricevono messaggi, 
-    oppure collettive, dove tutti i processi di un comunicatore sono coinvolte nella comunicazione.
-    
+    oppure collettive, dove tutti i processi di un comunicatore sono coinvolti nella comunicazione.
+
+    Per comprendere appieno il funzionamento delle comunicazioni in MPI e, in particolare, l'implementazione delle operazioni collettive che verranno trattate nei capitoli successivi, è essenziale introdurre alcuni concetti e modelli architetturali su cui si basa lo standard.
+
+    \subsubsection*{Il Modello SPMD}
+    Sebbene MPI sia progettato per architetture hardware di tipo MIMD (\textit{Multiple Instruction, Multiple Data}), a livello di programmazione il paradigma adottato quasi universalmente è l'SPMD (\textit{Single Program, Multiple Data}). 
+    In questo modello, lo stesso identico codice sorgente (o file eseguibile) viene lanciato simultaneamente su tutti i nodi del sistema distribuito. La differenziazione del comportamento dei singoli processi non avviene quindi tramite codici separati, bensì attraverso diramazioni logiche a tempo di esecuzione, basate sull'identificativo univoco di ciascun processo.
+
+    \subsubsection*{Comunicatori e Rank}
+    I concetti di \textit{Comunicatore} e \textit{Rank} sono il cuore pulsante dell'ambiente MPI:
+    \begin{itemize}
+        \item \textbf{Comunicatore:} Rappresenta un "universo di comunicazione" chiuso e isolato. Un comunicatore raggruppa un insieme di processi e garantisce che i messaggi inviati al suo interno 
+        non interferiscano con messaggi appartenenti ad altri comunicatori, offrendo una sicurezza fondamentale per la stesura di librerie e applicazioni complesse. 
+        Il comunicatore globale predefinito, che include tutti i processi avviati dall'applicazione, è denominato \texttt{MPI\_COMM\_WORLD}.
+        \item \textbf{Rank:} All'interno di un dato comunicatore, ogni processo è identificato univocamente da un numero intero detto \textit{rank}, 
+        compreso nell'intervallo da $0$ a $p-1$, dove $p$ è il numero totale di processi nel comunicatore. 
+        Il rank è il meccanismo primario mediante il quale il programma SPMD devia il proprio flusso di esecuzione (ad esempio, assegnando al \textit{rank 0} 
+        il ruolo di coordinatore per la lettura/scrittura su disco) ed è utilizzato per indirizzare mittente e destinatario in ogni funzione di comunicazione.
+        \item  \textbf{Root:} Indica il processo dell'albero designato per l'invio o la ricezione di tutti i dati della collettiva. Non tutte le collettive richiedono
+        di definire un root, come ad esempio la Allreduce e Allgather, che sono collettive simmetriche.
+    \end{itemize}
+
+    \subsubsection*{Comunicazione Bloccante e Non-Bloccante}
+    Un'altra distinzione cruciale riguarda la modalità di sincronizzazione:
+    \begin{itemize}
+        \item \textbf{Comunicazione Bloccante:} Le funzioni bloccanti (come \texttt{MPI\_Send} o \texttt{MPI\_Recv}) interrompono l'esecuzione del processo chiamante finché il buffer di memoria coinvolto non è sicuro da riutilizzare o aggiornare. 
+        \item \textbf{Comunicazione Non-Bloccante:} Le funzioni non-bloccanti (con prefisso \texttt{MPI\_I}, come \texttt{MPI\_Isend}) ritornano immediatamente il controllo al programma, delegando il trasferimento dati al background. Questa modalità permette di attuare tecniche di \textit{overlapping} tra calcolo e comunicazione, massimizzando le performance, ma richiede una successiva chiamata di attesa (es. \texttt{MPI\_Wait}) per verificare l'effettivo completamento dell'operazione.
+    \end{itemize}
+
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
     font=\sffamily,
     process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.2cm, minimum height=0.7cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries},
-    data/.style={rectangle, draw=orange!80!black, thick, minimum width=0.6cm, minimum height=0.6cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries},
+    data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.6cm, minimum height=0.6cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries},
     arrow/.style={-Latex, thick, color=gray!80},
     label text/.style={font=\sffamily\large\bfseries, color=gray!80!black}
 ]
@@ -45,9 +65,9 @@
 \node[process] (P1_b) at (-2, 0.8) {P1};
 \node[process] (P2_b) at (-2, -0.4) {P2};
 \node[process] (P3_b) at (-2, -1.6) {P3};
-\node[data] at (-1, 2) {A}; 
+\node[data, right=0.1cm of P0_b] {A}; 
 
-\draw[arrow] (-0.3, 0.2) -- (1.3, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Broadcast};
+\draw[arrow] (-0.6, 0.2) -- (0.9, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Broadcast};
 
 
 \node[process] (P0_a) at (2, 2) {P0};
@@ -55,10 +75,10 @@
 \node[process] (P2_a) at (2, -0.4) {P2};
 \node[process] (P3_a) at (2, -1.6) {P3};
 
-\node[data] at (3, 2) {A};
-\node[data] at (3, 0.8) {A};
-\node[data] at (3, -0.4) {A};
-\node[data] at (3, -1.6) {A};
+\node[data, right=0.1cm of P0_a] {A};
+\node[data, right=0.1cm of P1_a] {A};
+\node[data, right=0.1cm of P2_a] {A};
+\node[data, right=0.1cm of P3_a] {A};
 
 % ==============================
 % 2. SCATTER
@@ -70,22 +90,22 @@
 \node[process] (S_P2_b) at (5, -0.4) {P2};
 \node[process] (S_P3_b) at (5, -1.6) {P3};
 
-\node[data] (d1) at (6, 2) {A};
-\node[data, anchor=west, xshift=-0.4pt] (d2) at (d1.east) {B};
-\node[data, anchor=west, xshift=-0.4pt] (d3) at (d2.east) {C};
-\node[data, anchor=west, xshift=-0.4pt] (d4) at (d3.east) {D};
+\node[data, right=0.1cm of S_P0_b] (d1) {A};
+\node[data, right=-\pgflinewidth of d1] (d2) {B};
+\node[data, right=-\pgflinewidth of d2] (d3) {C};
+\node[data, right=-\pgflinewidth of d3] (d4) {D};
 
-\draw[arrow] (6.8, 0.2) -- (8.3, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Scatter};
+\draw[arrow] (6.4, 0.2) -- (7.9, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Scatter};
 
 \node[process] (S_P0_a) at (9, 2) {P0};
 \node[process] (S_P1_a) at (9, 0.8) {P1};
 \node[process] (S_P2_a) at (9, -0.4) {P2};
 \node[process] (S_P3_a) at (9, -1.6) {P3};
 
-\node[data] at (10, 2) {A};
-\node[data] at (10, 0.8) {B};
-\node[data] at (10, -0.4) {C};
-\node[data] at (10, -1.6) {D};
+\node[data, right=0.1cm of S_P0_a] {A};
+\node[data, right=0.1cm of S_P1_a] {B};
+\node[data, right=0.1cm of S_P2_a] {C};
+\node[data, right=0.1cm of S_P3_a] {D};
 
 \draw[dashed, color=gray!40, thick] (3.8, 4) -- (3.8, -2.5);
 
@@ -96,9 +116,9 @@
 \label{fig:mpi_collectives}
 \end{figure}
 
-\section{Perché MPICH?}
+\subsection{Perché MPICH?}
 
-    E' una delle implementazioni più diffuse di MPI, sviluppata da Argonne National Laboratory 
+    È una delle implementazioni più diffuse di MPI, sviluppata da Argonne National Laboratory 
     \cite{MPICH, 10.1177/10943420241311608, 10.1177/10943420241263544}. Ha l'obiettivo di fornire un'implementazione
     open-source e portabile per diverse piattaforme di calcolo e comunicazione, cluster, sistemi e reti ad alta velocità.
     Nel 2024 MPICH ha ricevuto il premio \textbf{\texttt{2024 ACM Software System Award}}, 
@@ -111,3 +131,72 @@
     \caption{Architettura generale del sistema (MPICH)}
     \label{fig:mpich_arch}
     \end{figure}
+
+\section{Obiettivo}
+    L'obiettivo di questa tesi è proprio quello di implementare, nella libreria MPICH, 
+    il BINE Tree (binomial negabinary), una famiglia di algoritmi di collettive sviluppati da HLC-Lab
+    della Sapienza Università di Roma, guidato dal professore Daniele De Sensi, per poi valutarne le
+    prestazioni rispetto agli altri algoritmi implementati in MPICH.
+
+\section{BINE Tree}
+   
+    Gli algoritmi BINE mirano a migliorare la località delle comunicazioni, 
+    mantenendo le caratteristiche degli alberi binomiali e a farfalla, riducendo il traffico globale del 33\% \cite{bine2025}.
+
+    \input{tikz_figures/bine_tree}
+
+\subsection{La notazione negabinaria}
+
+    La notazione negabinaria permette di rappresentare qualsiasi numero senza l'uso
+    del bit di segno. Ogni numero è ricavabile dalla formula:
+    \begin{equation} n = \sum_{i=0}^{k} a_i {(-2)}^i \end{equation}
+    dove $a_i \in \{0, 1\}$ è il coefficiente.
+
+\section{Modello di Hockney}
+
+    Il modello di Hockney è ampiamente utilizzato nel calcolo parallelo per stimare il tempo teorico di comunicazione 
+    punto-a-punto tra due nodi. Nel capitolo successivo verranno descritte le implementazioni degli algoritmi,
+    incluso il costo di comunicazione per ciascuno di essi, utilizzando questi parametri:
+    \begin{itemize}
+        \item $\alpha$: indica il tempo di \textit{startup} o latenza della rete. È un costo fisso necessario per preparare e instradare il messaggio, del tutto indipendente dalla sua dimensione.
+        \item $n$: rappresenta la dimensione del pacchetto trasmesso (generalmente espressa in byte).
+        \item $\beta$: indica il tempo di trasmissione per singolo byte. Corrisponde all'inverso della larghezza di banda (\textit{bandwidth}) della rete.
+        \item $\gamma$: Usato solo per indicare il costo di operazioni di riduzione, dunque solo nelle collettive \textbf{Reduce, Reduce-Scatter e Allreduce}.
+        \item $p$: sebbene non compaia direttamente nella formula base, indica il numero di processi nel comunicatore, ed è il parametro su cui si scala per calcolare il costo delle operazioni collettive.
+    \end{itemize}
+    L'equazione fondamentale del costo di comunicazione tra due nodi è la seguente: \[ T = \alpha + n\beta \]
+
+    \begin{figure}[H]
+    \centering
+    \begin{forest}
+        % --- Stile globale dell'albero (Stile Draw.io) ---
+        for tree={
+            rectangle,           % Forma rettangolare
+            rounded corners=3pt, % Angoli smussati tipici di draw.io
+            draw=gray!80!black,  % Bordo (puoi cambiarlo nel colore che preferisci)
+            fill=gray!5,         % Sfondo leggermente grigio (o white)
+            thick,               % Bordo spesso
+            minimum width=1.2cm, % Larghezza minima uguale per tutti
+            minimum height=0.6cm,% Altezza minima
+            font=\sffamily\bfseries,
+            edge={thick, gray!80, -Latex}, % Aggiunte le punte delle frecce (-Latex)
+            s sep=1cm,           % Distanza orizzontale tra fratelli
+            l sep=1.2cm          % Distanza verticale tra padre e figlio
+        }
+        % --- Struttura dell'albero ---
+        [P0 
+            [P4 
+                [P6 
+                    [P7] 
+                ]
+                [P5] 
+            ]
+            [P2 
+                [P3] 
+            ]
+            [P1]
+        ]
+    \end{forest}
+    \caption{Rappresentazione di un Albero Binomiale a 8 nodi.}
+    \label{fig:binomial_tree_example}
+\end{figure}
