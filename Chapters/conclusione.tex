@@ -2,8 +2,9 @@
 
     \section{Valutazione generale delle performance su Leonardo}
     \begin{figure}[H]
-        \centering  
-        \includegraphics[width=0.80\textwidth]{images/boxplot.pdf}
+        \centering
+        Placeholder  
+        %\includegraphics[width=0.80\textwidth]{images/boxplot.pdf}
         \caption{Boxplot riassuntivo delle misurazioni.}
         \label{fig:boxplot}
     \end{figure}
@@ -16,11 +17,11 @@
 
 \chapter{Sviluppi Futuri}
 
-    Nonostante gli "ottimi" risultati raggiunti, è possibile estendere ulteriormente il contributo alla libreria MPICH. 
+    Nonostante gli \textit{<inserire aggettivo>} risultati raggiunti, è possibile estendere ulteriormente il contributo alla libreria MPICH. 
     Tra i principali sviluppi futuri vi è l'estensione sulle rimanenti implementazioni per supportare nativamente 
     un numero di processi diverso da potenze di due, ampliandone così i casi d'uso generali.
     Inoltre, un passo fondamentale consiste nell'implementazione dell'algoritmo per le collettive non bloccanti, sfruttando 
     il framework TSP di MPICH (i cui dettagli sono approfonditi in Appendice). 
     Il framework TSP, infatti, modella le dipendenze delle operazioni tramite un Directed Acyclic Graph (DAG) in grado di interfacciarsi a 
-    bassissimo livello con l'hardware: questo permette di schedulare e passare i dati direttamente alla scheda di rete (Ad esempio InfiniBand presente su Leonardo). 
+    bassissimo livello con l'hardware: questo permette di schedulare e passare i dati direttamente alla scheda di rete (ad esempio, la rete InfiniBand presente su Leonardo). 
     Un simile approccio consentirebbe un offloading quasi totale delle comunicazioni, massimizzando l'overlap tra calcolo e rete.

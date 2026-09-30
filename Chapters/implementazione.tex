@@ -25,9 +25,9 @@
         In MPICH gli algoritmi vengono scelti tramite delle variabili d'ambiente (\textbf{CVAR}),
         definite ad alto livello con il prefisso \texttt{MPICH\_CVAR\_*} (ad es. \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\allowbreak\_INTRA\_ALGORITHM} = \texttt{bine}), 
         mentre a basso livello come \texttt{MPIR\_CVAR\_*}. Per alcune collettive è stato
-        inoltre necessario aggiungere più valori per la CVAR di selezione dell'algoritmo, essendo che
-        un caso particolare sono allgather e reduce\_scatter.
-        Per queste due al momento sono state implementate rispettivamente quattro e tre varianti (Spiegate in \ref{sec:allgather_reduce_scatter}).
+        inoltre necessario aggiungere più valori per la CVAR di selezione dell'algoritmo, poiché 
+        allgather e reduce\_scatter rappresentano dei casi particolari.
+        Per queste due al momento sono state implementate rispettivamente quattro e tre varianti (spiegate in \ref{sec:allgather_reduce_scatter}).
 
         \begin{table}[htbp]
             \centering
@@ -49,12 +49,12 @@
         uno dei revisori di MPICH, che ci ha fornito questa Pull Request come riferimento:
         \href{https://github.com/pmodels/mpich/pull/7177/files}{\texttt{PR 7177}}.
 
-        E' stata quindi integrata una CVAR per selezionare la variante di questi algoritmi. Per la sua definizione
+        È stata quindi integrata una CVAR per selezionare la variante di questi algoritmi. Per la sua definizione
         si è presa come riferimento la CVAR \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak TREE\_TYPE} per definire il tipo di albero \textit{(K{}-ARY,
         KNOMIAL, TOPOLOGY{}-AWARE, ecc.)}, usando \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak INTRA\_ALGORITHM} = \textbf{TREE}.
         Per la selezione sono state aggiunte e utilizzate una enum \texttt{MPIR\_BINE\_TYPE\_T} e una funzione a basso livello, 
         la quale restituisce il valore corretto e viene passato alla funzione come parametro. Se non viene definito un valore
-        valido tramite variabile d'ambiente o non viene fornita la CVAR, viene scelto il valore di default, che per entrambe è \texttt{permute = MPIR\_BINE\_TYPE\_PERMUTE}.
+        valido tramite la variabile d'ambiente o non viene fornita la CVAR, viene scelto il valore di default, che per entrambe le collettive è \texttt{permute = MPIR\_BINE\_TYPE\_PERMUTE}.
 
 \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
 int MPIR_Allgather_intra_bine(const void *sendbuf, MPI_Aint sendcount,
@@ -143,25 +143,6 @@ elif kind == "cvar":
     \end{tabular}
     \end{table}
 
-% placeholder per avere il blocco per lo pseudocodice a portata di mano
-
-\begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
-\KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
-    }
-}
-\end{algorithm}
-
     \begin{table}[H]
         \centering
         \caption{Confronto tra API standard e funzioni/macro MPICH}
@@ -225,13 +206,40 @@ if (sendbuf != MPI_IN_PLACE) {
     L'uso di questa costante riduce il consumo di memoria, ma causa maggiore overhead a causa della copia dei dati.
     È quindi consigliato usarla per scenari con poca memoria o con messaggi di grandi dimensioni.
 
+\section{Gestione degli Errori}
+
+    Sviluppare all'interno di una libreria per il calcolo distribuito come MPICH richiede un'attenta gestione degli errori, poiché, se non gestiti, potrebbero causare deadlock nell'intero sistema. 
+    Per questo motivo, ogni funzione interna di MPICH non restituisce direttamente un risultato, ma un codice di stato intero, denominato \texttt{mpi\_errno}.
+    Ad ogni chiamata di funzione (come allocazioni di memoria, copie locali o comunicazioni di rete) il codice restituito viene validato attraverso l'uso della macro \texttt{MPIR\_ERR\_CHECK(mpi\_errno)}. 
+    In caso di esito negativo, la macro si occupa di interrompere l'esecuzione del blocco corrente, deallocare eventuali risorse temporanee per evitare \textit{memory leak} e far "risalire" l'errore al chiamante originale. 
+    In questo modo si garantisce che l'applicazione fallisca in modo sicuro (fail-safe) o possa attuare strategie di \textit{fallback}.
+
+    Al fine di gestire il corretto fallback dell'applicazione, ogni algoritmo presenta due label: \texttt{fn\_exit} e \texttt{fn\_fail}.
+    Infatti la macro \texttt{MPIR\_ERR\_CHECK}, definita in \href{https://github.com/pmodels/mpich/blob/9cdbd963119c073f870709dc8231f94c5daf528d/src/include/mpir_err.h#L801-L818}{\texttt{mpir\_err.h}}, è definita così:
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+#ifdef HAVE_ERROR_CHECKING
+...
+...
+#define MPIR_ERR_CHECK(err_) \
+    if (unlikely(err_)) MPIR_ERR_SETANDSTMT(err_,MPI_ERR_OTHER,goto fn_fail,"**fail")
+#else
+...
+...
+#define MPIR_ERR_CHECK(err_) if (unlikely(err_)) goto fn_fail
+\end{lstlisting}
+Quindi in caso di errore, il codice rimbalza a fn\_fail.
+È importante che le due label siano definite (anche vuote) prima di definire la macro MPIR\_ERR\_CHECK, per evitare errori di compilazione.
+
+
+
 % ============================================================================== %
 %                      DIFFERENZA TRA LATENCY E BANDWIDTH                        %
 % ============================================================================== %
 \section{Packet Transmission Optimizations}
-    
+
     \subsection{Latency-optimized Algorithms}
-        Sono algoritmi specializzati nella trasmissione di piccoli pacchetti.
+        La latenza indica la quantità di tempo richiesta per trasferire dati da un punto A a un punto B.
+        Sono quindi algoritmi specializzati nella trasmissione di piccoli pacchetti.
         La logica di base è simile per tutte le implementazioni:
         \begin{itemize}
             \item Ad ogni step $s$ di comunicazione, il processo che nell'albero è allo step $s$ invia l'intero pacchetto al processo successivo
@@ -240,7 +248,8 @@ if (sendbuf != MPI_IN_PLACE) {
         \end{itemize}
 
     \subsection{Bandwidth-optimized Algorithms}
-        Sono algoritmi progettati per la trasmissione di pacchetti di grandi dimensioni.
+        La bandwidth indica la quantità di dati che possono essere trasferiti da un punto A a un punto B in un'unità di tempo.
+        Sono quindi algoritmi ottimizzati per la trasmissione di pacchetti di grandi dimensioni.
         A differenza degli algoritmi ottimizzati per la latenza, per grandi quantità di dati
         è inefficiente inviare l'intero pacchetto, poiché intaserebbe la rete. 
         Invece, si divide la comunicazione in due fasi distinte, entrambe basate su un albero recursive doubling o halving:
@@ -256,17 +265,19 @@ if (sendbuf != MPI_IN_PLACE) {
 % ============================================================================== %
 %                                BINE LIBRARY                                    %
 % ============================================================================== %
-\section{BINE Library}
+\section{Libreria BINE}
 
     Il file header \texttt{src/mpi/include/mpir\_bine.h} contiene le strutture dati e le funzioni 
-    che definiscono la logica BINE. Tra le funzioni maggiormente usate ci sono 
-    \texttt{MPII\_Bine\allowbreak\_pi}, che calcola la destinazione di un processo in un dato step,
-    \texttt{MPII\_Bine\allowbreak\_reorder\_blocks}, che riordina i blocchi di un buffer in base a una data permutazione,
-    \texttt{MPII\_Bine\allowbreak\_binary\_to\_negabinary} e \texttt{MPII\_Bine\allowbreak\_negabinary\_to\_binary}, che calcolano rispettivamente
-    la rappresentazione negabinaria e binaria di un rank.
-    A supporto di queste funzioni, sono definite tre strutture dati:
+    che definiscono la logica BINE. Tra le funzioni maggiormente usate ci sono:
+    \begin{itemize}
+        \item \texttt{MPII\_Bine\_pi}: Calcola il rank di destinazione di un processo in un comunicatore in un dato step $s$.
+        \item \texttt{MPII\_Bine\_reorder\_blocks}: Riordina i blocchi di un buffer in base a una data permutazione.
+        \item \texttt{MPII\_Bine\_binary\_to\_negabinary}: Converte il valore in input da binario a negabinario.
+        \item \texttt{MPII\_Bine\_negabinary\_to\_binary}: Converte il valore in input da negabinario a binario.
+    \end{itemize}
+    A supporto di queste funzioni, sono definiti tre array:
     \textit{rhos[]}, che è una sequenza di coefficienti negabinari per la costruzione dell'albero;
-    \textit{smallest\_negabinary[]} e \textit{largest\_negabinary[]}, usati come confine nel calcolo dei range.
+    \textit{smallest\_negabinary[]} e \textit{largest\_negabinary[]}, usati come confini nel calcolo dei range.
     
 
 
@@ -275,33 +286,96 @@ if (sendbuf != MPI_IN_PLACE) {
 %                                 BROADCAST                                      %
 % ============================================================================== %
 \subsection{Broadcast}
+    L'operazione di Broadcast permette a un singolo processo radice (root) di inviare una copia dello stesso messaggio a tutti gli altri processi nel comunicatore.
+
     La collettiva Broadcast presenta due implementazioni: una per piccoli messaggi, basata sulla latenza, e una per grandi messaggi, basata sulla larghezza di banda.
     Nel primo caso, nella fase di comunicazione viene inviato l'intero buffer in un unico passaggio. Nel secondo caso,
     l'algoritmo si basa su una fase di scatter seguita da una fase di allgather.
 
     \paragraph{Latency:}
+        Nel primo caso, la comunicazione si sviluppa lungo un albero binomiale di profondità $\log(p)$. 
+        Ad ogni passo, il messaggio viene inviato per intero. Poiché ci sono $\log(p)$ passi sequenziali lungo il percorso più lungo dell'albero, 
+        e ogni passo ha un costo di trasferimento pari a $\alpha + n\beta$, il costo totale risulta essere:
         \[ Costo = \log(p) \alpha + n \log(p) \beta \]
+        
     \paragraph{Bandwidth:}
+        Nel secondo caso, per evitare di intasare la rete inviando l'intero buffer $n$ in ogni step, l'algoritmo viene diviso in due fasi distinte. 
+        \begin{itemize}
+            \item Una prima fase di \textit{Scatter} basata su un albero \textit{recursive halving}, composta da $\log(p)$ passi. In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.), per cui la mole totale di dati trasferita da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
+            \item Una successiva fase di \textit{Allgather} basata su \textit{recursive doubling}, dove i dati dei processi vengono raccolti e distribuiti a tutti in modo da completare la distribuzione. Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
+        \end{itemize}
+        Sommando i costi delle due fasi, si ottiene:
         \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta \]
 
+
+    % placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Placeholder}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}
 % ============================================================================== %
 %                                  REDUCE                                        %
 % ============================================================================== %
 \subsection{Reduce}
+    L'operazione di Reduce raccoglie i dati provenienti da tutti i processi del comunicatore e li aggrega in un singolo buffer ricevente sul processo radice (root), applicando un'operazione di riduzione logica o aritmetica (come somma, massimo, minimo, ecc.).
 
     Similmente alla Broadcast, anche la Reduce presenta due implementazioni in base alla dimensione del messaggio.
     Per i piccoli messaggi viene inviato l'intero buffer in un unico passaggio, mentre per i messaggi grandi
     si ha una fase di reduce\_scatter seguita da una fase di gather.
 
     \paragraph{Latency:}
+        Il calcolo del costo è analogo a quello della Broadcast, con l'aggiunta del costo dell'operazione di riduzione $\gamma$ su $n$ elementi.
+        Quindi il costo risulta essere:
         \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma \]
     \paragraph{Bandwidth:}
+        Similmente alla Broadcast, l'algoritmo viene diviso in due fasi distinte. 
+        \begin{itemize}
+            \item Una prima fase di \textit{Reduce-Scatter} basata su un albero \textit{recursive doubling}, composta da $\log(p)$ passi. 
+            In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.) così come la quantità di dati ridotti dall'operazione locale \texttt{MPIR\_Reduce\_local}, 
+            per cui la quantità totale di dati inviata e ridotta da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. 
+            Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma$.
+            \item Una successiva fase di \textit{Gather} basata su \textit{recursive doubling}, dove i dati dei processi, già ridotti, vengono raccolti dal processo radice. 
+            Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
+        \end{itemize}
+        Sommando i costi delle due fasi, si ottiene:
         \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma \]
 
+        % placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Placeholder}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}
 % ============================================================================== %
 %                                  SCATTER                                       %
 % ============================================================================== %
 \subsection{Scatter}
+    L'operazione di Scatter distribuisce frammenti distinti di un array, inizialmente contenuto nel processo radice (root), a tutti i processi del comunicatore assegnando a ciascuno un segmento specifico.
 
     Questo algoritmo è basato su un albero recursive halving e 
     viene impiegato per messaggi di piccola e grande dimensione.
@@ -317,10 +391,30 @@ if (sendbuf != MPI_IN_PLACE) {
     Il costo teorico di comunicazione è pari a:
         \[ Costo = \log(p) \alpha + n \left( \frac{p-1}{p} \right) \beta \]
 
+% placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Placeholder}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}
+
 % ============================================================================== %
 %                                  GATHER                                        %
 % ============================================================================== %
 \subsection{Gather}
+    L'operazione di Gather esegue l'esatto opposto dello Scatter: raccoglie frammenti di dati da ciascun processo del comunicatore e li concatena ordinatamente nel buffer del processo radice (root).
 
     Basato su un albero recursive halving, come la variante binomiale,
     questo algoritmo raccoglie i dati in un unico processo, partendo dalle foglie fino alla radice dell'albero.
@@ -333,12 +427,33 @@ if (sendbuf != MPI_IN_PLACE) {
     Il costo teorico di comunicazione è pari a: 
         \[ Costo = \log(p) \alpha + n \left( \frac{p-1}{p} \right) \beta \]
 
+        % placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Placeholder}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}
 % ============================================================================== %
 %                                 ALLGATHER                                      %
 % ============================================================================== %
 \subsection{Allgather} 
+    L'operazione di Allgather equivale a una Gather in cui tutti i processi, e non solo una radice, ricevono l'intero array concatenato. Al termine, ogni nodo ottiene una copia completa di tutti i frammenti di dati.
+    È equivalente a una Gather seguita da una Broadcast.
 
     \paragraph{Permute:}
+        
         \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
     \paragraph{Block by Block:}
         \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
@@ -347,36 +462,129 @@ if (sendbuf != MPI_IN_PLACE) {
     \paragraph{Two Transmissions:}
         \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
 
+% placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Placeholder}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}
 % ============================================================================== %
 %                              REDUCE-SCATTER                                    %
 % ============================================================================== %
 \subsection{Reduce-scatter}
+    L'operazione di Reduce-scatter combina una riduzione globale seguita da una distribuzione dei frammenti risultanti (equivalente a una Reduce seguita da uno Scatter). Dopo aver eseguito un'operazione matematica su tutti i dati, il risultato viene diviso in blocchi e ogni processo ne riceve un segmento.
 
     \paragraph{Permute:}
+        I dati vengono inizialmente permutati in modo che le successive trasmissioni operino su 
+        regioni di memoria contigue. Questa ottimizzazione è applicabile solo quando $p$ è una potenza 
+        di due. La permutazione si ottiene spostando ciascun blocco di dati dalla posizione $i$ alla 
+        posizione $reverse(\nu(i))$, dove $reverse$ indica l'inversione dei bit di $\nu(i)$. 
+        Come discusso in precedenza, tutti i discendenti di un dato rank condividono un numero fisso 
+        di bit meno significativi nella loro rappresentazione $\nu$. Invertendo $\nu(i)$, i blocchi 
+        trasmessi condividono invece un numero fisso di bit più significativi, rendendoli così 
+        contigui in memoria. Ad esempio, al passo 0 della reduce-scatter, il rank 0 deve inviare tutti 
+        i blocchi $i$ la cui rappresentazione $\nu(i)$ ha il bit meno significativo uguale a 1. 
+        Ovvero, deve inviare i blocchi 1, 2, 5 e 6. Dopo aver applicato la permutazione che sposta 
+        ciascun blocco $i$ alla posizione $reverse(\nu(i))$, questi quattro blocchi andranno a occupare 
+        le posizioni 4--7, consentendo così una trasmissione su area di memoria contigua.
         \[ Costo = \log(p) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
     \paragraph{Block by Block:}
+        Ciascun blocco viene trasmesso in modo indipendente. Per i vettori di dimensioni medio-piccole,
+        questo approccio aumenta l'overhead di trasmissione dei dati. Al tempo stesso, crea maggiori
+        opportunità di sovrapposizione tra calcolo e comunicazione durante le fasi di riduzione.
         \[ Costo = \log(p) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
     \paragraph{Send Remap:}
+        Un'altra opzione consiste nel saltare la permutazione iniziale e fare in modo che i rank 
+        trasmettano dati contigui come se la permutazione fosse già stata applicata. 
+        Nell'esempio precedente, questo significa che, al primo passo, il rank 0 invierebbe gli 
+        ultimi quattro blocchi del vettore (cioè 4, 5, 6 e 7 invece di 1, 6, 2 e 5). Di conseguenza, 
+        al termine della collettiva, ciascun rank possiederà il blocco appartenente a un altro rank. 
+        Ad esempio, dopo la reduce-scatter, il rank 1 si ritroverebbe con il blocco 4 (poiché il blocco 
+        1 non è stato spostato in posizione 4). Può quindi essere eseguito un ultimo passo di 
+        comunicazione per scambiare e riordinare i dati correttamente, dove ogni rank $r$ invia il 
+        proprio blocco al rank $q = reverse(\nu(r))$. Ad esempio, il rank 1 invierebbe il suo blocco al 
+        rank $q = reverse(\nu(1)) = 4$. È importante notare che alcune collettive combinano due operazioni 
+        (ad esempio, una allreduce implementata come reduce-scatter seguita da allgather). 
+        In questi casi, anche se i rank non possiedono i blocchi corretti dopo la prima fase, la 
+        collettiva successiva (l'allgather) inverte implicitamente la permutazione e ripristina l'ordine 
+        corretto, evitando la necessità di questo step di comunicazione aggiuntivo.
         \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
 
+% placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Placeholder}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}
 % ============================================================================== %
 %                                 ALLREDUCE                                      %
 % ============================================================================== %
 \subsection{Allreduce}
+    L'operazione di Allreduce esegue una riduzione su tutti i processi e ne distribuisce il risultato completo a ciascun membro del comunicatore. 
+    È equivalente a una Reduce seguita da una Broadcast.
+
     Per Allreduce, come per Reduce, sono stati implementati due varianti, rispettivamente per messaggi piccoli e lunghi.
+    Entrambe le varianti gestiscono un numero di processi $p$ diverso da $2^k$, con $k$ intero positivo.
+    Poiché nella comunicazione l'albero deve essere completo, prima si identificano i processi che parteciperanno 
+    alla comunicazione che sono necessariamente un numero pari a $2^k <= p$. I restanti processi inviano i dati ai processi partecipanti, i quali eseguono l'operazione di riduzione.
+    Alla fine della fase di comunicazione, i processi partecipanti inviano i risultati ai processi non partecipanti.
+    
     \paragraph{Latency:}
-        Blocco per gestire numero di processi diverso da potenza di due.
-        Ciclo di comunicazione dove partecipano solo pof2 processi.
-        Invio finale ai restanti processi che non hanno partecipato alla comunicazione.
+        Il calcolo del costo è analogo a quello della Reduce.
         \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma\]
     \paragraph{Bandwidth:}
         Prima fase di recursive halving Reduce-Scatter seguita da una fase di recursive doubling Allgather.
         \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma\]
 
+
+% placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Placeholder}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}
 % ============================================================================== %
 %                                 ALLTOALL                                       %
 % ============================================================================== %
 \subsection{Alltoall}
+    Nell'operazione di Alltoall ogni processo invia un blocco di dati distinto a ciascun altro processo nel comunicatore. Equivale a una serie di Scatter eseguite da tutti i nodi simultaneamente.
+
     Concettualmente, l'operazione di \textit{Alltoall} può essere interpretata come una variante della \textit{Allreduce} per piccoli vettori. Tuttavia, a differenza di quest'ultima, 
     in ogni passo di comunicazione i processi inviano $n/2$ byte e i dati ricevuti vengono semplicemente 
     concatenati con quelli già presenti nel buffer locale, anziché essere aggregati tramite un'operazione matematica.
@@ -386,3 +594,22 @@ if (sendbuf != MPI_IN_PLACE) {
     Durante l'intera esecuzione, ogni processo tiene traccia della posizione esatta dei blocchi. 
     Infine, a conclusione dell'algoritmo, è necessario un ultimo step di permutazione per ripristinare il corretto ordinamento dei dati.
     \[ Costo = \log(p)\alpha + \left(\frac{n}{2}\right)\log(p)\beta \]
+
+    % placeholder per avere il blocco per lo pseudocodice a portata di mano
+
+\begin{algorithm}[H]
+\caption{Placeholder}
+\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\KwResult{Tutti i nodi ricevono $D$}
+\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
+    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
+        \tcp{Il nodo invia i dati}
+        Invia $D$ al nodo $(r + \mathit{step})$\;
+    }{
+        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
+            \tcp{Il nodo riceve i dati}
+            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
+        }
+    }
+}
+\end{algorithm}

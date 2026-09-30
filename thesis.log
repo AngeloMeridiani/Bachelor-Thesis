@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.7.31)  22 SEP 2026 16:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.9.25)  29 SEP 2026 23:24
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1208,7 +1208,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmss' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-<sapienzalogo.pdf, id=199, 288.07625pt x 89.33376pt>
+<sapienzalogo.pdf, id=216, 288.07625pt x 89.33376pt>
 File: sapienzalogo.pdf Graphic file (type pdf)
 <use sapienzalogo.pdf>
 Package pdftex.def Info: sapienzalogo.pdf  used on input line 139.
@@ -1276,14 +1276,9 @@ l.139
        [1
 
 {/usr/share/texmf/fonts/enc/dvips/lm/lm-ts1.enc}]
-(./Chapters/ringraziamenti.tex)
 
 [2
 
-
-]
-
-[3
 
 ] (./thesis.toc
 LaTeX Font Info:    External font `lmex10' loaded for size
@@ -1294,7 +1289,7 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <6> on input line 2.
 
 
-[4
+[3
 
 ])
 \tf@toc=\write6
@@ -1302,7 +1297,7 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 
 
 
-[5] (./Chapters/introduzione.tex
+[4] (./Chapters/introduzione.tex
 Chapter 1.
 
 
@@ -1312,7 +1307,7 @@ Chapter 1.
 
 ]
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 3
-3.
+2.
  (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -1321,32 +1316,30 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
 
-Overfull \hbox (9.67259pt too wide) in paragraph at lines 45--46
+Overfull \hbox (9.67259pt too wide) in paragraph at lines 44--45
 []\T1/lmr/bx/n/10.95 (-20) Comunicazione Bloc-cante: \T1/lmr/m/n/10.95 (-20) Le
  fun-zioni bloc-canti (come \T1/lmtt/m/n/10.95 MPI_Send \T1/lmr/m/n/10.95 (-20)
  o \T1/lmtt/m/n/10.95 MPI_Recv\T1/lmr/m/n/10.95 (-20) )
  []
 
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <12> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 62.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 63.
 
 
 [2{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}{/usr/share/texmf/fonts/enc/dv
 ips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10.95> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 124.
-<images/MPICH_Arch.drawio.pdf, id=308, 348.34138pt x 378.45387pt>
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 125.
+<images/MPICH_Arch.drawio.pdf, id=320, 463.7325pt x 241.86359pt>
 File: images/MPICH_Arch.drawio.pdf Graphic file (type pdf)
 <use images/MPICH_Arch.drawio.pdf>
-Package pdftex.def Info: images/MPICH_Arch.drawio.pdf  used on input line 130.
-(pdftex.def)             Requested size: 316.80121pt x 344.21454pt.
+Package pdftex.def Info: images/MPICH_Arch.drawio.pdf  used on input line 131.
+(pdftex.def)             Requested size: 396.0pt x 206.54086pt.
 
 
-[3] (./tikz_figures/bine_tree.tex)
+[3 <./images/MPICH_Arch.drawio.pdf>]
 
-[4 <./images/MPICH_Arch.drawio.pdf>]
-
-[5{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}])
+[4{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}])
 (./Chapters/implementazione.tex
 (/usr/share/texlive/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2024/09/23 1.10c listings language file
@@ -1355,7 +1348,7 @@ File: lstlang1.sty 2024/09/23 1.10c listings language file
 File: lstmisc.sty 2024/09/23 1.10c (Carsten Heinz)
 )
 
-[6]
+[5]
 Chapter 2.
 
 Overfull \hbox (21.77496pt too wide) in paragraph at lines 52--58
@@ -1367,7 +1360,7 @@ LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <9> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 60.
 
 
-[7
+[6
 
 ]
 Overfull \hbox (35.748pt too wide) in paragraph at lines 103--107
@@ -1388,7 +1381,7 @@ Overfull \hbox (24.39969pt too wide) in paragraph at lines 103--107
 File: lstlang1.sty 2024/09/23 1.10c listings language file
 )
 
-[8]
+[7]
 Overfull \hbox (16.95866pt too wide) in paragraph at lines 126--130
 []\T1/lmr/m/n/10.95 (-20) Il file, dopo aver letto \T1/lmtt/m/n/10.95 src/mpi/c
 oll/coll_algorithms.txt\T1/lmr/m/n/10.95 (-20) , gen-era \T1/lmtt/m/n/10.95 src
@@ -1396,8 +1389,10 @@ oll/coll_algorithms.txt\T1/lmr/m/n/10.95 (-20) , gen-era \T1/lmtt/m/n/10.95 src
  []
 
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 185.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 166.
 
+
+[8]
 
 [9]
 
@@ -1407,9 +1402,17 @@ LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10> not available
 
 [12]
 
-[13]) (./Chapters/test_e_benchmark.tex
+[13]
 
 [14]
+
+[15]
+
+[16]) (./Chapters/test_e_benchmark.tex
+
+[17]
+
+[18]
 Chapter 3.
 
 Underfull \hbox (badness 10000) in paragraph at lines 5--6
@@ -1417,166 +1420,159 @@ Underfull \hbox (badness 10000) in paragraph at lines 5--6
  []
 
 
-Overfull \hbox (14.34035pt too wide) in paragraph at lines 30--42
- [][] 
- []
 
-
-
-[15
+[19
 
 ]
 
-[16]
-<images/bcast_32_int32_barplot.pdf, id=503, 867.24pt x 433.62pt>
+[20]
+<images/bcast_32_int32_barplot.pdf, id=598, 867.24pt x 433.62pt>
 File: images/bcast_32_int32_barplot.pdf Graphic file (type pdf)
 <use images/bcast_32_int32_barplot.pdf>
 Package pdftex.def Info: images/bcast_32_int32_barplot.pdf  used on input line 
-128.
+132.
 (pdftex.def)             Requested size: 514.80121pt x 257.41492pt.
 
 
-[17]
-<images/reduce_32_int32_barplot.pdf, id=510, 867.24pt x 433.62pt>
+[21]
+<images/reduce_32_int32_barplot.pdf, id=605, 867.24pt x 433.62pt>
 File: images/reduce_32_int32_barplot.pdf Graphic file (type pdf)
 <use images/reduce_32_int32_barplot.pdf>
 Package pdftex.def Info: images/reduce_32_int32_barplot.pdf  used on input line
- 137.
+ 141.
 (pdftex.def)             Requested size: 514.80121pt x 257.41492pt.
 
 
-[18 <./images/bcast_32_int32_barplot.pdf>]
-<images/gather_32_int32_barplot.pdf, id=524, 867.24pt x 433.62pt>
+[22 <./images/bcast_32_int32_barplot.pdf>]
+<images/gather_32_int32_barplot.pdf, id=619, 867.24pt x 433.62pt>
 File: images/gather_32_int32_barplot.pdf Graphic file (type pdf)
 <use images/gather_32_int32_barplot.pdf>
 Package pdftex.def Info: images/gather_32_int32_barplot.pdf  used on input line
- 148.
+ 152.
 (pdftex.def)             Requested size: 435.60242pt x 217.80194pt.
-<images/scatter_32_int32_barplot.pdf, id=525, 867.24pt x 433.62pt>
+<images/scatter_32_int32_barplot.pdf, id=620, 867.24pt x 433.62pt>
 File: images/scatter_32_int32_barplot.pdf Graphic file (type pdf)
 <use images/scatter_32_int32_barplot.pdf>
 Package pdftex.def Info: images/scatter_32_int32_barplot.pdf  used on input lin
-e 157.
+e 161.
 (pdftex.def)             Requested size: 435.60242pt x 217.80194pt.
 
 
-[19 <./images/reduce_32_int32_barplot.pdf> <./images/gather_32_int32_barplot.pd
+[23 <./images/reduce_32_int32_barplot.pdf> <./images/gather_32_int32_barplot.pd
 f>]
-<images/allgather_16_int32_barplot.pdf, id=550, 867.24pt x 433.62pt>
+<images/allgather_16_int32_barplot.pdf, id=643, 867.24pt x 433.62pt>
 File: images/allgather_16_int32_barplot.pdf Graphic file (type pdf)
 <use images/allgather_16_int32_barplot.pdf>
 Package pdftex.def Info: images/allgather_16_int32_barplot.pdf  used on input l
-ine 168.
+ine 172.
 (pdftex.def)             Requested size: 514.80121pt x 257.41492pt.
-<images/allgather_32_int32_barplot.pdf, id=551, 867.24pt x 433.62pt>
+<images/allgather_32_int32_barplot.pdf, id=644, 867.24pt x 433.62pt>
 File: images/allgather_32_int32_barplot.pdf Graphic file (type pdf)
 <use images/allgather_32_int32_barplot.pdf>
 Package pdftex.def Info: images/allgather_32_int32_barplot.pdf  used on input l
-ine 175.
+ine 179.
 (pdftex.def)             Requested size: 514.80121pt x 257.41492pt.
 
 
-[20 <./images/scatter_32_int32_barplot.pdf> <./images/allgather_16_int32_barplo
+[24 <./images/scatter_32_int32_barplot.pdf> <./images/allgather_16_int32_barplo
 t.pdf>]
-<images/reduce_scatter_32_int32_barplot.pdf, id=574, 867.24pt x 433.62pt>
+<images/reduce_scatter_32_int32_barplot.pdf, id=668, 867.24pt x 433.62pt>
 File: images/reduce_scatter_32_int32_barplot.pdf Graphic file (type pdf)
 <use images/reduce_scatter_32_int32_barplot.pdf>
 Package pdftex.def Info: images/reduce_scatter_32_int32_barplot.pdf  used on in
-put line 184.
+put line 188.
 (pdftex.def)             Requested size: 514.80121pt x 257.41492pt.
-<images/allreduce_16_int32_barplot.pdf, id=575, 867.24pt x 433.62pt>
+<images/allreduce_16_int32_barplot.pdf, id=669, 867.24pt x 433.62pt>
 File: images/allreduce_16_int32_barplot.pdf Graphic file (type pdf)
 <use images/allreduce_16_int32_barplot.pdf>
 Package pdftex.def Info: images/allreduce_16_int32_barplot.pdf  used on input l
-ine 194.
+ine 198.
 (pdftex.def)             Requested size: 514.80121pt x 257.41492pt.
 
 
-[21 <./images/allgather_32_int32_barplot.pdf> <./images/reduce_scatter_32_int32
+[25 <./images/allgather_32_int32_barplot.pdf> <./images/reduce_scatter_32_int32
 _barplot.pdf>]
-<images/allreduce_32_int32_barplot.pdf, id=598, 867.24pt x 433.62pt>
+<images/allreduce_32_int32_barplot.pdf, id=692, 867.24pt x 433.62pt>
 File: images/allreduce_32_int32_barplot.pdf Graphic file (type pdf)
 <use images/allreduce_32_int32_barplot.pdf>
 Package pdftex.def Info: images/allreduce_32_int32_barplot.pdf  used on input l
-ine 201.
+ine 205.
 (pdftex.def)             Requested size: 514.80121pt x 257.41492pt.
-<images/alltoall_32_int32_barplot.pdf, id=599, 867.24pt x 433.62pt>
+<images/alltoall_32_int32_barplot.pdf, id=693, 867.24pt x 433.62pt>
 File: images/alltoall_32_int32_barplot.pdf Graphic file (type pdf)
 <use images/alltoall_32_int32_barplot.pdf>
 Package pdftex.def Info: images/alltoall_32_int32_barplot.pdf  used on input li
-ne 211.
+ne 215.
 (pdftex.def)             Requested size: 514.80121pt x 257.41492pt.
 )
 
-[22 <./images/allreduce_16_int32_barplot.pdf> <./images/allreduce_32_int32_barp
+[26 <./images/allreduce_16_int32_barplot.pdf> <./images/allreduce_32_int32_barp
 lot.pdf>] (./Chapters/conclusione.tex
 
-[23 <./images/alltoall_32_int32_barplot.pdf>]
+[27 <./images/alltoall_32_int32_barplot.pdf>]
 Chapter 4.
-<images/boxplot.pdf, id=635, 444.55774pt x 420.88306pt>
-File: images/boxplot.pdf Graphic file (type pdf)
-<use images/boxplot.pdf>
-Package pdftex.def Info: images/boxplot.pdf  used on input line 6.
-(pdftex.def)             Requested size: 316.80121pt x 299.9465pt.
 
-Overfull \hbox (11.51222pt too wide) in paragraph at lines 13--16
+Overfull \hbox (11.51222pt too wide) in paragraph at lines 14--17
 \T1/lmr/m/n/10.95 (-20) Un ul-timo passo dopo l'integrazione degli al-go-ritmi 
 nella li-bre-ria con-sis-terà nell'integrarli
  []
 
 
 
-[24
+[28
 
- <./images/boxplot.pdf>]
+]
 Chapter 5.
 )
 
-[25
+[29
 
 ] (./thesis.bbl
 
-[26
+[30
 
 
 
 ])
 
-[27] (./thesis.aux)
+[31] (./thesis.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
 Package rerunfilecheck Info: File `thesis.out' has not changed.
-(rerunfilecheck)             Checksum: 8A9C54A1875417073A20C40A7382AEA9;6825.
+(rerunfilecheck)             Checksum: 2EAD5B916328E72C37FCB9F404459C15;7598.
  ) 
 Here is how much of TeX's memory you used:
- 41655 strings out of 475102
- 861419 string characters out of 5764877
- 1587133 words of memory out of 5000000
- 63552 multiletter control sequences out of 15000+600000
- 695807 words of font info for 233 fonts, out of 8000000 for 9000
+ 40385 strings out of 475094
+ 839757 string characters out of 5764481
+ 1615600 words of memory out of 5000000
+ 62214 multiletter control sequences out of 15000+600000
+ 691818 words of font info for 236 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 135i,18n,135p,1630b,2170s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,18n,131p,1630b,2170s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/latxfont/lcircle1.
 pfb></usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/
 type1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx8.pfb></
 usr/share/texmf/fonts/type1/public/lm/lmbxi10.pfb></usr/share/texmf/fonts/type1
 /public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></usr/
 share/texmf/fonts/type1/public/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/publi
-c/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr6.pfb></usr/share/tex
-mf/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf/fonts/type1/public/lm/lmr8.
-pfb></usr/share/texmf/fonts/type1/public/lm/lmri10.pfb></usr/share/texmf/fonts/
-type1/public/lm/lmss10.pfb></usr/share/texmf/fonts/type1/public/lm/lmss17.pfb><
-/usr/share/texmf/fonts/type1/public/lm/lmss8.pfb></usr/share/texmf/fonts/type1/
-public/lm/lmssbx10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy10.pfb></usr
-/share/texmf/fonts/type1/public/lm/lmsy6.pfb></usr/share/texmf/fonts/type1/publ
-ic/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt10.pfb></usr/share
-/texmf/fonts/type1/public/lm/lmtt9.pfb>
-Output written on thesis.pdf (33 pages, 738391 bytes).
+c/lm/lmr10.pfb></usr/share/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/tex
+mf/fonts/type1/public/lm/lmr8.pfb></usr/share/texmf/fonts/type1/public/lm/lmri1
+0.pfb></usr/share/texmf/fonts/type1/public/lm/lmss10.pfb></usr/share/texmf/font
+s/type1/public/lm/lmss17.pfb></usr/share/texmf/fonts/type1/public/lm/lmss8.pfb>
+</usr/share/texmf/fonts/type1/public/lm/lmssbx10.pfb></usr/share/texmf/fonts/ty
+pe1/public/lm/lmsy10.pfb></usr/share/texmf/fonts/type1/public/lm/lmsy8.pfb></us
+r/share/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/pu
+blic/lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt9.pfb>
+Output written on thesis.pdf (36 pages, 729126 bytes).
 PDF statistics:
- 829 PDF objects out of 1000 (max. 8388607)
- 690 compressed objects within 7 object streams
- 212 named destinations out of 1000 (max. 500000)
- 83918 words of extra memory for PDF output out of 89155 (max. 10000000)
+ 925 PDF objects out of 1000 (max. 8388607)
+ 788 compressed objects within 8 object streams
+ 280 named destinations out of 1000 (max. 500000)
+ 81897 words of extra memory for PDF output out of 89155 (max. 10000000)
 
