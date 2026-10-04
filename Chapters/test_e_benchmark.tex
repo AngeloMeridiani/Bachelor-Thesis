@@ -25,7 +25,7 @@
         I test sono stati progettati per garantire la correttezza dei risultati in diversi scenari di utilizzo,
         includendo in particolare l'uso di Datatype derivati, buffer di memoria non contigui e array con \textit{lower bound} diverso da zero.
         
-    \subsection{MPICH Testing}
+    \subsection{MPICH Tests}
         Oltre ai test custom, sono stati usati anche i test già inclusi in MPICH. 
         Dopo aver incluso i nuovi algoritmi creati nel file \texttt{test/mpi/maint/coll\_cvars.txt},
         sono stati eseguiti i test usando il comando \texttt{make testing -j <n>}.
@@ -42,12 +42,12 @@
     il quale, in data Giugno 2026, si posizionava al 12º posto nella classifica Top500 \cite{top500_2026}. 
     \begin{table}[htbp]
     \centering
-    \caption{\textbf{Specifiche hardware dei moduli DCGP e Booster sul cluster Leonardo \cite{cineca_leonardo_system}.}}
+    \caption{\textbf{Specifiche hardware delle partizioni DCGP e Booster sul cluster Leonardo \cite{cineca_leonardo_system}.}}
     \label{tab:setup_sperimentale_hardware}
     \makebox[\textwidth][c]{
         \begin{tabular}{l p{5.5cm} p{5.5cm}}
             \toprule
-            \textbf{Componente} & \textbf{Modulo DCGP} & \textbf{Modulo Booster} \\
+            \textbf{Componente} & \textbf{Partizione DCGP} & \textbf{Partizione Booster} \\
             \midrule
             \textbf{Sistema Operativo} & Red Hat Enterprise Linux 8.7 & Red Hat Enterprise Linux 8.7 \\
             \textbf{Nodi di calcolo} & 1536 nodi & 3456 nodi \\
@@ -98,8 +98,8 @@
         non è detto che questo algoritmo sia in termini assoluti il migliore in ogni caso.
 
     \subsection{Vector sizes and node counts}
-        Per ogni collettiva, i benchmark sono stati eseguiti su un numero crescente di nodi (16, 32, 64, 128)
-        e su buffer di diversa dimensione (da 32 B a 512 MiB).
+        Per ogni collettiva, i benchmark sono stati eseguiti su un numero crescente di nodi $p = 2^k$ (4, 8, 16, 32, 64, 128)
+        e su buffer di dimensione crescente $m = 2^j$ (da 32 B a 512 MiB).
     
         Per semplicità ogni test è stato eseguito ponendo root $r=0$, come tipo di dato \texttt{int32} ed 
         è stato usato il framework PICO (Performance Insights for Collective Operations)\cite{11520486},
@@ -110,8 +110,7 @@
         L'integrazione in MPICH ha comportato la presenza di molteplici implementazioni per lo stesso algoritmo,
         il che ha richiesto l'aggiunta di una nuova CVAR in MPICH per selezionare la variante richiesta.
         PICO prima permetteva di selezionare solo una CVAR, dunque è stato aggiunto un nuovo campo nella configurazione json,
-        chiamato \texttt{bine\_imp}, per selezionare la variante
-        dell'algoritmo \texttt{bine} delle operazioni collettive \texttt{allgather} e \texttt{reduce\_scatter}.
+        chiamato \texttt{bine\_imp}, per selezionare la variante degli algoritmi \textbf{BINE} delle operazioni collettive \texttt{allgather} e \texttt{reduce\_scatter}.
 
         \begin{figure}[H]
             \centering 
@@ -122,45 +121,50 @@
 
 
 \section{Benchmarks}
+    
+    Tutti i benchmark presentati in questa sezione sono stati eseguiti sul Booster Module di Leonardo e mostrano gli heatmap dello speedup medio rispetto all'algoritmo più performante, scalando fino a 128 nodi. 
+    Poiché MPICH è stata compilata senza il supporto GPU, le risorse di accelerazione non sono state coinvolte, eseguendo quindi le comunicazioni tramite i processori Intel Ice Lake host.
     % formule a portata di mano
     % Formula dello Speedup rispetto all'algoritmo di default: $S = \frac{T_{\text{default}}}{T_{\text{BINE}}}$ \\
     % Formula dell'efficienza dell'algoritmo di BINE: $E = \frac{T_{\text{serial}}}{p * T_{\text{parallel}}}$
+    
 \subsection{Broadcast}
 
     \begin{figure}[H]
         \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/bcast_32_int32_barplot.pdf}}
-        \caption{Risultati per 32 nodi per l'operazione Broadcast.}
-        \label{fig:bcast_barplot}
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_bcast_bine_vs_all_mean.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast.}
+        \label{fig:bcast_heatmap}
     \end{figure}
+
+    
 
 \subsection{Reduce}
 
     \begin{figure}[H]
         \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/reduce_32_int32_barplot.pdf}}
-        \caption{Risultati per 32 nodi per l'operazione Reduce.}
-        \label{fig:reduce_barplot}
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_reduce_bine_vs_all_mean.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce.}
+        \label{fig:reduce_heatmap}
     \end{figure}
-
 
 
 \subsection{Gather}
 
     \begin{figure}[H]
         \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.10\textwidth]{images/gather_32_int32_barplot.pdf}}
-        \caption{Risultati per 32 nodi per l'operazione Gather.}
-        \label{fig:gather_barplot}
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_gather_bine_vs_all_mean.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather.}
+        \label{fig:gather_heatmap}
     \end{figure}
 
 \subsection{Scatter}
 
     \begin{figure}[H]
         \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.10\textwidth]{images/scatter_32_int32_barplot.pdf}}
-        \caption{Risultati per 32 nodi per l'operazione Scatter.}
-        \label{fig:scatter_barplot}
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_scatter_bine_vs_all_mean.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter.}
+        \label{fig:scatter_heatmap}
     \end{figure}
 
 
@@ -169,25 +173,18 @@
 
     \begin{figure}[H]
         \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/allgather_16_int32_barplot.pdf}}
-        \caption{Risultati per 16 nodi per l'operazione Allgather.}
-        \label{fig:allgather_barplot_16}
-    \end{figure}
-
-    \begin{figure}[H]
-        \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/allgather_32_int32_barplot.pdf}}
-        \caption{Risultati per 32 nodi per l'operazione Allgather.}
-        \label{fig:allgather_barplot_32}
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_allgather_bine_vs_all_mean.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather.}
+        \label{fig:allgather_heatmap}
     \end{figure}
 
 \subsection{Reduce-scatter}
 
     \begin{figure}[H]
         \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/reduce_scatter_32_int32_barplot.pdf}}
-        \caption{Risultati per 32 nodi per l'operazione Reduce-Scatter.}
-        \label{fig:reduce_scatter_barplot}
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_reduce_scatter_bine_vs_all_mean.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter.}
+        \label{fig:reduce_scatter_heatmap}
     \end{figure}
 
 
@@ -195,24 +192,16 @@
 
     \begin{figure}[H]
         \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/allreduce_16_int32_barplot.pdf}}
-        \caption{Risultati per 16 nodi per l'operazione Allreduce.}
-        \label{fig:allreduce_16_barplot}
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_allreduce_bine_vs_all_mean.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce.}
+        \label{fig:allreduce_heatmap}
     \end{figure}
-
-    \begin{figure}[H]
-        \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/allreduce_32_int32_barplot.pdf}}
-        \caption{Risultati per 32 nodi per l'operazione Allreduce.}
-        \label{fig:allreduce_32_barplot}
-    \end{figure}
-
 
 \subsection{Alltoall}
 
     \begin{figure}[H]
         \centering
-        \makebox[\textwidth][c]{\includegraphics[width=1.30\textwidth]{images/alltoall_32_int32_barplot.pdf}}
-        \caption{Risultati per 32 nodi per l'operazione Alltoall.}
-        \label{fig:alltoall_32_barplot}
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_alltoall_bine_vs_all_mean.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall.}
+        \label{fig:alltoall_heatmap}
     \end{figure}

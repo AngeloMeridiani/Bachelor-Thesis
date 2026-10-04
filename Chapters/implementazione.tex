@@ -5,9 +5,13 @@
 
 \lstset{
     language=C, % Specifica il linguaggio di riferimento
-    backgroundcolor=\color{grigioSfondo},
+    backgroundcolor=\color{white}, % Niente sfondo per abbinarsi ad algorithm2e
+    frame=lines, % Linee nere sopra e sotto come in algorithm2e
+    framerule=0.8pt, % Spessore della linea simile a algorithm2e
+    rulecolor=\color{black},
     basicstyle=\ttfamily\small,
     keywordstyle=\color{coloreKeyword}\bfseries,
+    commentstyle=\color{gray}\itshape,
     % 3. Identifica le funzioni specifiche da colorare
     emph={MPIR_Localcopy},
     emphstyle=\color{coloreFunzioni}\bfseries,
@@ -15,14 +19,15 @@
     emphstyle=[2]\color{rossoScuro}\bfseries,
     showstringspaces=false,
     breaklines=true,
-    breakatwhitespace=true
+    breakatwhitespace=true,
+    captionpos=t % Mette la caption in alto
 }
 
 \chapter{Implementazione}
 
     % Per il contributo a MPICH ho integrato 8 collettive e un totale di 16 implementazioni.
     \section{Algorithm Selection}
-        In MPICH gli algoritmi vengono scelti tramite delle variabili d'ambiente (\textbf{CVAR}),
+        In MPICH gli algoritmi vengono scelti tramite delle variabili d'ambiente (dette CVAR),
         definite ad alto livello con il prefisso \texttt{MPICH\_CVAR\_*} (ad es. \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\allowbreak\_INTRA\_ALGORITHM} = \texttt{bine}), 
         mentre a basso livello come \texttt{MPIR\_CVAR\_*}. Per alcune collettive è stato
         inoltre necessario aggiungere più valori per la CVAR di selezione dell'algoritmo, poiché 
@@ -227,39 +232,8 @@ if (sendbuf != MPI_IN_PLACE) {
 ...
 #define MPIR_ERR_CHECK(err_) if (unlikely(err_)) goto fn_fail
 \end{lstlisting}
-Quindi in caso di errore, il codice rimbalza a fn\_fail.
-È importante che le due label siano definite (anche vuote) prima di definire la macro MPIR\_ERR\_CHECK, per evitare errori di compilazione.
-
-
-
-% ============================================================================== %
-%                      DIFFERENZA TRA LATENCY E BANDWIDTH                        %
-% ============================================================================== %
-\section{Packet Transmission Optimizations}
-
-    \subsection{Latency-optimized Algorithms}
-        La latenza indica la quantità di tempo richiesta per trasferire dati da un punto A a un punto B.
-        Sono quindi algoritmi specializzati nella trasmissione di piccoli pacchetti.
-        La logica di base è simile per tutte le implementazioni:
-        \begin{itemize}
-            \item Ad ogni step $s$ di comunicazione, il processo che nell'albero è allo step $s$ invia l'intero pacchetto al processo successivo
-            al livello $s+1$ per algoritmi di distribuzione (come il Broadcast) oppure $s-1$ nel caso di algoritmi di raccolta (come il Gather).
-            Poiché il pacchetto è di piccole dimensioni, la rete non verrà affollata da troppi pacchetti, minimizzando l'impatto della latenza.
-        \end{itemize}
-
-    \subsection{Bandwidth-optimized Algorithms}
-        La bandwidth indica la quantità di dati che possono essere trasferiti da un punto A a un punto B in un'unità di tempo.
-        Sono quindi algoritmi ottimizzati per la trasmissione di pacchetti di grandi dimensioni.
-        A differenza degli algoritmi ottimizzati per la latenza, per grandi quantità di dati
-        è inefficiente inviare l'intero pacchetto, poiché intaserebbe la rete. 
-        Invece, si divide la comunicazione in due fasi distinte, entrambe basate su un albero recursive doubling o halving:
-
-        \begin{itemize}
-            \item \textbf{Prima fase:} consiste in un partizionamento (basato su un'operazione \textit{Scatter} o \textit{Reduce-scatter}), 
-                in cui i dati viaggiano seguendo un albero \textbf{recursive halving}.
-            \item \textbf{Seconda fase:} consiste in una raccolta (basata su un'operazione \textit{Gather} o l'\textit{Allgather}), 
-                in cui i frammenti vengono ricomposti seguendo un albero \textbf{recursive doubling}.
-        \end{itemize}
+Quindi in caso di errore, si ha un jump sulla label fn\_fail.
+È fondamentale che le due label siano definite (anche vuote) prima di definire la macro MPIR\_ERR\_CHECK, per evitare errori di compilazione.
 
 
 % ============================================================================== %
@@ -311,18 +285,28 @@ Quindi in caso di errore, il codice rimbalza a fn\_fail.
     % placeholder per avere il blocco per lo pseudocodice a portata di mano
 
 \begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
+\caption{BINE Broadcast Latency}
+\KwData{Messaggio $D$, Rango locale $r$, Rango radice $\mathit{root}$, Totale nodi $p=2^s$}
 \KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
+\tcp{Mappatura del rank relativa alla radice}
+$\mathit{rel\_rank} \gets (r - \mathit{root} + p) \bmod p$\;
+$\nu \gets \text{rank2nb}(\mathit{rel\_rank})$\;
+\tcp{Il nodo radice inizia con il dato. Gli altri calcolano a quale step riceveranno}
+$\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
+
+\For{$u \gets s$ \KwTo $1$ \text{ con decremento } $1$}{
+    \tcp{Costruzione della maschera con gli $u$ bit meno significativi a 1}
+    $\mathit{mask} \gets 2^{u} - 1$\;
+    $\mathit{partner\_nb} \gets \nu \oplus \mathit{mask}$\;
+    $\mathit{partner} \gets (\text{nb2rank}(\mathit{partner\_nb}) + \mathit{root}) \bmod p$\;
+    
+    \If{$\mathit{rel\_rank} == 0$ \textbf{oppure} $u < \mathit{recv\_step}$}{
+        \tcp{Il nodo possiede già il dato, lo propaga nell'albero}
+        Invia $D$ al nodo $\mathit{partner}$\;
+    }
+    \ElseIf{$u == \mathit{recv\_step}$}{
+        \tcp{Il nodo riceve il dato per la prima volta in questo step}
+        Ricevi $D$ dal nodo $\mathit{partner}$\;
     }
 }
 \end{algorithm}
@@ -355,22 +339,6 @@ Quindi in caso di errore, il codice rimbalza a fn\_fail.
 
         % placeholder per avere il blocco per lo pseudocodice a portata di mano
 
-\begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
-\KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
-    }
-}
-\end{algorithm}
 % ============================================================================== %
 %                                  SCATTER                                       %
 % ============================================================================== %
@@ -391,24 +359,6 @@ Quindi in caso di errore, il codice rimbalza a fn\_fail.
     Il costo teorico di comunicazione è pari a:
         \[ Costo = \log(p) \alpha + n \left( \frac{p-1}{p} \right) \beta \]
 
-% placeholder per avere il blocco per lo pseudocodice a portata di mano
-
-\begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
-\KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
-    }
-}
-\end{algorithm}
 
 % ============================================================================== %
 %                                  GATHER                                        %
@@ -427,24 +377,7 @@ Quindi in caso di errore, il codice rimbalza a fn\_fail.
     Il costo teorico di comunicazione è pari a: 
         \[ Costo = \log(p) \alpha + n \left( \frac{p-1}{p} \right) \beta \]
 
-        % placeholder per avere il blocco per lo pseudocodice a portata di mano
 
-\begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
-\KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
-    }
-}
-\end{algorithm}
 % ============================================================================== %
 %                                 ALLGATHER                                      %
 % ============================================================================== %
@@ -462,24 +395,7 @@ Quindi in caso di errore, il codice rimbalza a fn\_fail.
     \paragraph{Two Transmissions:}
         \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
 
-% placeholder per avere il blocco per lo pseudocodice a portata di mano
 
-\begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
-\KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
-    }
-}
-\end{algorithm}
 % ============================================================================== %
 %                              REDUCE-SCATTER                                    %
 % ============================================================================== %
@@ -522,24 +438,6 @@ Quindi in caso di errore, il codice rimbalza a fn\_fail.
         corretto, evitando la necessità di questo step di comunicazione aggiuntivo.
         \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
 
-% placeholder per avere il blocco per lo pseudocodice a portata di mano
-
-\begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
-\KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
-    }
-}
-\end{algorithm}
 % ============================================================================== %
 %                                 ALLREDUCE                                      %
 % ============================================================================== %
@@ -560,25 +458,6 @@ Quindi in caso di errore, il codice rimbalza a fn\_fail.
         Prima fase di recursive halving Reduce-Scatter seguita da una fase di recursive doubling Allgather.
         \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma\]
 
-
-% placeholder per avere il blocco per lo pseudocodice a portata di mano
-
-\begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
-\KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
-    }
-}
-\end{algorithm}
 % ============================================================================== %
 %                                 ALLTOALL                                       %
 % ============================================================================== %
@@ -594,22 +473,3 @@ Quindi in caso di errore, il codice rimbalza a fn\_fail.
     Durante l'intera esecuzione, ogni processo tiene traccia della posizione esatta dei blocchi. 
     Infine, a conclusione dell'algoritmo, è necessario un ultimo step di permutazione per ripristinare il corretto ordinamento dei dati.
     \[ Costo = \log(p)\alpha + \left(\frac{n}{2}\right)\log(p)\beta \]
-
-    % placeholder per avere il blocco per lo pseudocodice a portata di mano
-
-\begin{algorithm}[H]
-\caption{Placeholder}
-\KwData{Dato $D$, Rango locale $r$, Totale nodi $N$}
-\KwResult{Tutti i nodi ricevono $D$}
-\For{$\mathit{step} \gets 1$ \KwTo $N$ \text{ con incremento } $\mathit{step} \gets \mathit{step} \times 2$}{
-    \eIf{$r < \mathit{step}$ \textbf{and} $r + \mathit{step} < N$}{
-        \tcp{Il nodo invia i dati}
-        Invia $D$ al nodo $(r + \mathit{step})$\;
-    }{
-        \If{$r \geq \mathit{step}$ \textbf{and} $r < \mathit{step} \times 2$}{
-            \tcp{Il nodo riceve i dati}
-            Ricevi $D$ dal nodo $(r - \mathit{step})$\;
-        }
-    }
-}
-\end{algorithm}

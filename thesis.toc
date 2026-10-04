@@ -1,65 +1,69 @@
 \contentsline {chapter}{\numberline {1}Introduzione}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Motivazioni}{1}{section.1.1}%
-\contentsline {section}{\numberline {1.2}MPI}{1}{section.1.2}%
-\contentsline {subsection}{\numberline {1.2.1}Il Modello SPMD}{1}{subsection.1.2.1}%
-\contentsline {subsection}{\numberline {1.2.2}Comunicatori e Rank}{2}{subsection.1.2.2}%
-\contentsline {subsection}{\numberline {1.2.3}Comunicazione Bloccante e Non-Bloccante}{2}{subsection.1.2.3}%
-\contentsline {subsection}{\numberline {1.2.4}Perché MPICH?}{3}{subsection.1.2.4}%
-\contentsline {section}{\numberline {1.3}Obiettivo}{4}{section.1.3}%
-\contentsline {section}{\numberline {1.4}BINE Tree}{4}{section.1.4}%
-\contentsline {subsection}{\numberline {1.4.1}La notazione negabinaria}{4}{subsection.1.4.1}%
-\contentsline {subsection}{\numberline {1.4.2}Calcolare la rappresentazione negabinaria di un rank}{4}{subsection.1.4.2}%
-\contentsline {section}{\numberline {1.5}Modello di Hockney}{5}{section.1.5}%
-\contentsline {chapter}{\numberline {2}Implementazione}{6}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Algorithm Selection}{6}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Non-contiguous Datatypes and Buffers}{8}{section.2.2}%
-\contentsline {section}{\numberline {2.3}MPI\_IN\_PLACE}{9}{section.2.3}%
-\contentsline {section}{\numberline {2.4}Gestione degli Errori}{9}{section.2.4}%
-\contentsline {section}{\numberline {2.5}Packet Transmission Optimizations}{10}{section.2.5}%
-\contentsline {subsection}{\numberline {2.5.1}Latency-optimized Algorithms}{10}{subsection.2.5.1}%
-\contentsline {subsection}{\numberline {2.5.2}Bandwidth-optimized Algorithms}{10}{subsection.2.5.2}%
-\contentsline {section}{\numberline {2.6}Libreria BINE}{10}{section.2.6}%
-\contentsline {section}{\numberline {2.7}Collectives Design and Description}{11}{section.2.7}%
-\contentsline {subsection}{\numberline {2.7.1}Broadcast}{11}{subsection.2.7.1}%
-\contentsline {paragraph}{Latency:}{11}{section*.8}%
-\contentsline {paragraph}{Bandwidth:}{11}{section*.9}%
-\contentsline {subsection}{\numberline {2.7.2}Reduce}{12}{subsection.2.7.2}%
-\contentsline {paragraph}{Latency:}{12}{section*.10}%
-\contentsline {paragraph}{Bandwidth:}{12}{section*.11}%
-\contentsline {subsection}{\numberline {2.7.3}Scatter}{13}{subsection.2.7.3}%
-\contentsline {subsection}{\numberline {2.7.4}Gather}{14}{subsection.2.7.4}%
-\contentsline {subsection}{\numberline {2.7.5}Allgather}{14}{subsection.2.7.5}%
-\contentsline {paragraph}{Permute:}{14}{section*.12}%
-\contentsline {paragraph}{Block by Block:}{14}{section*.13}%
-\contentsline {paragraph}{Send Remap:}{14}{section*.14}%
+\contentsline {section}{\numberline {1.2}Obiettivo}{1}{section.1.2}%
+\contentsline {chapter}{\numberline {2}Background}{2}{chapter.2}%
+\contentsline {section}{\numberline {2.1}MPI}{2}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Il Modello SPMD}{3}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Comunicatori e Rank}{3}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}Comunicazione Bloccante e Non-Bloccante}{3}{subsection.2.1.3}%
+\contentsline {subsection}{\numberline {2.1.4}Perché MPICH?}{4}{subsection.2.1.4}%
+\contentsline {section}{\numberline {2.2}BINE Tree}{4}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}La notazione negabinaria}{4}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Calcolare la rappresentazione negabinaria di un rank}{5}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Comunicazione negli alberi binomiali}{5}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Comunicazione negli alberi BINE}{5}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.5}Confronto tra alberi BINE e Binomiali}{6}{subsection.2.2.5}%
+\contentsline {section}{\numberline {2.3}Latency vs Bandwidth}{6}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Latency-optimized Algorithms}{6}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Bandwidth-optimized Algorithms}{6}{subsection.2.3.2}%
+\contentsline {section}{\numberline {2.4}Modello di Hockney}{7}{section.2.4}%
+\contentsline {chapter}{\numberline {3}Implementazione}{8}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Algorithm Selection}{8}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Non-contiguous Datatypes and Buffers}{10}{section.3.2}%
+\contentsline {section}{\numberline {3.3}MPI\_IN\_PLACE}{11}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Gestione degli Errori}{11}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Libreria BINE}{12}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Collectives Design and Description}{12}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Broadcast}{12}{subsection.3.6.1}%
+\contentsline {paragraph}{Latency:}{12}{section*.8}%
+\contentsline {paragraph}{Bandwidth:}{13}{section*.9}%
+\contentsline {subsection}{\numberline {3.6.2}Reduce}{13}{subsection.3.6.2}%
+\contentsline {paragraph}{Latency:}{14}{section*.10}%
+\contentsline {paragraph}{Bandwidth:}{14}{section*.11}%
+\contentsline {subsection}{\numberline {3.6.3}Scatter}{14}{subsection.3.6.3}%
+\contentsline {subsection}{\numberline {3.6.4}Gather}{15}{subsection.3.6.4}%
+\contentsline {subsection}{\numberline {3.6.5}Allgather}{15}{subsection.3.6.5}%
+\contentsline {paragraph}{Permute:}{15}{section*.12}%
+\contentsline {paragraph}{Block by Block:}{15}{section*.13}%
+\contentsline {paragraph}{Send Remap:}{15}{section*.14}%
 \contentsline {paragraph}{Two Transmissions:}{15}{section*.15}%
-\contentsline {subsection}{\numberline {2.7.6}Reduce-scatter}{15}{subsection.2.7.6}%
-\contentsline {paragraph}{Permute:}{15}{section*.16}%
-\contentsline {paragraph}{Block by Block:}{15}{section*.17}%
+\contentsline {subsection}{\numberline {3.6.6}Reduce-scatter}{15}{subsection.3.6.6}%
+\contentsline {paragraph}{Permute:}{16}{section*.16}%
+\contentsline {paragraph}{Block by Block:}{16}{section*.17}%
 \contentsline {paragraph}{Send Remap:}{16}{section*.18}%
-\contentsline {subsection}{\numberline {2.7.7}Allreduce}{16}{subsection.2.7.7}%
+\contentsline {subsection}{\numberline {3.6.7}Allreduce}{16}{subsection.3.6.7}%
 \contentsline {paragraph}{Latency:}{17}{section*.19}%
 \contentsline {paragraph}{Bandwidth:}{17}{section*.20}%
-\contentsline {subsection}{\numberline {2.7.8}Alltoall}{17}{subsection.2.7.8}%
-\contentsline {chapter}{\numberline {3}Test e Benchmark}{19}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Configurazione e Compilazione}{19}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Testing}{19}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Custom Tests}{19}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}MPICH Testing}{20}{subsection.3.2.2}%
-\contentsline {section}{\numberline {3.3}Metodologia e setup sperimentale}{20}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Algoritmi usati per il confronto}{21}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Vector sizes and node counts}{21}{subsection.3.3.2}%
-\contentsline {subsection}{\numberline {3.3.3}Contributo a PICO}{21}{subsection.3.3.3}%
-\contentsline {section}{\numberline {3.4}Benchmarks}{22}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Broadcast}{22}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Reduce}{23}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}Gather}{23}{subsection.3.4.3}%
-\contentsline {subsection}{\numberline {3.4.4}Scatter}{24}{subsection.3.4.4}%
-\contentsline {subsection}{\numberline {3.4.5}Allgather}{24}{subsection.3.4.5}%
-\contentsline {subsection}{\numberline {3.4.6}Reduce-scatter}{25}{subsection.3.4.6}%
-\contentsline {subsection}{\numberline {3.4.7}Allreduce}{26}{subsection.3.4.7}%
-\contentsline {subsection}{\numberline {3.4.8}Alltoall}{27}{subsection.3.4.8}%
-\contentsline {chapter}{\numberline {4}Conclusione}{28}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Valutazione generale delle performance su Leonardo}{28}{section.4.1}%
-\contentsline {chapter}{\numberline {5}Sviluppi Futuri}{29}{chapter.5}%
-\contentsline {chapter}{Bibliography}{30}{section*.35}%
+\contentsline {subsection}{\numberline {3.6.8}Alltoall}{17}{subsection.3.6.8}%
+\contentsline {chapter}{\numberline {4}Test e Benchmark}{18}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Configurazione e Compilazione}{18}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Testing}{18}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Custom Tests}{18}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}MPICH Tests}{19}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}Metodologia e setup sperimentale}{19}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Algoritmi usati per il confronto}{20}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Vector sizes and node counts}{20}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Contributo a PICO}{20}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Benchmarks}{20}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Broadcast}{21}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Reduce}{21}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Gather}{22}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Scatter}{22}{subsection.4.4.4}%
+\contentsline {subsection}{\numberline {4.4.5}Allgather}{23}{subsection.4.4.5}%
+\contentsline {subsection}{\numberline {4.4.6}Reduce-scatter}{23}{subsection.4.4.6}%
+\contentsline {subsection}{\numberline {4.4.7}Allreduce}{24}{subsection.4.4.7}%
+\contentsline {subsection}{\numberline {4.4.8}Alltoall}{24}{subsection.4.4.8}%
+\contentsline {chapter}{\numberline {5}Conclusione}{25}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Valutazione riassuntiva delle performance su Leonardo}{25}{section.5.1}%
+\contentsline {chapter}{\numberline {6}Sviluppi Futuri}{26}{chapter.6}%
+\contentsline {chapter}{Bibliography}{27}{section*.33}%
