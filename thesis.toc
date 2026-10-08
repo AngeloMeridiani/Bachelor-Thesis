@@ -11,59 +11,60 @@
 \contentsline {subsection}{\numberline {2.2.1}La notazione negabinaria}{4}{subsection.2.2.1}%
 \contentsline {subsection}{\numberline {2.2.2}Calcolare la rappresentazione negabinaria di un rank}{5}{subsection.2.2.2}%
 \contentsline {subsection}{\numberline {2.2.3}Comunicazione negli alberi binomiali}{5}{subsection.2.2.3}%
-\contentsline {subsection}{\numberline {2.2.4}Comunicazione negli alberi BINE}{5}{subsection.2.2.4}%
+\contentsline {subsection}{\numberline {2.2.4}Comunicazione negli alberi BINE}{6}{subsection.2.2.4}%
 \contentsline {subsection}{\numberline {2.2.5}Confronto tra alberi BINE e Binomiali}{6}{subsection.2.2.5}%
-\contentsline {section}{\numberline {2.3}Latency vs Bandwidth}{6}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Latency-optimized Algorithms}{6}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Bandwidth-optimized Algorithms}{6}{subsection.2.3.2}%
+\contentsline {section}{\numberline {2.3}Latency vs Bandwidth}{7}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Algoritmi di Latenza}{7}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Algoritmi di Bandwidth}{7}{subsection.2.3.2}%
 \contentsline {section}{\numberline {2.4}Modello di Hockney}{7}{section.2.4}%
-\contentsline {chapter}{\numberline {3}Implementazione}{8}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Premessa}{8}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Algorithm Selection}{8}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Non-contiguous Datatypes and Buffers}{10}{section.3.3}%
-\contentsline {section}{\numberline {3.4}MPI\_IN\_PLACE}{11}{section.3.4}%
-\contentsline {section}{\numberline {3.5}Gestione degli Errori}{12}{section.3.5}%
-\contentsline {section}{\numberline {3.6}Header BINE}{13}{section.3.6}%
-\contentsline {section}{\numberline {3.7}Collectives Design and Description}{13}{section.3.7}%
-\contentsline {subsection}{\numberline {3.7.1}Broadcast}{13}{subsection.3.7.1}%
-\contentsline {paragraph}{Latency:}{14}{section*.9}%
-\contentsline {paragraph}{Bandwidth:}{14}{section*.10}%
+\contentsline {chapter}{\numberline {3}Implementazione}{9}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Premessa}{9}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Algorithm Selection}{9}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Non-contiguous Datatypes and Buffers}{11}{section.3.3}%
+\contentsline {section}{\numberline {3.4}MPI\_IN\_PLACE}{12}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Gestione degli Errori}{13}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Header BINE}{14}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Descrizione e Design delle Collettive}{14}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Broadcast}{14}{subsection.3.7.1}%
+\contentsline {paragraph}{Latency:}{15}{section*.10}%
+\contentsline {paragraph}{Bandwidth:}{15}{section*.11}%
 \contentsline {subsection}{\numberline {3.7.2}Reduce}{15}{subsection.3.7.2}%
-\contentsline {paragraph}{Latency:}{15}{section*.11}%
-\contentsline {paragraph}{Bandwidth:}{15}{section*.12}%
-\contentsline {subsection}{\numberline {3.7.3}Scatter}{15}{subsection.3.7.3}%
-\contentsline {subsection}{\numberline {3.7.4}Gather}{16}{subsection.3.7.4}%
-\contentsline {subsection}{\numberline {3.7.5}Allgather}{16}{subsection.3.7.5}%
-\contentsline {paragraph}{Permute:}{16}{section*.13}%
-\contentsline {paragraph}{Block by Block:}{16}{section*.14}%
-\contentsline {paragraph}{Send Remap:}{16}{section*.15}%
-\contentsline {paragraph}{Two Transmissions:}{17}{section*.16}%
-\contentsline {subsection}{\numberline {3.7.6}Reduce-scatter}{17}{subsection.3.7.6}%
-\contentsline {paragraph}{Permute:}{17}{section*.17}%
-\contentsline {paragraph}{Block by Block:}{17}{section*.18}%
-\contentsline {paragraph}{Send Remap:}{17}{section*.19}%
-\contentsline {subsection}{\numberline {3.7.7}Allreduce}{18}{subsection.3.7.7}%
-\contentsline {paragraph}{Latency:}{18}{lstlisting.3.-8}%
-\contentsline {paragraph}{Bandwidth:}{18}{section*.21}%
-\contentsline {subsection}{\numberline {3.7.8}Alltoall}{18}{subsection.3.7.8}%
-\contentsline {chapter}{\numberline {4}Test e Benchmark}{20}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Configurazione e Compilazione}{20}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Testing}{20}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Custom Tests}{20}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}MPICH Tests}{21}{subsection.4.2.2}%
-\contentsline {section}{\numberline {4.3}Metodologia e setup sperimentale}{21}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Algoritmi usati per il confronto}{22}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Parametri dei test}{22}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Contributo a PICO}{22}{subsection.4.3.3}%
-\contentsline {section}{\numberline {4.4}Benchmarks}{22}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Broadcast}{23}{subsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.4.2}Reduce}{24}{subsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.4.3}Gather}{26}{subsection.4.4.3}%
-\contentsline {subsection}{\numberline {4.4.4}Scatter}{27}{subsection.4.4.4}%
-\contentsline {subsection}{\numberline {4.4.5}Allgather}{28}{subsection.4.4.5}%
-\contentsline {subsection}{\numberline {4.4.6}Reduce-scatter}{30}{subsection.4.4.6}%
-\contentsline {subsection}{\numberline {4.4.7}Allreduce}{31}{subsection.4.4.7}%
-\contentsline {subsection}{\numberline {4.4.8}Alltoall}{33}{subsection.4.4.8}%
-\contentsline {chapter}{\numberline {5}Conclusione}{35}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Valutazione riassuntiva delle performance su Leonardo}{35}{section.5.1}%
-\contentsline {chapter}{\numberline {6}Sviluppi Futuri}{36}{chapter.6}%
+\contentsline {paragraph}{Latency:}{16}{section*.12}%
+\contentsline {paragraph}{Bandwidth:}{16}{section*.13}%
+\contentsline {subsection}{\numberline {3.7.3}Scatter}{16}{subsection.3.7.3}%
+\contentsline {subsection}{\numberline {3.7.4}Gather}{17}{subsection.3.7.4}%
+\contentsline {subsection}{\numberline {3.7.5}Allgather}{17}{subsection.3.7.5}%
+\contentsline {paragraph}{Permute:}{17}{section*.14}%
+\contentsline {paragraph}{Block by Block:}{17}{section*.15}%
+\contentsline {paragraph}{Send Remap:}{17}{section*.16}%
+\contentsline {paragraph}{Two Transmissions:}{17}{section*.17}%
+\contentsline {subsection}{\numberline {3.7.6}Reduce-scatter}{18}{subsection.3.7.6}%
+\contentsline {paragraph}{Permute:}{18}{section*.18}%
+\contentsline {paragraph}{Block by Block:}{18}{section*.19}%
+\contentsline {paragraph}{Send Remap:}{18}{section*.20}%
+\contentsline {subsection}{\numberline {3.7.7}Allreduce}{19}{subsection.3.7.7}%
+\contentsline {paragraph}{Latency:}{19}{section*.21}%
+\contentsline {paragraph}{Bandwidth:}{19}{section*.22}%
+\contentsline {subsection}{\numberline {3.7.8}Alltoall}{20}{subsection.3.7.8}%
+\contentsline {chapter}{\numberline {4}Test e Benchmark}{21}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Configurazione e Compilazione}{21}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Testing}{21}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Custom Tests}{21}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}MPICH Tests}{22}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}Metodologia e setup sperimentale}{22}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Algoritmi usati per il confronto}{23}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Parametri dei test}{23}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Contributo a PICO}{23}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Benchmarks}{23}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Broadcast}{24}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Reduce}{25}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Gather}{27}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Scatter}{28}{subsection.4.4.4}%
+\contentsline {subsection}{\numberline {4.4.5}Allgather}{29}{subsection.4.4.5}%
+\contentsline {subsection}{\numberline {4.4.6}Reduce-scatter}{31}{subsection.4.4.6}%
+\contentsline {subsection}{\numberline {4.4.7}Allreduce}{32}{subsection.4.4.7}%
+\contentsline {subsection}{\numberline {4.4.8}Alltoall}{34}{subsection.4.4.8}%
+\contentsline {chapter}{\numberline {5}Conclusione}{36}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Valutazione riassuntiva delle per\-for\-mance su Leonardo}{36}{section.5.1}%
+\contentsline {chapter}{\numberline {6}Sviluppi Futuri}{37}{chapter.6}%
+\contentsline {chapter}{Bibliography}{38}{section*.43}%

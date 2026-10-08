@@ -41,7 +41,7 @@
         mentre a basso livello come \texttt{MPIR\_CVAR\_*}. Per alcune collettive è stato
         inoltre necessario aggiungere più valori per la CVAR di selezione dell'algoritmo, poiché 
         allgather e reduce\_scatter rappresentano dei casi particolari.
-        Per queste due al momento sono state implementate rispettivamente quattro e tre varianti (spiegate in \ref{sec:allgather_reduce_scatter}).
+        Per queste due al momento sono state implementate rispettivamente quattro e tre varianti (spiegate nelle Sezioni \ref{sec:allgather} e \ref{sec:reduce_scatter}).
 
         \begin{table}[htbp]
             \centering
@@ -58,9 +58,9 @@
             \end{tabular}
         \end{table}
 
-        Tutti gli algoritmi sono definiti nello stesso file, poiché condividono la stessa logica e l'unica differenza
+        Tutte le varianti sono state definite nello stesso file, poiché condividono la stessa logica e l'unica differenza
         si ha nel modo in cui viene gestita la permutazione. Questa struttura è stata consigliata da \textbf{Michael Wilkins},
-        uno dei revisori di MPICH, che ci ha fornito questa Pull Request come riferimento:
+        uno dei revisori di MPICH, che ci ha fornito la seguente Pull Request come riferimento:
         \href{https://github.com/pmodels/mpich/pull/7177/files}{\texttt{PR 7177}}.
 
         È stata quindi integrata una CVAR per selezionare la variante di questi algoritmi. Per la sua definizione
@@ -115,11 +115,7 @@ int MPIR_Allgather_intra_bine(const void *sendbuf, MPI_Aint sendcount,
 \end{lstlisting}
 
     Per la lettura della nuova CVAR e il passaggio del suo valore all'algoritmo è stato modificato il file
-    \texttt{maint/gen\_coll.py}. Il file legge da \texttt{src/mpi/coll/coll\_algorithms.txt}, che contiene, per ogni algoritmo,
-    \texttt{nome}, \texttt{func-commkind} (es. \texttt{bcast-intra}), \texttt{extra\_params} (come \texttt{bine\_type}), 
-    \texttt{cvar\_params} e \texttt{restrictions} (es. se funziona solo con numero di processi pari a potenze di 2).
-    
-    Sono state aggiunte le seguenti istruzioni:
+    \texttt{maint/gen\_coll.py}, aggiungendo il seguente blocco di codice:
     \begin{lstlisting}[language=Python, basicstyle=\ttfamily\footnotesize]
 elif kind == "cvar":
     prefix = "MPIR_CVAR_%s_" % func_name.upper() 
@@ -134,11 +130,14 @@ elif kind == "cvar":
     out.append(tmp)
     \end{lstlisting}
 
+    Il file legge da \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak coll\_algorithms.txt}, che contiene, per ogni algoritmo,
+    \texttt{nome}, \texttt{func-\allowbreak commkind} (es. \texttt{bcast-\allowbreak intra}), \texttt{extra\_\allowbreak params} (come \texttt{bine\_\allowbreak type}), 
+    \texttt{cvar\_\allowbreak params} e \texttt{restrictions} (es. se funziona solo con numero di processi pari a potenze di 2).
     La CVAR prima di essere passata alla funzione viene convertita nel valore enum dalla funzione 
     \texttt{get\_bine\_type\_from\_string(const char* bine\_str)}, poiché da terminale viene passata come stringa. 
 
-    Il file, dopo aver letto \texttt{src/mpi/coll/\allowbreak coll\_algorithms.txt}, genera 
-    \texttt{src/mpi/coll/\allowbreak mpir\_coll.c} e \texttt{src/mpi/coll/include/\allowbreak coll\_algos.h}.
+    Dopo aver letto \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak coll\_algorithms.txt}, genera 
+    \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak mpir\_coll.c} e \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak include/\allowbreak coll\_algos.h}.
     Il primo contiene i dispatcher ed uno switch per ogni collettiva per la selezione delle CVAR.
     Il secondo gli header con i prototipi delle funzioni algoritmo raccolti dal generatore.
 
@@ -263,8 +262,8 @@ if (sendbuf != MPI_IN_PLACE) {
     Sviluppare all'interno di una libreria per il calcolo distribuito come MPICH richiede un'attenta gestione degli errori, poiché, se non gestiti, potrebbero causare deadlock nell'intero sistema. 
     Per questo motivo, ogni funzione interna di MPICH non restituisce direttamente un risultato, ma un codice di stato intero, denominato \texttt{mpi\_errno}.
     Ad ogni chiamata di funzione (come allocazioni di memoria, copie locali o comunicazioni di rete) il codice restituito viene validato attraverso l'uso della macro \texttt{MPIR\_ERR\_CHECK(mpi\_errno)}. 
-    In caso di esito negativo, la macro si occupa di interrompere l'esecuzione del blocco corrente, deallocare eventuali risorse temporanee per evitare \textit{memory leak} e far "risalire" l'errore al chiamante originale. 
-    In questo modo si garantisce che l'applicazione fallisca in modo sicuro (fail-safe) o possa attuare strategie di \textit{fallback}.
+    In caso di esito negativo, la macro si occupa di interrompere l'esecuzione del blocco corrente, deallocare eventuali risorse temporanee per evitare \textit{memory leak} e ritornare l'errore al chiamante originale. 
+    In questo modo si garantisce che l'applicazione fallisca in modo sicuro o possa eseguire un \textit{fallback}.
 
     Al fine di gestire il corretto fallback dell'applicazione, ogni algoritmo presenta due label: \texttt{fn\_exit} e \texttt{fn\_fail}.
     Infatti la macro \texttt{MPIR\_ERR\_CHECK}, definita in \href{https://github.com/pmodels/mpich/blob/9cdbd963119c073f870709dc8231f94c5daf528d/src/include/mpir_err.h#L801-L818}{\texttt{mpir\_err.h}}, è definita così:
@@ -299,7 +298,10 @@ Quindi in caso di errore, si ha un jump sulla label fn\_fail.
     \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
 static inline uint32_t MPII_Bine_binary_to_negabinary(int32_t bin)
 {
-    if (unlikely(bin > 0x55555555))
+    /* 0x55555555 = 01010101 01010101 01010101 01010101 
+     * I bit di indice pari equivalgono a un numero positivo 
+     */
+    if (unlikely(bin > 0x55555555)) /* Controllo per evitare overflow */
         return -1;
     const uint32_t mask = 0xAAAAAAAA;
     return (mask + bin) ^ mask;
@@ -307,6 +309,9 @@ static inline uint32_t MPII_Bine_binary_to_negabinary(int32_t bin)
 
 static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
 {
+    /* 0xAAAAAAAA = 10101010 10101010 10101010 10101010 
+     * I bit di indice dispari equivalgono a un numero negativo 
+     */
     const uint32_t mask = 0xAAAAAAAA;
     return (mask ^ neg) - mask;
 }
@@ -317,7 +322,7 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
     
 
 
-\section{Collectives Design and Description} 
+\section{Descrizione e Design delle Collettive} 
 % ============================================================================== %
 %                                 BROADCAST                                      %
 % ============================================================================== %
@@ -330,48 +335,24 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
 
     \paragraph{Latency:}
         Nel primo caso, la comunicazione si sviluppa lungo un albero binomiale di profondità $\log(p)$. 
-        Ad ogni passo, il messaggio viene inviato per intero. Poiché ci sono $\log(p)$ passi sequenziali lungo il percorso più lungo dell'albero, 
+        Ad ogni passo, il messaggio viene inviato per intero. L'algoritmo gestisce anche un numero di nodi che non è una potenza di due. 
+        In questo caso, i nodi in eccesso inviano i propri dati ad uno dei primi $2^k$ processi, in modo che solo questi ultimi partecipino alla comunicazione. L'unica restrizione è che il processo root partecipi necessariamente alla fase di comunicazione.
+        Alla fine della comunicazione, ogni nodo partecipante invia in parallelo i propri dati agli altri nodi. 
+        Poiché ci sono $\log(p)$ passi sequenziali lungo il percorso più lungo dell'albero, 
         e ogni passo ha un costo di trasferimento pari a $\alpha + n\beta$, il costo totale risulta essere:
         \[ Costo = \log(p) \alpha + n \log(p) \beta \]
         
     \paragraph{Bandwidth:}
-        Nel secondo caso, per evitare di intasare la rete inviando l'intero buffer $n$ in ogni step, l'algoritmo viene diviso in due fasi distinte. 
+        Per questa variante non è ancora stata implementata una logica per gestire un numero di nodi non potenza di due. Il problema maggiore è quello di capire come inviare i dati
+        ai nodi non partecipanti alla fine della comunicazione; non si può applicare la logica dell'algoritmo di latenza, poiché questo gestisce messaggi grandi e si rischia quindi di intasare la rete. 
+        Per evitare di intasare la rete inviando l'intero messaggio in ogni step, l'algoritmo viene diviso in due fasi distinte. 
         \begin{itemize}
-            \item Una prima fase di \textit{Scatter} basata su un albero \textit{recursive halving}, composta da $\log(p)$ passi. In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.), per cui la mole totale di dati trasferita da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
-            \item Una successiva fase di \textit{Allgather} basata su \textit{recursive doubling}, dove i dati dei processi vengono raccolti e distribuiti a tutti in modo da completare la distribuzione. Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
+            \item Una prima fase di \textit{Scatter} (\ref{sec:scatter}) basata su un albero \textit{recursive halving}, composta da $\log(p)$ passi. In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.), per cui la mole totale di dati trasferita da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
+            \item Una successiva fase di \textit{Allgather} (\ref{sec:allgather}) basata su \textit{recursive doubling}, dove i dati dei processi vengono raccolti e distribuiti a tutti in modo da completare la distribuzione. Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
         \end{itemize}
         Sommando i costi delle due fasi, si ottiene:
         \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta \]
 
-
-    % placeholder per avere il blocco per lo pseudocodice a portata di mano
-
-\begin{algorithm}[H]
-\caption{BINE Broadcast Latency}
-\KwData{Messaggio $D$, Rango locale $r$, Rango radice $\mathit{root}$, Totale nodi $p=2^s$}
-\KwResult{Tutti i nodi ricevono $D$}
-\tcp{Mappatura del rank relativa alla radice}
-$\mathit{rel\_rank} \gets (r - \mathit{root} + p) \bmod p$\;
-$\nu \gets \text{rank2nb}(\mathit{rel\_rank})$\;
-\tcp{Il nodo radice inizia con il dato. Gli altri calcolano a quale step riceveranno}
-$\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
-
-\For{$u \gets s$ \KwTo $1$ \text{ con decremento } $1$}{
-    \tcp{Costruzione della maschera con gli $u$ bit meno significativi a 1}
-    $\mathit{mask} \gets 2^{u} - 1$\;
-    $\mathit{partner\_nb} \gets \nu \oplus \mathit{mask}$\;
-    $\mathit{partner} \gets (\text{nb2rank}(\mathit{partner\_nb}) + \mathit{root}) \bmod p$\;
-    
-    \If{$\mathit{rel\_rank} == 0$ \textbf{oppure} $u < \mathit{recv\_step}$}{
-        \tcp{Il nodo possiede già il dato, lo propaga nell'albero}
-        Invia $D$ al nodo $\mathit{partner}$\;
-    }
-    \ElseIf{$u == \mathit{recv\_step}$}{
-        \tcp{Il nodo riceve il dato per la prima volta in questo step}
-        Ricevi $D$ dal nodo $\mathit{partner}$\;
-    }
-}
-\end{algorithm}
 % ============================================================================== %
 %                                  REDUCE                                        %
 % ============================================================================== %
@@ -380,23 +361,23 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
 
     Similmente alla Broadcast, anche la Reduce presenta due implementazioni in base alla dimensione del messaggio.
     Per i piccoli messaggi viene inviato l'intero buffer in un unico passaggio, mentre per i messaggi grandi
-    si ha una fase di reduce\_scatter seguita da una fase di gather.
+    l'algoritmo è diviso in due fasi.
+    Entrambi gli algoritmi usano la stessa logica per gestire un numero di processi diverso da $2^k$: i processi in eccesso inviano i propri dati ad uno dei primi $2^k$ processi, 
+    così che solo questi ultimi partecipino alla comunicazione. L'unica restrizione è che il processo root partecipi necessariamente alla fase di comunicazione. 
+    A differenza della Allreduce, alla fine della comunicazione il processo radice non deve inviare i propri dati agli altri processi.
 
     \paragraph{Latency:}
-        Per gestire un numero di processi diverso da $2^k$, i processi in eccesso inviano i propri dati ad uno dei primi $2^k$ processi, 
-        così che solo questi ultimi partecipino alla comunicazione. L'unica restrizione è che il processo root partecipi necessariamente alla fase di comunicazione. 
-        
         Il calcolo del costo è analogo a quello della Broadcast, con l'aggiunta del costo dell'operazione di riduzione $\gamma$ su $n$ elementi per $\log(p)$ passi.
         Quindi il costo risulta essere:
         \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma \]
     \paragraph{Bandwidth:}
         Similmente alla Broadcast, l'algoritmo viene diviso in due fasi distinte. 
         \begin{itemize}
-            \item Una prima fase di \textit{Reduce-Scatter} basata su un albero \textit{recursive doubling}, composta da $\log(p)$ passi. 
+            \item Una prima fase di \textit{Reduce-Scatter} (\ref{sec:reduce_scatter}) basata su un albero \textit{recursive doubling}, composta da $\log(p)$ passi. 
             In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.) così come la quantità di dati ridotti dall'operazione locale \texttt{MPIR\_Reduce\_local}, 
             per cui la quantità totale di dati inviata e ridotta da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. 
             Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma$.
-            \item Una successiva fase di \textit{Gather} basata su \textit{recursive doubling}, dove i dati dei processi, già ridotti, vengono raccolti dal processo radice. 
+            \item Una successiva fase di \textit{Gather} (\ref{sec:gather}) basata su \textit{recursive doubling}, dove i dati dei processi, già ridotti, vengono raccolti dal processo radice. 
             Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
         \end{itemize}
         Sommando i costi delle due fasi, si ottiene:
@@ -407,8 +388,9 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
 % ============================================================================== %
 %                                  SCATTER                                       %
 % ============================================================================== %
-\subsection{Scatter}
-    L'operazione di Scatter distribuisce frammenti distinti di un array, inizialmente contenuto nel processo radice (root), a tutti i processi del comunicatore assegnando a ciascuno un segmento specifico.
+\subsection{Scatter} \label{sec:scatter}
+    L'operazione di Scatter distribuisce frammenti distinti di un array, inizialmente contenuto nel processo radice (root), a tutti i processi del comunicatore assegnando a ciascuno un segmento specifico. 
+    Il numero di elementi inviati a ciasun nodo deve essere uguale. In caso contrario, si deve ricorrere alla variante \texttt{MPI\_Scatterv}.
 
     Questo algoritmo è basato su un albero recursive halving e 
     viene impiegato per messaggi di piccola e grande dimensione.
@@ -428,9 +410,9 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
 % ============================================================================== %
 %                                  GATHER                                        %
 % ============================================================================== %
-\subsection{Gather}
+\subsection{Gather} \label{sec:gather}
     L'operazione di Gather esegue l'esatto opposto dello Scatter: raccoglie frammenti di dati da ciascun processo del comunicatore e li concatena ordinatamente nel buffer del processo radice (root).
-
+    Il numero di elementi inviati da ciascun processo deve essere uguale. In caso contrario, si deve ricorrere alla variante \texttt{MPI\_Gatherv}.
     Basato su un albero recursive halving, come la variante binomiale,
     questo algoritmo raccoglie i dati in un unico processo, partendo dalle foglie fino alla radice dell'albero.
     La differenza principale nella comunicazione rispetto all'algoritmo binomiale è che, se il processo 
@@ -446,7 +428,7 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
 % ============================================================================== %
 %                                 ALLGATHER                                      %
 % ============================================================================== %
-\subsection{Allgather} 
+\subsection{Allgather} \label{sec:allgather}
     L'operazione di Allgather equivale a una Gather in cui tutti i processi, e non solo una radice, ricevono l'intero array concatenato. Al termine, ogni nodo ottiene una copia completa di tutti i frammenti di dati.
     È equivalente a una Gather seguita da una Broadcast.
 
@@ -464,7 +446,7 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
 % ============================================================================== %
 %                              REDUCE-SCATTER                                    %
 % ============================================================================== %
-\subsection{Reduce-scatter}
+\subsection{Reduce-scatter} \label{sec:reduce_scatter}
     L'operazione di Reduce-scatter combina una riduzione globale seguita da una distribuzione dei frammenti risultanti (equivalente a una Reduce seguita da uno Scatter). Dopo aver eseguito un'operazione matematica su tutti i dati, il risultato viene diviso in blocchi e ogni processo ne riceve un segmento.
 
     \paragraph{Permute:}
@@ -517,6 +499,10 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
     Alla fine della fase di comunicazione, i processi partecipanti inviano i risultati ai processi non partecipanti.
     
     \paragraph{Latency:}
+        Tra i test interni in mpich, l'unico che è fallito riguarda l'algoritmo \texttt{allreduce\_intra\_bine\_lat},
+        in cui si osserva un mismatch dei risultati rispetto all'algoritmo di default quando $p >= 7$ e il datatype è float. Il motivo 
+        probabilmente risiede nell'ordine in cui i processi comunicano, causando errori di approssimazione durante la riduzione.
+        Per evitare questi errori duranti calcoli importanti, nel caso di datatype float si è deciso di chiamare un fallback all'algoritmo di default, come mostrato di seguito:
 \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
     int is_float;
     MPIR_Datatype_is_float(datatype, is_float);
@@ -529,6 +515,10 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
         \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma\]
     \paragraph{Bandwidth:}
         Prima fase di recursive halving Reduce-Scatter seguita da una fase di recursive doubling Allgather.
+        \begin{itemize}
+            \item Una prima fase di Reduce-Scatter (Sezione \ref{sec:reduce_scatter}) basata su un albero \textit{recursive halving}, composta da $\log(p)$ passi. In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.), per cui la mole totale di dati trasferita da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
+            \item Una successiva fase di Allgather (Sezione \ref{sec:allgather}) basata su \textit{recursive doubling}, dove i dati dei processi vengono raccolti e distribuiti a tutti in modo da completare la distribuzione. Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
+        \end{itemize}
         \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma\]
 
 % ============================================================================== %

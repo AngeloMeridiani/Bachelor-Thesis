@@ -35,135 +35,153 @@
 \citation{bine2025}
 \citation{bine2025}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2.2}Calcolare la rappresentazione negabinaria di un rank}{5}{subsection.2.2.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2.1}{\ignorespaces \textbf  {Rappresentazione negabinaria dei numeri da 0 a 7.}}}{5}{table.caption.4}\protected@file@percent }
+\newlabel{tab:rappresentazione_negabinaria}{{2.1}{5}{\textbf {Rappresentazione negabinaria dei numeri da 0 a 7.}}{table.caption.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2.3}Comunicazione negli alberi binomiali}{5}{subsection.2.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.4}Comunicazione negli alberi BINE}{5}{subsection.2.2.4}\protected@file@percent }
 \citation{bine2025}
 \citation{bine2025}
 \citation{bine2025}
 \citation{bine2025}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2.4}Comunicazione negli alberi BINE}{6}{subsection.2.2.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.2.5}Confronto tra alberi BINE e Binomiali}{6}{subsection.2.2.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2.3}{\ignorespaces Struttura del BINE Tree confrontato con un Binomial Tree per 16 nodi.}}{6}{figure.caption.4}\protected@file@percent }
-\newlabel{fig:bine_tree_structure}{{2.3}{6}{Struttura del BINE Tree confrontato con un Binomial Tree per 16 nodi}{figure.caption.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {2.3}Latency vs Bandwidth}{6}{section.2.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3.1}Latency-optimized Algorithms}{6}{subsection.2.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3.2}Bandwidth-optimized Algorithms}{6}{subsection.2.3.2}\protected@file@percent }
+\citation{hockney1994}
+\citation{thakur2005}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.3}{\ignorespaces Struttura del BINE Tree confrontato con un Binomial Tree per 16 nodi.}}{7}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:bine_tree_structure}{{2.3}{7}{Struttura del BINE Tree confrontato con un Binomial Tree per 16 nodi}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.3}Latency vs Bandwidth}{7}{section.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3.1}Algoritmi di Latenza}{7}{subsection.2.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3.2}Algoritmi di Bandwidth}{7}{subsection.2.3.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {2.4}Modello di Hockney}{7}{section.2.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {3}Implementazione}{8}{chapter.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}Implementazione}{9}{chapter.3}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {3.1}Premessa}{8}{section.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.2}Algorithm Selection}{8}{section.3.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces \textbf  {Le varianti implementate per allgather e reduce\_scatter.}}}{8}{table.caption.5}\protected@file@percent }
-\newlabel{tab:varianti_allgather_reduce_scatter}{{3.1}{8}{\textbf {Le varianti implementate per allgather e reduce\_scatter.}}{table.caption.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces \textbf  {Directory modificate per l'implementazione degli algoritmi BINE.}}}{10}{table.caption.6}\protected@file@percent }
-\newlabel{tab:modifiche_mpich}{{3.2}{10}{\textbf {Directory modificate per l'implementazione degli algoritmi BINE.}}{table.caption.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Confronto tra API standard e funzioni/macro MPICH}}{10}{table.caption.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.3}Non-contiguous Datatypes and Buffers}{10}{section.3.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Gestione dei datatype all'interno di una comunicazione punto a punto.}}{11}{figure.caption.8}\protected@file@percent }
-\newlabel{fig:mpich_datatype_flow}{{3.1}{11}{Gestione dei datatype all'interno di una comunicazione punto a punto}{figure.caption.8}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.4}MPI\_IN\_PLACE}{11}{section.3.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.5}Gestione degli Errori}{12}{section.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.6}Header BINE}{13}{section.3.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.7}Collectives Design and Description}{13}{section.3.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}Broadcast}{13}{subsection.3.7.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Latency:}{14}{section*.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Bandwidth:}{14}{section*.10}\protected@file@percent }
-\@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces BINE Broadcast Latency}}{14}{algocf.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}Premessa}{9}{section.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}Algorithm Selection}{9}{section.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces \textbf  {Le varianti implementate per allgather e reduce\_scatter.}}}{9}{table.caption.6}\protected@file@percent }
+\newlabel{tab:varianti_allgather_reduce_scatter}{{3.1}{9}{\textbf {Le varianti implementate per allgather e reduce\_scatter.}}{table.caption.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces \textbf  {Directory modificate per l'implementazione degli algoritmi BINE.}}}{11}{table.caption.7}\protected@file@percent }
+\newlabel{tab:modifiche_mpich}{{3.2}{11}{\textbf {Directory modificate per l'implementazione degli algoritmi BINE.}}{table.caption.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Confronto tra API standard e funzioni/macro MPICH}}{11}{table.caption.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Non-contiguous Datatypes and Buffers}{11}{section.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Gestione dei datatype all'interno di una comunicazione punto a punto.}}{12}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:mpich_datatype_flow}{{3.1}{12}{Gestione dei datatype all'interno di una comunicazione punto a punto}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}MPI\_IN\_PLACE}{12}{section.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}Gestione degli Errori}{13}{section.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}Header BINE}{14}{section.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.7}Descrizione e Design delle Collettive}{14}{section.3.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}Broadcast}{14}{subsection.3.7.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Latency:}{15}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Bandwidth:}{15}{section*.11}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.7.2}Reduce}{15}{subsection.3.7.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Latency:}{15}{section*.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Bandwidth:}{15}{section*.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.3}Scatter}{15}{subsection.3.7.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.4}Gather}{16}{subsection.3.7.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.5}Allgather}{16}{subsection.3.7.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Permute:}{16}{section*.13}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Block by Block:}{16}{section*.14}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Send Remap:}{16}{section*.15}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Two Transmissions:}{17}{section*.16}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.6}Reduce-scatter}{17}{subsection.3.7.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Permute:}{17}{section*.17}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Block by Block:}{17}{section*.18}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Send Remap:}{17}{section*.19}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.7}Allreduce}{18}{subsection.3.7.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Latency:}{18}{lstlisting.3.-8}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Bandwidth:}{18}{section*.21}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.8}Alltoall}{18}{subsection.3.7.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Test e Benchmark}{20}{chapter.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Latency:}{16}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Bandwidth:}{16}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.3}Scatter}{16}{subsection.3.7.3}\protected@file@percent }
+\newlabel{sec:scatter}{{3.7.3}{16}{Scatter}{subsection.3.7.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.4}Gather}{17}{subsection.3.7.4}\protected@file@percent }
+\newlabel{sec:gather}{{3.7.4}{17}{Gather}{subsection.3.7.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.5}Allgather}{17}{subsection.3.7.5}\protected@file@percent }
+\newlabel{sec:allgather}{{3.7.5}{17}{Allgather}{subsection.3.7.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Permute:}{17}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Block by Block:}{17}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Send Remap:}{17}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Two Transmissions:}{17}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.6}Reduce-scatter}{18}{subsection.3.7.6}\protected@file@percent }
+\newlabel{sec:reduce_scatter}{{3.7.6}{18}{Reduce-scatter}{subsection.3.7.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Permute:}{18}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Block by Block:}{18}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Send Remap:}{18}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.7}Allreduce}{19}{subsection.3.7.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Latency:}{19}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Bandwidth:}{19}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.8}Alltoall}{20}{subsection.3.7.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Test e Benchmark}{21}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Configurazione e Compilazione}{20}{section.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Testing}{20}{section.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Custom Tests}{20}{subsection.4.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Configurazione e Compilazione}{21}{section.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Testing}{21}{section.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Custom Tests}{21}{subsection.4.2.1}\protected@file@percent }
 \citation{cineca_leonardo_system}
 \citation{leonardo_cineca}
 \citation{top500_2026}
 \citation{cineca_leonardo_system}
 \citation{cineca_leonardo_system}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}MPICH Tests}{21}{subsection.4.2.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Metodologia e setup sperimentale}{21}{section.4.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces \textbf  {Specifiche hardware delle partizioni DCGP e Booster sul cluster Leonardo \cite  {cineca_leonardo_system}.}}}{21}{table.caption.22}\protected@file@percent }
-\newlabel{tab:setup_sperimentale_hardware}{{4.1}{21}{\textbf {Specifiche hardware delle partizioni DCGP e Booster sul cluster Leonardo \cite {cineca_leonardo_system}.}}{table.caption.22}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces \textbf  {Specifiche software della libreria usata (MPICH).}}}{21}{table.caption.23}\protected@file@percent }
-\newlabel{tab:setup_sperimentale_software}{{4.2}{21}{\textbf {Specifiche software della libreria usata (MPICH).}}{table.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}MPICH Tests}{22}{subsection.4.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Metodologia e setup sperimentale}{22}{section.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces \textbf  {Specifiche hardware delle partizioni DCGP e Booster sul cluster Leonardo \cite  {cineca_leonardo_system}.}}}{22}{table.caption.23}\protected@file@percent }
+\newlabel{tab:setup_sperimentale_hardware}{{4.1}{22}{\textbf {Specifiche hardware delle partizioni DCGP e Booster sul cluster Leonardo \cite {cineca_leonardo_system}.}}{table.caption.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces \textbf  {Specifiche software della libreria usata (MPICH).}}}{22}{table.caption.24}\protected@file@percent }
+\newlabel{tab:setup_sperimentale_software}{{4.2}{22}{\textbf {Specifiche software della libreria usata (MPICH).}}{table.caption.24}{}}
 \citation{11520486}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Algoritmi usati per il confronto}{22}{subsection.4.3.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Parametri dei test}{22}{subsection.4.3.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}Contributo a PICO}{22}{subsection.4.3.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Esempio di CVAR per la chiamata \texttt  {MPI\_Allgather} (variabile d'ambiente per selezionare l'algoritmo in MPICH).}}{22}{figure.caption.24}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}Benchmarks}{22}{section.4.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}Broadcast}{23}{subsection.4.4.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast.}}{23}{figure.caption.25}\protected@file@percent }
-\newlabel{fig:bcast_heatmap}{{4.2}{23}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast}{figure.caption.25}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast, rispetto agli algoritmi ad albero e a farfalla.}}{24}{figure.caption.26}\protected@file@percent }
-\newlabel{fig:bcast_heatmap_tree_butterfly}{{4.3}{24}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.26}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Reduce}{24}{subsection.4.4.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce.}}{25}{figure.caption.27}\protected@file@percent }
-\newlabel{fig:reduce_heatmap}{{4.4}{25}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce}{figure.caption.27}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce, rispetto agli algoritmi ad albero e a farfalla.}}{25}{figure.caption.28}\protected@file@percent }
-\newlabel{fig:reduce_heatmap_tree_butterfly}{{4.5}{25}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.28}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}Gather}{26}{subsection.4.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.6}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather.}}{26}{figure.caption.29}\protected@file@percent }
-\newlabel{fig:gather_heatmap}{{4.6}{26}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather}{figure.caption.29}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.7}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather, rispetto agli algoritmi ad albero e a farfalla.}}{27}{figure.caption.30}\protected@file@percent }
-\newlabel{fig:gather_heatmap_tree_butterfly}{{4.7}{27}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.30}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.4}Scatter}{27}{subsection.4.4.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.8}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter.}}{27}{figure.caption.31}\protected@file@percent }
-\newlabel{fig:scatter_heatmap}{{4.8}{27}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter}{figure.caption.31}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.9}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter, rispetto agli algoritmi ad albero e a farfalla.}}{28}{figure.caption.32}\protected@file@percent }
-\newlabel{fig:scatter_heatmap_tree_butterfly}{{4.9}{28}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.32}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.5}Allgather}{28}{subsection.4.4.5}\protected@file@percent }
-\newlabel{sec:allgather_reduce_scatter}{{4.4.5}{28}{Allgather}{subsection.4.4.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.10}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather.}}{29}{figure.caption.33}\protected@file@percent }
-\newlabel{fig:allgather_heatmap}{{4.10}{29}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather}{figure.caption.33}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.11}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather, rispetto agli algoritmi ad albero e a farfalla.}}{29}{figure.caption.34}\protected@file@percent }
-\newlabel{fig:allgather_heatmap_tree_butterfly}{{4.11}{29}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.34}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.6}Reduce-scatter}{30}{subsection.4.4.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.12}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter.}}{30}{figure.caption.35}\protected@file@percent }
-\newlabel{fig:reduce_scatter_heatmap}{{4.12}{30}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter}{figure.caption.35}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.13}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter, rispetto agli algoritmi ad albero e a farfalla.}}{31}{figure.caption.36}\protected@file@percent }
-\newlabel{fig:reduce_scatter_heatmap_tree_butterfly}{{4.13}{31}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.36}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.7}Allreduce}{31}{subsection.4.4.7}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.14}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce.}}{32}{figure.caption.37}\protected@file@percent }
-\newlabel{fig:allreduce_heatmap}{{4.14}{32}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce}{figure.caption.37}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.15}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce, rispetto agli algoritmi ad albero e a farfalla.}}{32}{figure.caption.38}\protected@file@percent }
-\newlabel{fig:allreduce_heatmap_tree_butterfly}{{4.15}{32}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.38}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.8}Alltoall}{33}{subsection.4.4.8}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4.16}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall.}}{33}{figure.caption.39}\protected@file@percent }
-\newlabel{fig:alltoall_heatmap}{{4.16}{33}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall}{figure.caption.39}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.17}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall, rispetto agli algoritmi ad albero e a farfalla.}}{34}{figure.caption.40}\protected@file@percent }
-\newlabel{fig:alltoall_heatmap_tree_butterfly}{{4.17}{34}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.40}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Conclusione}{35}{chapter.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Algoritmi usati per il confronto}{23}{subsection.4.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Parametri dei test}{23}{subsection.4.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}Contributo a PICO}{23}{subsection.4.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Esempio di CVAR per la chiamata \texttt  {MPI\_Allgather} (variabile d'ambiente per selezionare l'algoritmo in MPICH).}}{23}{figure.caption.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Benchmarks}{23}{section.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}Broadcast}{24}{subsection.4.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast.}}{24}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:bcast_heatmap}{{4.2}{24}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast}{figure.caption.26}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast, rispetto agli algoritmi ad albero e a farfalla.}}{25}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:bcast_heatmap_tree_butterfly}{{4.3}{25}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.27}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Reduce}{25}{subsection.4.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce.}}{26}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:reduce_heatmap}{{4.4}{26}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce}{figure.caption.28}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce, rispetto agli algoritmi ad albero e a farfalla.}}{26}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:reduce_heatmap_tree_butterfly}{{4.5}{26}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.29}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}Gather}{27}{subsection.4.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.6}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather.}}{27}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:gather_heatmap}{{4.6}{27}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather}{figure.caption.30}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.7}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather, rispetto agli algoritmi ad albero e a farfalla.}}{28}{figure.caption.31}\protected@file@percent }
+\newlabel{fig:gather_heatmap_tree_butterfly}{{4.7}{28}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.31}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.4}Scatter}{28}{subsection.4.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.8}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter.}}{28}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:scatter_heatmap}{{4.8}{28}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter}{figure.caption.32}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.9}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter, rispetto agli algoritmi ad albero e a farfalla.}}{29}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:scatter_heatmap_tree_butterfly}{{4.9}{29}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.33}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.5}Allgather}{29}{subsection.4.4.5}\protected@file@percent }
+\newlabel{sec:allgather_reduce_scatter}{{4.4.5}{29}{Allgather}{subsection.4.4.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.10}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather.}}{30}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:allgather_heatmap}{{4.10}{30}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather}{figure.caption.34}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.11}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather, rispetto agli algoritmi ad albero e a farfalla.}}{30}{figure.caption.35}\protected@file@percent }
+\newlabel{fig:allgather_heatmap_tree_butterfly}{{4.11}{30}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.35}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.6}Reduce-scatter}{31}{subsection.4.4.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.12}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter.}}{31}{figure.caption.36}\protected@file@percent }
+\newlabel{fig:reduce_scatter_heatmap}{{4.12}{31}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter}{figure.caption.36}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.13}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter, rispetto agli algoritmi ad albero e a farfalla.}}{32}{figure.caption.37}\protected@file@percent }
+\newlabel{fig:reduce_scatter_heatmap_tree_butterfly}{{4.13}{32}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.37}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.7}Allreduce}{32}{subsection.4.4.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.14}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce.}}{33}{figure.caption.38}\protected@file@percent }
+\newlabel{fig:allreduce_heatmap}{{4.14}{33}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce}{figure.caption.38}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.15}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce, rispetto agli algoritmi ad albero e a farfalla.}}{33}{figure.caption.39}\protected@file@percent }
+\newlabel{fig:allreduce_heatmap_tree_butterfly}{{4.15}{33}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.39}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.8}Alltoall}{34}{subsection.4.4.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.16}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall.}}{34}{figure.caption.40}\protected@file@percent }
+\newlabel{fig:alltoall_heatmap}{{4.16}{34}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall}{figure.caption.40}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.17}{\ignorespaces Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall, rispetto agli algoritmi ad albero e a farfalla.}}{35}{figure.caption.41}\protected@file@percent }
+\newlabel{fig:alltoall_heatmap_tree_butterfly}{{4.17}{35}{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall, rispetto agli algoritmi ad albero e a farfalla}{figure.caption.41}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Conclusione}{36}{chapter.5}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Valutazione riassuntiva delle performance su Leonardo}{35}{section.5.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Boxplot riassuntivo delle misurazioni dei test su 128 nodi.}}{35}{figure.caption.41}\protected@file@percent }
-\newlabel{fig:boxplot}{{5.1}{35}{Boxplot riassuntivo delle misurazioni dei test su 128 nodi}{figure.caption.41}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {6}Sviluppi Futuri}{36}{chapter.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Valutazione riassuntiva delle per\-for\-mance su Leonardo}{36}{section.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Boxplot riassuntivo delle misurazioni dei test su 128 nodi.}}{36}{figure.caption.42}\protected@file@percent }
+\newlabel{fig:boxplot}{{5.1}{36}{Boxplot riassuntivo delle misurazioni dei test su 128 nodi}{figure.caption.42}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Sviluppi Futuri}{37}{chapter.6}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
 \@writefile{loa}{\addvspace {10\p@ }}
 \bibstyle{plain}
 \bibdata{bibliography}
-\gdef \@abspage@last{41}
+\bibcite{cineca_leonardo_system}{1}
+\bibcite{leonardo_cineca}{2}
+\bibcite{MPICH}{3}
+\bibcite{10.1177/10943420241311608}{4}
+\bibcite{10.1177/10943420241263544}{5}
+\bibcite{hockney1994}{6}
+\bibcite{11520486}{7}
+\bibcite{bine2025}{8}
+\bibcite{thakur2005}{9}
+\@writefile{toc}{\contentsline {chapter}{Bibliography}{38}{section*.43}\protected@file@percent }
+\bibcite{top500_2026}{10}
+\gdef \@abspage@last{44}

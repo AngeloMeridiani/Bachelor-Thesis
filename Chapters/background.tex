@@ -9,7 +9,23 @@
     oppure operazioni collettive, dove tutti i processi di un comunicatore sono coinvolti nella comunicazione.
 
     Al fine di comprendere appieno il funzionamento delle comunicazioni in MPI e, in particolare, l'implementazione delle operazioni collettive che verranno trattate nei capitoli successivi, vengono di seguito introdotti alcuni concetti di base.
-
+% ───────────── Color definitions (one per node) ─────────────
+\definecolor{P0_b}{HTML}{43A047}    % Green
+\definecolor{P1_b}{HTML}{1B5E20}    % Dark Green
+\definecolor{P2_b}{HTML}{1976D2}    % Blue
+\definecolor{P3_b}{HTML}{42A5F5}    % Light Blue
+\definecolor{P0_a}{HTML}{6D4C41}    % Brown
+\definecolor{P1_a}{HTML}{8D6E63}    % Light Brown
+\definecolor{S_P0_b}{HTML}{757575}    % Gray
+\definecolor{S_P1_b}{HTML}{9E9D24}    % Olive
+\definecolor{S_P2_b}{HTML}{283593}    % Indigo
+\definecolor{S_P3_b}{HTML}{4E342E}    % Dark Brown
+\definecolor{S_P0_a}{HTML}{00838F}   % Teal
+\definecolor{S_P1_a}{HTML}{1565C0}   % Royal Blue
+\definecolor{c12}{HTML}{E65100}   % Deep Orange
+\definecolor{c13}{HTML}{EF6C00}   % Orange
+\definecolor{c14}{HTML}{F9A825}   % Yellow
+\definecolor{c15}{HTML}{9E9D24}   % Yellow-Green
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}[
@@ -126,25 +142,48 @@
 \section{BINE Tree}
    
     Gli algoritmi BINE mirano a migliorare la località delle comunicazioni, 
-    mantenendo le caratteristiche degli alberi binomiali e a farfalla, riducendo la distanza tra i rank del 33\% \cite{bine2025}.
+    mantenendo le caratteristiche degli alberi binomiali e a farfalla. 
+    Di seguito verrà mostrato come, grazie alle proprietà degli alberi BINE,
+    la distanza tra i processi comunicanti venga ridotta del 33\%. \cite{bine2025}
 
 
 \subsection{La notazione negabinaria}
 
-    La notazione negabinaria permette di rappresentare qualsiasi numero senza l'uso
+    La notazione negabinaria permette di rappresentare qualsiasi numero intero senza l'uso
     del bit di segno. Ogni numero è ricavabile dalla formula:
     \begin{equation} n = \sum_{i=0}^{k} a_i {(-2)}^i \end{equation}
     dove $a_i \in \{0, 1\}$ è il coefficiente.
 
-    A differenza della rappresentazione binaria, quella negabinaria rappresenta sia i numeri negativi che quelli positivi senza l'utilizzo di un bit del segno. 
+    A differenza della rappresentazione binaria, quella negabinaria rappresenta sia i numeri interi negativi che quelli positivi senza l'utilizzo di un bit del segno. 
     Questo impedisce l'esistenza di una corrispondenza biunivoca tra i rank non negativi e le loro rappresentazioni negabinarie. 
-    Impostando ad 1 tutti i bit in posizione pari si ottiene il valore positivo più grande rappresentabile, mentre impostando ad 1 i bit dispari si ottiene il valore negativo più piccolo.
+    Impostando ad 1 tutti i bit in posizione pari si ottiene il valore positivo più grande rappresentabile (0x55555555 per 32 bit), 
+    mentre impostando ad 1 i bit dispari si ottiene il valore negativo più piccolo (0xAAAAAAAA per 32 bit).
 
 \subsection{Calcolare la rappresentazione negabinaria di un rank}
 
 Negli algoritmi BINE, ogni rank è rappresentato da un valore in notazione negabinaria.
-Ad esempio il numero 3 ($011_{2}$) è rappresentato come $111_{-2}$,
-mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
+Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabinaria è mostrato nella Tabella \ref{tab:rappresentazione_negabinaria}.
+
+    \begin{table}[htbp]
+        \centering
+        \setlength{\tabcolsep}{4pt} % Riduce lo spazio orizzontale tra le colonne
+        \caption{\textbf{Rappresentazione negabinaria dei numeri da 0 a 7.}}
+        \label{tab:rappresentazione_negabinaria}
+        \begin{tabular}{l c l}
+            \toprule
+            \textbf{Numero} & \textbf{Binario} & \textbf{Negabinario} \\
+            \midrule
+            0 & $000_2$ & $000_{-2}$ \\
+            1 & $001_2$ & $001_{-2}$ \\
+            2 & $010_2$ & $110_{-2}$ \\
+            3 & $011_2$ & $111_{-2}$ \\
+            4 & $100_2$ & $100_{-2}$ \\
+            5 & $101_2$ & $101_{-2}$ \\
+            6 & $110_2$ & $1110_{-2}$ \\
+            7 & $111_2$ & $1001_{-2}$ \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
 
 \subsection{Comunicazione negli alberi binomiali}
 
@@ -164,7 +203,7 @@ mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
 \subsection{Comunicazione negli alberi BINE}
 
     Negli alberi recursive-halving BINE, i rank comunicano con quelli che differiscono negli ($s-i$) bit meno significativi.
-    Dato $i$ lo step attuale, il rank con cui comunicare viene scelto secondo la seguente formula (che definisce un tempo teorico):
+    Dato $i$ lo step attuale, il rank con cui comunicare viene scelto secondo la seguente formula (che definisce un limite teorico):
     \[ \delta_{bine}(i) = | \sum_{j=0}^{s-i-1} (-2)^j | = | \frac{1}{3} - \frac{1}{3}(-2)^{s-i} | \approx \frac{2^{s-i}}{3} \quad \text{\cite{bine2025}} \]
     Il rank del partner si ottiene convertendo il rank in notazione negabinaria ed effettuando uno XOR bit a bit con una maschera formata da $s-i$ bit a 1:
     \[ r_{partner} = \text{nb2rank}\big( \text{rank2nb}(r) \oplus (\underbrace{111...1}_{\text{\normalsize $s-i$}}) \big) \]
@@ -350,7 +389,7 @@ mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
 % ============================================================================== %
 \section{Latency vs Bandwidth}
 
-    \subsection{Latency-optimized Algorithms}
+    \subsection{Algoritmi di Latenza}
         La latenza indica la quantità di tempo richiesta per trasferire dati da un punto A a un punto B.
         Sono quindi algoritmi specializzati nella trasmissione di piccoli pacchetti.
         La logica di base è simile per tutte le implementazioni: 
@@ -358,12 +397,12 @@ mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
         al livello $s+1$ per algoritmi di distribuzione (come il Broadcast) oppure $s-1$ nel caso di algoritmi di raccolta (come il Gather).
         Poiché il pacchetto è di piccole dimensioni, la rete non verrà affollata da troppi pacchetti, minimizzando l'impatto della latenza.
 
-    \subsection{Bandwidth-optimized Algorithms}
+    \subsection{Algoritmi di Bandwidth}
         La bandwidth indica la quantità di dati che possono essere trasferiti da un punto A a un punto B in un'unità di tempo.
         Sono quindi algoritmi ottimizzati per la trasmissione di pacchetti di grandi dimensioni.
         A differenza degli algoritmi ottimizzati per la latenza, per grandi quantità di dati
         è inefficiente inviare l'intero pacchetto, poiché intaserebbe la rete. 
-        Invece, si divide la comunicazione in due fasi distinte, entrambe basate su un albero recursive doubling o halving:
+        Invece, per gli algoritmi ad albero e a farfalla, si divide la comunicazione in due fasi distinte, entrambe basate su un albero recursive doubling o halving:
 
         \begin{itemize}
             \item \textbf{Prima fase:} consiste in un partizionamento (basato su un'operazione \textit{Scatter} o \textit{Reduce-scatter}), 
@@ -376,7 +415,7 @@ mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
 
 \section{Modello di Hockney}
 
-    Il modello di Hockney è ampiamente utilizzato nel calcolo parallelo per stimare il tempo teorico di comunicazione 
+    Il modello di Hockney \cite{hockney1994, thakur2005} è ampiamente utilizzato nel calcolo parallelo per stimare il tempo teorico di comunicazione 
     punto-a-punto tra due nodi. Nel capitolo successivo verranno descritte le implementazioni degli algoritmi,
     incluso il costo di comunicazione per ciascuno di essi, utilizzando questi parametri:
     \begin{itemize}
@@ -388,4 +427,4 @@ mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
     \end{itemize}
     L'equazione fondamentale del costo di comunicazione tra due nodi è la seguente: \[ T = \alpha + n\beta \]
     Nel capitolo successivo verranno descritte le implementazioni degli algoritmi e il loro relativo costo. Per semplicità, ai fini dell'analisi teorica,
-    verrà espresso il costo di ciascun algoritmo solo per il caso in cui il numero di processi $p$ sia pari a $2^k$, dove $k$ è un intero positivo.
+    verrà espresso il costo di ciascun algoritmo solo per il caso in cui il numero di processi $p$ sia pari a $2^k$, dove $k >= 0$.
