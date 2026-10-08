@@ -527,9 +527,6 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
 \subsection{Alltoall}
     Nell'operazione di Alltoall ogni processo invia un blocco di dati distinto a ciascun altro processo nel comunicatore. Equivale a una serie di Scatter eseguite da tutti i nodi simultaneamente.
 
-    Concettualmente, l'operazione di \textit{Alltoall} può essere interpretata come una variante della \textit{Allreduce} per piccoli vettori. Tuttavia, a differenza di quest'ultima, 
-    in ogni passo di comunicazione i processi inviano $n/2$ byte e i dati ricevuti vengono semplicemente 
-    concatenati con quelli già presenti nel buffer locale, anziché essere aggregati tramite un'operazione matematica.
     Ad ogni iterazione, ciascun processo riorganizza il proprio buffer: i dati da conservare vengono spostati nella porzione sinistra, 
     mentre quelli destinati all'invio successivo vengono spostati nella porzione destra, 
     adottando una logica di rotazione simile a quella impiegata nell'algoritmo di Bruck. 
