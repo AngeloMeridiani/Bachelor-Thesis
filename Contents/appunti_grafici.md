@@ -54,3 +54,10 @@ Le chiamate API standard vengono tradotte in funzioni interne per gestire errori
 *   **`memcpy` $\rightarrow$ `MPIR_Localcopy`:** Sostituisce la copia standard di memoria. È "consapevole" dei Datatype MPI, fondamentale per copiare dati in modo trasparente anche quando i buffer in memoria non sono contigui (es. datatype derivati).
 *   **`malloc` / `free` $\rightarrow$ `MPL_malloc` / `MPL_free`:** MPICH Portability Layer. È il wrapper di astrazione per allocare memoria su qualsiasi piattaforma e per permettere il tracing dei memory leak in fase di debug.
 *   **`MPI_Bcast` $\rightarrow$ `MPIR_Bcast` $\rightarrow$ `..._impl`:** Le funzioni `MPIR_` sono il livello "Routine". Un'API come il Broadcast entra in un dispatcher (`MPIR_Bcast`) che profila la richiesta e instrada l'esecuzione verso l'algoritmo specifico (es. Binomiale, BINE) chiamando la relativa funzione `_impl`.
+
+
+2. Architettura Interna di MPICH (Layer software)
+L'architettura di MPICH è strutturata a strati (MPI layer -> CH4/CH3 -> UCX/Netmod).
+
+Livello di Integrazione: Se bine_mpich è integrato a basso livello all'interno delle primitive di MPICH, può usare direttamente chiamate non-bloccanti o hook a livello di device di rete, riducendo le istruzioni CPU.
+Astrazione (Over/Overlay/Remap): Se la versione alternativa (bine_over) lavora a un livello di astrazione superiore (ad esempio facendo mapping logico o costruendosi sopra primitive point-to-point "standard" di MPI per la redistribuzione, piuttosto che scendere al layer del device hardware), pagherà inevitabilmente l'overhead dello stack software di MPICH a ogni chiamata interna.

@@ -286,7 +286,7 @@ mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
 
 % Livello 1 (Figli di 0: 8, 4, 2, 1)
 \node[tn=c8]  (r8)  at (-1, 7) {8};
-\node[tn=c4]  (r4)  at (1,    7) {4};
+\node[tn=c4]  (r4)  at (2,    7) {4};
 \node[tn=c2]  (r2)  at (4,    7) {2};
 \node[tn=c1]  (r1)  at (7,    7) {1};
 
@@ -308,7 +308,7 @@ mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
 % Figlio di 10: 11
 \node[tn=c11] (r11) at (-1,  3.4) {11};
 % Figlio di 6: 7
-\node[tn=c7]  (r7)  at (2.5,  3.4) {7};
+\node[tn=c7]  (r7)  at (1.5,  3.4) {7};
 
 % Livello 4
 % Figlio di 14: 15
@@ -380,10 +380,10 @@ mentre il numero 4 ($100_{2}$) resta invariato ($100_{-2}$).
     punto-a-punto tra due nodi. Nel capitolo successivo verranno descritte le implementazioni degli algoritmi,
     incluso il costo di comunicazione per ciascuno di essi, utilizzando questi parametri:
     \begin{itemize}
-        \item \textbf{$\alpha$}: indica il tempo di \textit{startup} o latenza della rete. È un costo fisso necessario per preparare e instradare il messaggio, del tutto indipendente dalla sua dimensione.
+        \item \textbf{$\alpha$}: indica il tempo di latenza della rete. È un costo fisso necessario per preparare e instradare il messaggio, del tutto indipendente dalla sua dimensione.
         \item \textbf{$n$}: rappresenta la dimensione del pacchetto trasmesso (generalmente espressa in byte).
         \item \textbf{$\beta$}: indica il tempo di trasmissione per singolo byte. Corrisponde all'inverso della larghezza di banda (\textit{bandwidth}) della rete.
-        \item \textbf{$\gamma$}: Usato solo per indicare il costo di operazioni di riduzione, dunque solo nelle collettive \textbf{Reduce, Reduce-Scatter e Allreduce}.
+        \item \textbf{$\gamma$}: indica il costo di operazioni di riduzione, dunque solo nelle collettive \textbf{Reduce, Reduce-Scatter e Allreduce}.
         \item \textbf{$p$}: sebbene non compaia direttamente nella formula base, indica il numero di processi nel comunicatore, ed è il parametro su cui si scala per calcolare il costo delle operazioni collettive.
     \end{itemize}
     L'equazione fondamentale del costo di comunicazione tra due nodi è la seguente: \[ T = \alpha + n\beta \]

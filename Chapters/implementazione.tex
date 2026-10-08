@@ -25,7 +25,16 @@
 
 \chapter{Implementazione}
 
-    % Per il contributo a MPICH ho integrato 8 collettive e un totale di 16 implementazioni.
+    \section{Premessa}
+        Tutto il codice sorgente relativo a questa implementazione è 
+        stato sottoposto al team di sviluppo tramite una Pull Request ufficiale 
+        al repository di MPICH \footnote{\url{Link da aggiornare}}.
+        Gli algoritmi sono stati scritti rispettando le linee guida per le modifiche 
+        e le aggiunte al codice di MPICH, disponibili nella sezione \texttt{CONTRIBUTING.md} 
+        della repository. Per consultare il codice e il processo di revisione, è sufficiente accedere 
+        al repository di MPICH e cercare tra le Pull Request, oppure cercare direttamente gli algoritmi introdotti.
+
+        % Per il contributo a MPICH ho integrato 8 collettive e un totale di 16 implementazioni.
     \section{Algorithm Selection}
         In MPICH gli algoritmi vengono scelti tramite delle variabili d'ambiente (dette CVAR),
         definite ad alto livello con il prefisso \texttt{MPICH\_CVAR\_*} (ad es. \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\allowbreak\_INTRA\_ALGORITHM} = \texttt{bine}), 
@@ -174,23 +183,61 @@ MPIR_Localcopy(sendbuf, sendcount, sendtype, tmpbuf, nbytes, MPIR_BYTE_INTERNAL)
 MPIR_Localcopy(tmpbuf, nbytes, MPIR_BYTE_INTERNAL, recvbuf, recvcount, recvtype);
         \end{lstlisting}
 
-        Questa funzione del livello \textbf{MPIR - Device Independent} permette di impacchettare i dati in un buffer composto da byte contigui in memoria.
-        È molto importante perché le funzioni MPI punto-a-punto, come \texttt{MPIC\_Send}, \texttt{MPIC\_Recv} e \texttt{MPIC\_SendRecv},
-        operano su buffer contigui in memoria. Di conseguenza, se il buffer in input non è contiguo, queste funzioni eseguono un impacchettamento ad ogni
-        chiamata, causando un overhead considerevole.
-        Per alcune collettive, come quelle di riduzione, non è possibile impacchettare i dati a causa della funzione
-        \texttt{MPIR\_Reduce\_Local}, che richiede che gli elementi dei buffer siano allineati.
+        La funzione \texttt{MPIR\_Localcopy}, appartenente al livello \textbf{MPIR (Device Independent)}, permette di impacchettare (\textit{pack}) o spacchettare (\textit{unpack}) i dati in un buffer composto da byte contigui in memoria. 
+        Il suo utilizzo prima delle fasi di comunicazione è di fondamentale importanza per ottimizzare le prestazioni. Come illustrato nella Figura \ref{fig:mpich_datatype_flow}, 
+        le chiamate MPI punto-a-punto (come \texttt{MPIC\_Send} e \texttt{MPIC\_Recv}) delegano la gestione dei \textit{datatype} complessi e non contigui al \textbf{Device Layer} (es. CH4), il quale invoca automaticamente le operazioni di \textit{pack} e \textit{unpack} ad ogni singola trasmissione. 
+
+        Delegare l'impacchettamento al livello di rete causerebbe un overhead considerevole per via delle operazioni ridondanti. 
+        Impacchettando i dati una sola volta all'inizio dell'algoritmo tramite \texttt{MPIR\_Localcopy}, il buffer risultante diventa contiguo.
+
+        \vspace{0.5cm}
+
+        \begin{figure}[H]
+            \centering
+            \begin{tikzpicture}[
+                box/.style={rectangle, draw=black, thick, minimum width=6cm, minimum height=0.8cm, align=center, font=\sffamily\small},
+                splitbox/.style={rectangle, draw=black, thick, minimum width=5cm, minimum height=1cm, align=center, font=\sffamily\small},
+                arrow/.style={->, thick, >=stealth}
+            ]
+                
+            \node[box] (user) at (0, 0) {User Call (\texttt{MPI\_Send} / \texttt{MPI\_Recv})};
+            \node[box] (impl) at (0, -1.5) {\texttt{MPIR\_Send\_impl} / \texttt{MPIR\_Recv\_impl}};
+            \node[box] (adi)  at (0, -3.0) {\texttt{MPID\_Isend} / \texttt{MPID\_Irecv} \\ (ADI - Abstract Device Interface)};
+            \node[box] (device) at (0, -4.5) {Device Layer (CH4 / CH3 netmod)};
+            
+            \node[splitbox] (contig)    at (-3, -6.5) {Datatypes contigui:\\ Trasmissione diretta};
+            \node[splitbox] (noncontig) at (3, -6.5) {Datatypes non-contigui:\\ \texttt{MPIR\_Typerep\_pack()} \\ \texttt{MPIR\_Typerep\_unpack()}};
+        
+            \draw[arrow] (user) -- (impl);
+            \draw[arrow] (impl) -- (adi);
+            \draw[arrow] (adi) -- (device);
+            
+            \draw[arrow] (device.south) -- ++(0,-0.5) -| (contig.north);
+            \draw[arrow] (device.south) -- ++(0,-0.5) -| (noncontig.north);
+            
+            \end{tikzpicture}
+            \caption{Gestione dei datatype all'interno di una comunicazione punto a punto.}
+            \label{fig:mpich_datatype_flow}
+        \end{figure}
+
+        \vspace{0.5cm}
 
         Questa funzione non opera direttamente sulla copia, ma chiama una funzione del \textbf{Typerep layer}, chiamata 
-        \texttt{do\_localcopy}, che gestisce la copia in modo ottimizzato, anche tra memoria Host e Device.
+        \texttt{do\_localcopy}, che gestisce la copia in modo ottimizzato, anche tra memoria Host e Device per permettere di utilizzare 
+        efficientemente MPI anche su CUDA.
+
+        Ci sono però alcune eccezioni in cui la copia non è applicabile, come le operazioni di riduzione, dove l'impacchettamento non è possibile a causa della funzione
+        \texttt{MPIR\_Reduce\_Local}, che richiede che gli elementi dei buffer siano allineati al rispettivo Datatype.
+
+
 
 \section{MPI\_IN\_PLACE}
 
-    È una costante speciale usata nelle operazioni collettive, per utilizzare lo stesso buffer sia come input che output,
+    È una costante speciale usata nelle operazioni collettive per utilizzare lo stesso buffer sia come input che output,
     così da ottimizzare l'uso di memoria.
-    In caso di operazioni con root esplicito (i.e. Bcast, Scatter, Gather), solo il processo radice può 
-    definire la costante \textbf{MPI\_IN\_PLACE}, mentre gli altri definiranno il buffer di invio come output. 
-    Per le operazioni dove il root non è definito (i.e Allreduce, Allgather), invece, ogni processo definisce allo stesso modo gli argomenti.
+    In caso di operazioni con root esplicito (i.e. Bcast, Scatter, Gather), solo il processo root può 
+    definire la costante \textbf{MPI\_IN\_PLACE}. Gli altri processi invece definiscono il buffer di invio come output. 
+    In caso di operazioni dove il root non è definito (i.e Allreduce, Allgather), invece, ogni processo definisce allo stesso modo gli argomenti.
 
     \begin{lstlisting}[language=C]
 if (sendbuf == MPI_IN_PLACE) {
@@ -239,16 +286,31 @@ Quindi in caso di errore, si ha un jump sulla label fn\_fail.
 % ============================================================================== %
 %                                BINE LIBRARY                                    %
 % ============================================================================== %
-\section{Libreria BINE}
+\section{Header BINE}
 
-    Il file header \texttt{src/mpi/include/mpir\_bine.h} contiene le strutture dati e le funzioni 
-    che definiscono la logica BINE. Tra le funzioni maggiormente usate ci sono:
+    Il file \texttt{src/mpi/include/mpir\_bine.h} contiene le strutture dati e le funzioni 
+    che definiscono la logica degli algoritmi BINE, come la conversione da numero binario a negabinario. Tra le funzioni maggiormente usate ci sono:
     \begin{itemize}
         \item \texttt{MPII\_Bine\_pi}: Calcola il rank di destinazione di un processo in un comunicatore in un dato step $s$.
         \item \texttt{MPII\_Bine\_reorder\_blocks}: Riordina i blocchi di un buffer in base a una data permutazione.
         \item \texttt{MPII\_Bine\_binary\_to\_negabinary}: Converte il valore in input da binario a negabinario.
         \item \texttt{MPII\_Bine\_negabinary\_to\_binary}: Converte il valore in input da negabinario a binario.
     \end{itemize}
+    \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+static inline uint32_t MPII_Bine_binary_to_negabinary(int32_t bin)
+{
+    if (unlikely(bin > 0x55555555))
+        return -1;
+    const uint32_t mask = 0xAAAAAAAA;
+    return (mask + bin) ^ mask;
+}
+
+static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
+{
+    const uint32_t mask = 0xAAAAAAAA;
+    return (mask ^ neg) - mask;
+}
+    \end{lstlisting}
     A supporto di queste funzioni, sono definiti tre array:
     \textit{rhos[]}, che è una sequenza di coefficienti negabinari per la costruzione dell'albero;
     \textit{smallest\_negabinary[]} e \textit{largest\_negabinary[]}, usati come confini nel calcolo dei range.
@@ -321,7 +383,10 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
     si ha una fase di reduce\_scatter seguita da una fase di gather.
 
     \paragraph{Latency:}
-        Il calcolo del costo è analogo a quello della Broadcast, con l'aggiunta del costo dell'operazione di riduzione $\gamma$ su $n$ elementi.
+        Per gestire un numero di processi diverso da $2^k$, i processi in eccesso inviano i propri dati ad uno dei primi $2^k$ processi, 
+        così che solo questi ultimi partecipino alla comunicazione. L'unica restrizione è che il processo root partecipi necessariamente alla fase di comunicazione. 
+        
+        Il calcolo del costo è analogo a quello della Broadcast, con l'aggiunta del costo dell'operazione di riduzione $\gamma$ su $n$ elementi per $\log(p)$ passi.
         Quindi il costo risulta essere:
         \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma \]
     \paragraph{Bandwidth:}
@@ -452,6 +517,14 @@ $\mathit{recv\_step} \gets \text{calcola\_step\_ricezione}(\nu)$\;
     Alla fine della fase di comunicazione, i processi partecipanti inviano i risultati ai processi non partecipanti.
     
     \paragraph{Latency:}
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+    int is_float;
+    MPIR_Datatype_is_float(datatype, is_float);
+    if (is_float) {
+        /* Fallback for floats to avoid mismatches */
+        return MPIR_Allreduce_allcomm_auto(sendbuf, recvbuf, count, datatype, op, comm_ptr, coll_attr);
+    }
+\end{lstlisting}
         Il calcolo del costo è analogo a quello della Reduce.
         \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma\]
     \paragraph{Bandwidth:}

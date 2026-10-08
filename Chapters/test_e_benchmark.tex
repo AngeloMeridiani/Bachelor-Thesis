@@ -38,7 +38,7 @@
 
 \section{Metodologia e setup sperimentale}
 
-    I test sono stati eseguiti sul Supercomputer Leonardo di Cineca \cite{cineca_leonardo_system}, 
+    I test sono stati eseguiti sul Supercomputer Leonardo di Cineca \cite{cineca_leonardo_system, leonardo_cineca}, 
     il quale, in data Giugno 2026, si posizionava al 12º posto nella classifica Top500 \cite{top500_2026}. 
     \begin{table}[htbp]
     \centering
@@ -97,7 +97,7 @@
         più performante nello specifico contesto. C'è però da considerare che, poiché sistemi diversi presentano un hardware ed un software diversi, 
         non è detto che questo algoritmo sia in termini assoluti il migliore in ogni caso.
 
-    \subsection{Vector sizes and node counts}
+    \subsection{Parametri dei test}
         Per ogni collettiva, i benchmark sono stati eseguiti su un numero crescente di nodi $p = 2^k$ (4, 8, 16, 32, 64, 128)
         e su buffer di dimensione crescente $m = 2^j$ (da 32 B a 512 MiB).
     
@@ -122,13 +122,20 @@
 
 \section{Benchmarks}
     
-    Tutti i benchmark presentati in questa sezione sono stati eseguiti sul Booster Module di Leonardo e mostrano gli heatmap dello speedup medio rispetto all'algoritmo più performante, scalando fino a 128 nodi. 
+    Tutti i benchmark presentati in questa sezione sono stati eseguiti sul Booster Module di Leonardo e, scalando fino a 128 nodi, mostrano gli heatmap dello speedup medio rispetto all'algoritmo più performante, 
+    lo speedup rispetto all'algoritmo ad albero più performante e lo speedup rispetto all'algoritmo a farfalla più performante. 
     Poiché MPICH è stata compilata senza il supporto GPU, le risorse di accelerazione non sono state coinvolte, eseguendo quindi le comunicazioni tramite i processori Intel Ice Lake host.
     % formule a portata di mano
     % Formula dello Speedup rispetto all'algoritmo di default: $S = \frac{T_{\text{default}}}{T_{\text{BINE}}}$ \\
     % Formula dell'efficienza dell'algoritmo di BINE: $E = \frac{T_{\text{serial}}}{p * T_{\text{parallel}}}$
     
 \subsection{Broadcast}
+
+    Per la valutazione complessiva rispetto a tutti gli algoritmi disponibili in MPICH (Figura \ref{fig:bcast_heatmap}), 
+    le varianti prese in considerazione sono: \texttt{bine\_\allowbreak bdw\_\allowbreak mpich}, \texttt{bine\_\allowbreak lat\_\allowbreak mpich}, \texttt{binomial\_\allowbreak mpich}, 
+    \texttt{default\_\allowbreak mpich}, \texttt{non\_\allowbreak blocking\_\allowbreak mpich}, \texttt{pipelined\_\allowbreak tree\_\allowbreak mpich}, 
+    \texttt{scatter\_\allowbreak recursive\_\allowbreak doubling\_\allowbreak allgather\_\allowbreak mpich}, \texttt{scatter\_\allowbreak ring\_\allowbreak allgather\_\allowbreak mpich}, \texttt{smp\_\allowbreak mpich} e \texttt{tree\_\allowbreak mpich}.
+
 
     \begin{figure}[H]
         \centering
@@ -137,9 +144,23 @@
         \label{fig:bcast_heatmap}
     \end{figure}
 
-    
+    \vspace{0.5cm}
+
+    Per il confronto specifico con gli algoritmi ad albero e a farfalla (Figura \ref{fig:bcast_heatmap_tree_butterfly}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak bdw\_\allowbreak mpich}, \texttt{bine\_\allowbreak lat\_\allowbreak mpich}, \texttt{binomial\_\allowbreak mpich}, \texttt{pipelined\_\allowbreak tree\_\allowbreak mpich}, \texttt{scatter\_\allowbreak recursive\_\allowbreak doubling\_\allowbreak allgather\_\allowbreak mpich}, \texttt{smp\_\allowbreak mpich} e \texttt{tree\_\allowbreak mpich}.
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_bcast_bine_vs_tree_butterfly.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast, rispetto agli algoritmi ad albero e a farfalla.}
+        \label{fig:bcast_heatmap_tree_butterfly}
+    \end{figure}
+
+
 
 \subsection{Reduce}
+
+    Per la valutazione complessiva rispetto a tutti gli algoritmi disponibili in MPICH (Figura \ref{fig:reduce_heatmap}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak bdw\_\allowbreak mpich}, \texttt{bine\_\allowbreak lat\_\allowbreak mpich}, \texttt{binomial\_\allowbreak mpich}, 
+    \texttt{default\_\allowbreak mpich}, \texttt{non\_\allowbreak blocking\_\allowbreak mpich} e \texttt{rabenseifner\_\allowbreak mpich}.
 
     \begin{figure}[H]
         \centering
@@ -148,8 +169,22 @@
         \label{fig:reduce_heatmap}
     \end{figure}
 
+    \vspace{0.5cm}
+
+    Per il confronto specifico con gli algoritmi ad albero e a farfalla (Figura \ref{fig:reduce_heatmap_tree_butterfly}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak bdw\_\allowbreak mpich}, \texttt{bine\_\allowbreak lat\_\allowbreak mpich}, \texttt{binomial\_\allowbreak mpich} e \texttt{rabenseifner\_\allowbreak mpich}.
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_reduce_bine_vs_tree_butterfly.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce, rispetto agli algoritmi ad albero e a farfalla.}
+        \label{fig:reduce_heatmap_tree_butterfly}
+    \end{figure}
+
 
 \subsection{Gather}
+
+    Per la valutazione complessiva rispetto a tutti gli algoritmi disponibili in MPICH (Figura \ref{fig:gather_heatmap}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak mpich}, \texttt{binomial\_\allowbreak mpich}, 
+    \texttt{default\_\allowbreak mpich} e \texttt{non\_\allowbreak blocking\_\allowbreak mpich}.
 
     \begin{figure}[H]
         \centering
@@ -158,7 +193,22 @@
         \label{fig:gather_heatmap}
     \end{figure}
 
+    \vspace{0.5cm}
+
+    Per il confronto specifico con gli algoritmi ad albero e a farfalla (Figura \ref{fig:gather_heatmap_tree_butterfly}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak mpich} e \texttt{binomial\_\allowbreak mpich}.
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_gather_bine_vs_tree_butterfly.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather, rispetto agli algoritmi ad albero e a farfalla.}
+        \label{fig:gather_heatmap_tree_butterfly}
+    \end{figure}
+
+
 \subsection{Scatter}
+
+    Per la valutazione complessiva rispetto a tutti gli algoritmi disponibili in MPICH (Figura \ref{fig:scatter_heatmap}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak mpich}, \texttt{binomial\_\allowbreak mpich}, 
+    \texttt{default\_\allowbreak mpich} e \texttt{non\_\allowbreak blocking\_\allowbreak mpich}.
 
     \begin{figure}[H]
         \centering
@@ -167,9 +217,22 @@
         \label{fig:scatter_heatmap}
     \end{figure}
 
+    \vspace{0.5cm}
+
+    Per il confronto specifico con gli algoritmi ad albero e a farfalla (Figura \ref{fig:scatter_heatmap_tree_butterfly}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak mpich} e \texttt{binomial\_\allowbreak mpich}.
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_scatter_bine_vs_tree_butterfly.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter, rispetto agli algoritmi ad albero e a farfalla.}
+        \label{fig:scatter_heatmap_tree_butterfly}
+    \end{figure}
 
 
 \subsection{Allgather} \label{sec:allgather_reduce_scatter}
+
+    Per la valutazione complessiva rispetto a tutti gli algoritmi disponibili in MPICH (Figura \ref{fig:allgather_heatmap}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak block\_\allowbreak by\_\allowbreak block\_\allowbreak mpich}, \texttt{bine\_\allowbreak permute\_\allowbreak mpich}, \texttt{bine\_\allowbreak send\_\allowbreak remap\_\allowbreak mpich}, \texttt{bine\_\allowbreak two\_\allowbreak blocks\_\allowbreak mpich}, \texttt{brucks\_\allowbreak mpich}, \texttt{default\_\allowbreak mpich}, \texttt{k\_\allowbreak brucks\_\allowbreak mpich}, \texttt{non\_\allowbreak blocking\_\allowbreak mpich}, \texttt{recexch\_\allowbreak halving\_\allowbreak mpich}, 
+    \texttt{recexch\_\allowbreak mpich}, \texttt{recursive\_\allowbreak doubling\_\allowbreak mpich} e \texttt{ring\_\allowbreak mpich}.
 
     \begin{figure}[H]
         \centering
@@ -178,7 +241,23 @@
         \label{fig:allgather_heatmap}
     \end{figure}
 
+    \vspace{0.5cm}
+
+    Per il confronto specifico con gli algoritmi ad albero e a farfalla (Figura \ref{fig:allgather_heatmap_tree_butterfly}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak block\_\allowbreak by\_\allowbreak block\_\allowbreak mpich}, 
+    \texttt{bine\_\allowbreak permute\_\allowbreak mpich}, \texttt{bine\_\allowbreak send\_\allowbreak remap\_\allowbreak mpich}, \texttt{bine\_\allowbreak two\_\allowbreak blocks\_\allowbreak mpich}, \texttt{brucks\_\allowbreak mpich}, \texttt{k\_\allowbreak brucks\_\allowbreak mpich}, \texttt{recexch\_\allowbreak halving\_\allowbreak mpich}, \texttt{recexch\_\allowbreak mpich} e \texttt{recursive\_\allowbreak doubling\_\allowbreak mpich}.
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_allgather_bine_vs_tree_butterfly.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather, rispetto agli algoritmi ad albero e a farfalla.}
+        \label{fig:allgather_heatmap_tree_butterfly}
+    \end{figure}
+
+
 \subsection{Reduce-scatter}
+
+    Per la valutazione complessiva rispetto a tutti gli algoritmi disponibili in MPICH (Figura \ref{fig:reduce_scatter_heatmap}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak block\_\allowbreak by\_\allowbreak block\_\allowbreak mpich}, \texttt{bine\_\allowbreak permute\_\allowbreak mpich}, \texttt{bine\_\allowbreak send\_\allowbreak remap\_\allowbreak mpich}, \texttt{default\_\allowbreak mpich}, \texttt{non\_\allowbreak blocking\_\allowbreak mpich}, 
+    \texttt{non\_\allowbreak commutative\_\allowbreak mpich}, \texttt{pairwise\_\allowbreak mpich}, \texttt{recursive\_\allowbreak doubling\_\allowbreak mpich} e \texttt{recursive\_\allowbreak halving\_\allowbreak mpich}.
 
     \begin{figure}[H]
         \centering
@@ -187,8 +266,22 @@
         \label{fig:reduce_scatter_heatmap}
     \end{figure}
 
+    \vspace{0.5cm}
+
+    Per il confronto specifico con gli algoritmi ad albero e a farfalla (Figura \ref{fig:reduce_scatter_heatmap_tree_butterfly}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak block\_\allowbreak by\_\allowbreak block\_\allowbreak mpich}, \texttt{bine\_\allowbreak permute\_\allowbreak mpich}, \texttt{bine\_\allowbreak send\_\allowbreak remap\_\allowbreak mpich}, \texttt{non\_\allowbreak commutative\_\allowbreak mpich}, \texttt{recursive\_\allowbreak doubling\_\allowbreak mpich} e \texttt{recursive\_\allowbreak halving\_\allowbreak mpich}.
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_reduce_scatter_bine_vs_tree_butterfly.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter, rispetto agli algoritmi ad albero e a farfalla.}
+        \label{fig:reduce_scatter_heatmap_tree_butterfly}
+    \end{figure}
+
 
 \subsection{Allreduce}
+
+    Per la valutazione complessiva rispetto a tutti gli algoritmi disponibili in MPICH (Figura \ref{fig:allreduce_heatmap}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak bdw\_\allowbreak mpich}, \texttt{bine\_\allowbreak lat\_\allowbreak mpich}, \texttt{default\_\allowbreak mpich}, \texttt{k\_\allowbreak rabenseifner\_\allowbreak mpich}, \texttt{non\_\allowbreak blocking\_\allowbreak mpich}, \texttt{rabenseifner\_\allowbreak mpich}, \texttt{recexch\_\allowbreak mpich}, 
+    \texttt{recursive\_\allowbreak doubling\_\allowbreak mpich}, \texttt{recursive\_\allowbreak multiplying\_\allowbreak mpich}, \texttt{ring\_\allowbreak mpich}, \texttt{smp\_\allowbreak mpich} e \texttt{tree\_\allowbreak mpich}.
 
     \begin{figure}[H]
         \centering
@@ -197,7 +290,22 @@
         \label{fig:allreduce_heatmap}
     \end{figure}
 
+    \vspace{0.5cm}
+
+    Per il confronto specifico con gli algoritmi ad albero e a farfalla (Figura \ref{fig:allreduce_heatmap_tree_butterfly}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak bdw\_\allowbreak mpich}, \texttt{bine\_\allowbreak lat\_\allowbreak mpich}, \texttt{k\_\allowbreak rabenseifner\_\allowbreak mpich}, \texttt{rabenseifner\_\allowbreak mpich}, \texttt{rechexch\_\allowbreak mpich}, \texttt{recursive\_\allowbreak doubling\_\allowbreak mpich}, \texttt{recursive\_\allowbreak multiplying\_\allowbreak mpich}, \texttt{smp\_\allowbreak mpich} e \texttt{tree\_\allowbreak mpich}.
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_allreduce_bine_vs_tree_butterfly.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce, rispetto agli algoritmi ad albero e a farfalla.}
+        \label{fig:allreduce_heatmap_tree_butterfly}
+    \end{figure}
+
+
 \subsection{Alltoall}
+
+    Per la valutazione complessiva rispetto a tutti gli algoritmi disponibili in MPICH (Figura \ref{fig:alltoall_heatmap}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak mpich}, \texttt{brucks\_\allowbreak mpich}, \texttt{default\_\allowbreak mpich}, 
+    \texttt{non\_\allowbreak blocking\_\allowbreak mpich}, \texttt{pairwise\_\allowbreak mpich}, \texttt{pairwise\_\allowbreak sendrecv\_\allowbreak replace\_\allowbreak mpich} e \texttt{scattered\_\allowbreak mpich}.
 
     \begin{figure}[H]
         \centering
@@ -205,3 +313,15 @@
         \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall.}
         \label{fig:alltoall_heatmap}
     \end{figure}
+
+    \vspace{0.5cm}
+
+    Per il confronto specifico con gli algoritmi ad albero e a farfalla (Figura \ref{fig:alltoall_heatmap_tree_butterfly}), le varianti prese in considerazione sono: \texttt{bine\_\allowbreak mpich} e \texttt{brucks\_\allowbreak mpich}.
+
+    \begin{figure}[H]
+        \centering
+        \makebox[\textwidth][c]{\includegraphics[width=\textwidth]{images/leonardo_alltoall_bine_vs_tree_butterfly.pdf}}
+        \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall, rispetto agli algoritmi ad albero e a farfalla.}
+        \label{fig:alltoall_heatmap_tree_butterfly}
+    \end{figure}
+
