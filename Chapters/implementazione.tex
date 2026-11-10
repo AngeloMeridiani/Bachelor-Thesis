@@ -25,121 +25,15 @@
 
 \chapter{Implementazione}
 
-    \section{Premessa}
-        Tutto il codice sorgente relativo a questa implementazione è 
-        stato sottoposto al team di sviluppo tramite una Pull Request ufficiale 
-        al repository di MPICH \footnote{\url{Link da aggiornare}}.
-        Gli algoritmi sono stati scritti rispettando le linee guida per le modifiche 
-        e le aggiunte al codice di MPICH, disponibili nella sezione \texttt{CONTRIBUTING.md} 
-        della repository. Per consultare il codice e il processo di revisione, è sufficiente accedere 
-        al repository di MPICH e cercare tra le Pull Request, oppure cercare direttamente gli algoritmi introdotti.
-
-        % Per il contributo a MPICH ho integrato 8 collettive e un totale di 16 implementazioni.
-    \section{Algorithm Selection}
-        In MPICH gli algoritmi vengono scelti tramite delle variabili d'ambiente (dette CVAR),
-        definite ad alto livello con il prefisso \texttt{MPICH\_CVAR\_*} (ad es. \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\allowbreak\_INTRA\_ALGORITHM} = \texttt{bine}), 
-        mentre a basso livello come \texttt{MPIR\_CVAR\_*}. Per alcune collettive è stato
-        inoltre necessario aggiungere più valori per la CVAR di selezione dell'algoritmo, poiché 
-        allgather e reduce\_scatter rappresentano dei casi particolari.
-        Per queste due al momento sono state implementate rispettivamente quattro e tre varianti (spiegate nelle Sezioni \ref{sec:allgather} e \ref{sec:reduce_scatter}).
-
-        \begin{table}[htbp]
-            \centering
-            \setlength{\tabcolsep}{4pt} % Riduce lo spazio orizzontale tra le colonne
-            \caption{\textbf{Le varianti implementate per allgather e reduce\_scatter.}}
-            \label{tab:varianti_allgather_reduce_scatter}
-            \begin{tabular}{l p{7cm}}
-                \toprule
-                \textbf{Collettiva} & \textbf{Varianti} \\
-                \midrule
-                \textbf{Allgather} & Permutation, Block by block, Two blocks, Send remap \\
-                \textbf{Reduce\_scatter} & Permutation, Block by block, Send remap \\
-                \bottomrule
-            \end{tabular}
-        \end{table}
-
-        Tutte le varianti sono state definite nello stesso file, poiché condividono la stessa logica e l'unica differenza
-        si ha nel modo in cui viene gestita la permutazione. Questa struttura è stata consigliata da \textbf{Michael Wilkins},
-        uno dei revisori di MPICH, che ci ha fornito la seguente Pull Request come riferimento:
-        \href{https://github.com/pmodels/mpich/pull/7177/files}{\texttt{PR 7177}}.
-
-        È stata quindi integrata una CVAR per selezionare la variante di questi algoritmi. Per la sua definizione
-        si è presa come riferimento la CVAR \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak TREE\_TYPE} per definire il tipo di albero \textit{(K{}-ARY,
-        KNOMIAL, TOPOLOGY{}-AWARE, ecc.)}, usando \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak INTRA\_ALGORITHM} = \textbf{TREE}.
-        Per la selezione sono state aggiunte e utilizzate una enum \texttt{MPIR\_BINE\_TYPE\_T} e una funzione a basso livello, 
-        la quale restituisce il valore corretto e viene passato alla funzione come parametro. Se non viene definito un valore
-        valido tramite la variabile d'ambiente o non viene fornita la CVAR, viene scelto il valore di default, che per entrambe le collettive è \texttt{permute = MPIR\_BINE\_TYPE\_PERMUTE}.
-
-\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
-int MPIR_Allgather_intra_bine(const void *sendbuf, MPI_Aint sendcount,
-                              MPI_Datatype sendtype, void *recvbuf,
-                              MPI_Aint recvcount, MPI_Datatype recvtype,
-                              MPIR_Comm *comm_ptr, int bine_type, int coll_attr)
-{
-    ...
-    ...
-    /* Here we use the CVAR MPIR_CVAR_ALLGATHER_BINE_TYPE to select the
-    * correct algorithm. If an invalid value is given, then the algorithm
-    * MPIR_Allgather_intra_bine_permute is used by default.
-    */
-    switch (bine_type) {
-    case MPIR_BINE_TYPE_PERMUTE:
-        mpi_errno = MPIR_Allgather_intra_bine_permute(
-                sendbuf, sendcount, sendtype, recvbuf, recvcount, 
-                recvtype, comm_ptr, coll_attr);
-        break;
-    case MPIR_BINE_TYPE_SEND_REMAP:
-        mpi_errno = MPIR_Allgather_intra_bine_send_remap(
-                sendbuf, sendcount, sendtype, recvbuf, recvcount, 
-                recvtype, comm_ptr, coll_attr);
-        break;
-    case MPIR_BINE_TYPE_BLOCK_BY_BLOCK:
-        mpi_errno = MPIR_Allgather_intra_bine_block_by_block(
-                sendbuf, sendcount, sendtype, recvbuf, recvcount, 
-                recvtype, comm_ptr, coll_attr);
-        break;
-    case MPIR_BINE_TYPE_TWO_BLOCKS:
-        mpi_errno = MPIR_Allgather_intra_bine_two_blocks(
-                sendbuf, sendcount, sendtype, recvbuf, recvcount, 
-                recvtype, comm_ptr, coll_attr);
-        break;
-    default:
-        mpi_errno = MPIR_Allgather_intra_bine_permute(
-                sendbuf, sendcount, sendtype, recvbuf, recvcount, 
-                recvtype, comm_ptr, coll_attr);
-        break;
-    }
-    MPIR_ERR_CHECK(mpi_errno);
-    ...
-}  
-\end{lstlisting}
-
-    Per la lettura della nuova CVAR e il passaggio del suo valore all'algoritmo è stato modificato il file
-    \texttt{maint/gen\_coll.py}, aggiungendo il seguente blocco di codice:
-    \begin{lstlisting}[language=Python, basicstyle=\ttfamily\footnotesize]
-elif kind == "cvar":
-    prefix = "MPIR_CVAR_%s_" % func_name.upper() 
-    tmp = prefix + cvar_params[i]
-    ...
-    # Per leggere il valore della CVAR MPIR_CVAR_{COLL_NAME}_BINE_TYPE, 
-    # con "COLL_NAME" = "ALLGATHER" o "REDUCE_SCATTER"
-    if re.match(r"%sBINE_TYPE" % prefix, tmp):
-        newname = "MPIR_%s_bine_type" % func_name.capitalize()
-        tmp = re.sub(r"%sBINE_TYPE" % prefix, newname, tmp)
-    ...
-    out.append(tmp)
-    \end{lstlisting}
-
-    Il file legge da \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak coll\_algorithms.txt}, che contiene, per ogni algoritmo,
-    \texttt{nome}, \texttt{func-\allowbreak commkind} (es. \texttt{bcast-\allowbreak intra}), \texttt{extra\_\allowbreak params} (come \texttt{bine\_\allowbreak type}), 
-    \texttt{cvar\_\allowbreak params} e \texttt{restrictions} (es. se funziona solo con numero di processi pari a potenze di 2).
-    La CVAR prima di essere passata alla funzione viene convertita nel valore enum dalla funzione 
-    \texttt{get\_bine\_type\_from\_string(const char* bine\_str)}, poiché da terminale viene passata come stringa. 
-
-    Dopo aver letto \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak coll\_algorithms.txt}, genera 
-    \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak mpir\_coll.c} e \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak include/\allowbreak coll\_algos.h}.
-    Il primo contiene i dispatcher ed uno switch per ogni collettiva per la selezione delle CVAR.
-    Il secondo gli header con i prototipi delle funzioni algoritmo raccolti dal generatore.
+\section{Premessa}
+    Tutto il codice sorgente relativo a questa implementazione è 
+    stato sottoposto al team di sviluppo tramite una Pull Request ufficiale 
+    al repository di MPICH \href{https://github.com/pmodels/mpich/pull/8037}{\texttt{PR 8037}}.
+    Gli algoritmi sono stati scritti rispettando le linee guida per le modifiche 
+    e le aggiunte al codice di MPICH, disponibili nella sezione \texttt{CONTRIBUTING.md} 
+    della repository. Per consultare il codice e il processo di revisione, è sufficiente accedere 
+    al repository di MPICH e cercare tra le Pull Request, oppure cercare direttamente gli algoritmi introdotti.
+    Di seguito la lista delle directory che sono state modificate per l'implementazione degli algoritmi BINE:
 
     \begin{table}[htbp]
     \centering
@@ -156,23 +50,98 @@ elif kind == "cvar":
     \end{tabular}
     \end{table}
 
-    \begin{table}[H]
-        \centering
-        \caption{Confronto tra API standard e funzioni/macro MPICH}
-        \begin{tabular}{ll}
-            \toprule
-            \textbf{Funzione API} & \textbf{Funzione MPICH} \\
-            \midrule
-            \texttt{MPI\_Send} & \texttt{MPIC\_Send} \\
-            \texttt{MPI\_Recv} & \texttt{MPIC\_Recv} \\
-            \texttt{memcpy} & \texttt{MPIR\_Localcopy} \\
-            \texttt{malloc} & \texttt{MPIR\_CHKLMEM\_MALLOC} \\
-            \bottomrule
-        \end{tabular}
-    \end{table}
+    \section{Algorithm Selection}
+        In MPICH gli algoritmi vengono scelti tramite delle variabili d'ambiente (dette CVAR),
+        definite ad alto livello con il prefisso \texttt{MPICH\_CVAR\_*} (ad es. \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\allowbreak\_INTRA\_ALGORITHM} = \texttt{bine}), 
+        mentre a basso livello come \texttt{MPIR\_CVAR\_*}. Per alcune collettive è stato
+        inoltre necessario aggiungere più valori per la CVAR di selezione dell'algoritmo, poiché 
+        allgather e reduce\_scatter rappresentano dei casi particolari.
+        Per queste due al momento sono state implementate rispettivamente quattro e tre varianti (spiegate nelle Sezioni \ref{sec:allgather} e \ref{sec:reduce_scatter}).
+
+        Tutte le varianti sono state definite nello stesso file, poiché condividono la stessa logica e l'unica differenza
+        si ha nel modo in cui viene gestita la permutazione. Questa struttura è stata consigliata da
+        uno dei revisori di MPICH, che ci ha fornito la seguente Pull Request come riferimento:
+        \href{https://github.com/pmodels/mpich/pull/7177/files}{\texttt{PR 7177}}.
+
+        È stata quindi integrata una CVAR per selezionare la variante di questi algoritmi. Per la sua definizione
+        si è presa come riferimento la CVAR \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak TREE\_TYPE}, usata per definire il tipo di albero \texttt{(K{}-ARY,
+        KNOMIAL, TOPOLOGY{}-AWARE, ecc.)}, usando \texttt{MPICH\_CVAR\_\allowbreak\{COLL\_NAME\}\_\allowbreak INTRA\_ALGORITHM} = \textbf{TREE}.
+        Per la selezione sono state aggiunte e utilizzate una enum \texttt{MPIR\_BINE\_TYPE\_T} e una funzione a basso livello, 
+        la quale restituisce il valore corretto e viene passato alla funzione come parametro. Se non viene definito un valore
+        valido tramite la variabile d'ambiente o non viene fornita la CVAR, viene scelto il valore di default, che per entrambe le collettive è \texttt{permute = MPIR\_BINE\_TYPE\_PERMUTE}, 
+        come mostrato nel seguente blocco di codice.
+
+\vspace{0.5cm}
+
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\SetKwFunction{FnPermute}{Allgather\_intra\_bine\_permute}
+\SetKwFunction{FnSendRemap}{Allgather\_intra\_bine\_send\_remap}
+\SetKwFunction{FnBlockByBlock}{Allgather\_intra\_bine\_block\_by\_block}
+\SetKwFunction{FnTwoBlocks}{Allgather\_intra\_bine\_two\_blocks}
+\SetKwProg{Fn}{Function}{:}{}
+\Fn{MPIR\_Allgather\_intra\_bine(sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, comm\_ptr, bine\_type, coll\_attr)}{
+    \Switch{bine\_type}{
+        \Case{\texttt{BINE\_TYPE\_PERMUTE}}{
+            Call \FnPermute{sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, comm\_ptr, coll\_attr}\;
+        }
+        \Case{\texttt{BINE\_TYPE\_SEND\_REMAP}}{
+            Call \FnSendRemap{sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, comm\_ptr, coll\_attr}\;
+        }
+        \Case{\texttt{BINE\_TYPE\_BLOCK\_BY\_BLOCK}}{
+            Call \FnBlockByBlock{sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, comm\_ptr, coll\_attr}\;
+        }
+        \Case{\texttt{BINE\_TYPE\_TWO\_BLOCKS}}{
+            Call \FnTwoBlocks{sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, comm\_ptr, coll\_attr}\;
+        }
+        \Other{
+            Call \FnPermute{sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, comm\_ptr, coll\_attr}\;
+        }
+    }
+}
+\caption{Selezione della variante BINE per Allgather tramite CVAR.}
+\end{algorithm}
+
+\vspace{0.5cm}
+
+
+    Inizialmente, in una prima versione dell'implementazione pre-commit, le CVAR erano definite nel file \texttt{coll/cvars.txt} con tipo 
+    \texttt{string} e un commento per specificare i vari significati. 
+    Per la lettura della nuova CVAR e il passaggio del suo valore all'algoritmo è stato modificato il file, 
+    aggiungendo un blocco di codice per la conversione. Questa modifica è stata poi rimossa, poiché nel 
+    commit \href{https://github.com/pmodels/mpich/pull/8038}{\texttt{<777ff6c>}} è stato modificato \texttt{coll/cvars.txt}, cambiando il tipo da \texttt{string} a \texttt{enum}.
+    Dunque ora MPICH esegue il parsing in automatico a runtime.
+
+
+    Il file \texttt{src/\allowbreak mpi/\allowbreak coll/\allowbreak coll\_algorithms.txt} associa, ad ogni algoritmo,
+    \texttt{nome}, \texttt{func-\allowbreak commkind} (es. \texttt{bcast-\allowbreak intra}), \texttt{extra\_\allowbreak params} (come \texttt{bine\_\allowbreak type}), 
+    \texttt{cvar\_\allowbreak params} e \texttt{restrictions} (es. se funziona solo con numero di processi pari a potenze di 2).
+
+    \subsection{Convenzioni e primitive interne}
+        All'interno di MPICH lo sviluppo delle collettive non fa uso diretto delle API MPI standard né delle funzioni della libreria standard C, 
+        ma impiega funzioni e macro interne dedicate.
+
+        Per le comunicazioni punto-a-punto si utilizzano \texttt{MPIC\_Send} e \texttt{MPIC\_Recv} al posto di 
+        \texttt{MPI\_Send} e \texttt{MPI\_Recv}. Questo evita il passaggio attraverso il layer di profilazione PMPI.
+
+        Per la copia locale dei buffer viene usata \texttt{MPIR\_Localcopy} invece di \texttt{memcpy}. 
+        A differenza di \texttt{memcpy}, che opera solo su aree contigue, \texttt{MPIR\_Localcopy} gestisce nativamente i datatype derivati e si interfaccia con il Typerep layer anche per la gestione della memoria su GPU.
+
+        Infine, per l'allocazione temporanea dei buffer si adotta la macro \texttt{MPIR\_CHKLMEM\_MALLOC} al posto di \texttt{malloc}. I buffer allocati vengono tracciati nello stack locale e rilasciati in blocco da \texttt{MPIR\_CHKLMEM\_FREEALL()}, sia al termine dell'operazione sia in caso di errore prima di saltare alla label \texttt{fn\_fail}, prevenendo perdite di memoria.
+
+    % sezione su PICO
+    \section{Contributo a PICO}
+        L'integrazione in MPICH ha comportato la presenza di molteplici implementazioni per lo stesso algoritmo,
+        il che ha richiesto l'aggiunta di una nuova CVAR in MPICH per selezionare la variante richiesta.
+        PICO prima permetteva di selezionare solo una CVAR, dunque è stato aggiunto un nuovo campo nella configurazione json,
+        chiamato \texttt{bine\_imp}, per selezionare la variante degli algoritmi \textbf{BINE} delle operazioni collettive \texttt{allgather} e \texttt{reduce\_scatter}.
+        Un esempio di CVAR per selezionare la funzione \texttt{MPI\_Allgather\_intra\_bine\_send\_remap} è la seguente:
+        $$ \texttt{MPICH\_CVAR\_ALLGATHER\_INTRA\_ALGORITHM=bine} $$
+        $$ \texttt{MPICH\_CVAR\_ALLGATHER\_BINE\_TYPE=send\_remap} $$
+
 
     % sezione sui datatype
-    \section{Non-contiguous Datatypes and Buffers}
+    \section{Non-contiguous Datatypes e Buffers}
     
         \begin{lstlisting}[language=C]
 /* Ad inizio algoritmo, per impacchettare i dati*/
@@ -226,7 +195,7 @@ MPIR_Localcopy(tmpbuf, nbytes, MPIR_BYTE_INTERNAL, recvbuf, recvcount, recvtype)
         efficientemente MPI anche su CUDA.
 
         Ci sono però alcune eccezioni in cui la copia non è applicabile, come le operazioni di riduzione, dove l'impacchettamento non è possibile a causa della funzione
-        \texttt{MPIR\_Reduce\_Local}, che richiede che gli elementi dei buffer siano allineati al rispettivo Datatype.
+        \texttt{MPIR\_Reduce\_local}, che richiede che gli elementi dei buffer siano allineati al rispettivo Datatype.
 
 
 
@@ -323,13 +292,86 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
 
 
 \section{Descrizione e Design delle Collettive} 
+In questa sezione viene approfondita la progettazione e l'implementazione in MPICH delle otto operazioni collettive basate sulla topologia ad albero BINE. 
+A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il comportamento logico di due operazioni fondamentali con processo radice (\textit{root}): il \texttt{Broadcast}, in cui il buffer della radice viene replicato identico su tutti i processi, e lo \texttt{Scatter}, in cui i segmenti dell'array originario vengono partizionati e distribuiti a ciascun nodo. Tali operazioni, oltre a costituire collettive indipendenti, rappresentano i blocchi elementari impiegati per realizzare le varianti a due fasi ottimizzate per la banda.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    font=\sffamily,
+    process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.2cm, minimum height=0.7cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries},
+    data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.6cm, minimum height=0.6cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries},
+    arrow/.style={-Latex, thick, color=gray!80},
+    label text/.style={font=\sffamily\large\bfseries, color=gray!80!black}
+]
+
+% ==============================
+% 1. BROADCAST
+% ==============================
+\node[label text] at (0.5, 3.5) {\texttt{MPI\_Bcast}};
+
+\node[process] (P0_b) at (-2, 2) {P0};
+\node[process] (P1_b) at (-2, 0.8) {P1};
+\node[process] (P2_b) at (-2, -0.4) {P2};
+\node[process] (P3_b) at (-2, -1.6) {P3};
+\node[data, right=0.1cm of P0_b] {A}; 
+
+\draw[arrow] (-0.6, 0.2) -- (0.9, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Broadcast};
+
+
+\node[process] (P0_a) at (2, 2) {P0};
+\node[process] (P1_a) at (2, 0.8) {P1};
+\node[process] (P2_a) at (2, -0.4) {P2};
+\node[process] (P3_a) at (2, -1.6) {P3};
+
+\node[data, right=0.1cm of P0_a] {A};
+\node[data, right=0.1cm of P1_a] {A};
+\node[data, right=0.1cm of P2_a] {A};
+\node[data, right=0.1cm of P3_a] {A};
+
+% ==============================
+% 2. SCATTER
+% ==============================
+\node[label text] at (7.5, 3.5) {\texttt{MPI\_Scatter}};
+
+\node[process] (S_P0_b) at (5, 2) {P0};
+\node[process] (S_P1_b) at (5, 0.8) {P1};
+\node[process] (S_P2_b) at (5, -0.4) {P2};
+\node[process] (S_P3_b) at (5, -1.6) {P3};
+
+\node[data, right=0.1cm of S_P0_b] (d1) {A};
+\node[data, right=-\pgflinewidth of d1] (d2) {B};
+\node[data, right=-\pgflinewidth of d2] (d3) {C};
+\node[data, right=-\pgflinewidth of d3] (d4) {D};
+
+\draw[arrow] (6.4, 0.2) -- (7.9, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Scatter};
+
+\node[process] (S_P0_a) at (9, 2) {P0};
+\node[process] (S_P1_a) at (9, 0.8) {P1};
+\node[process] (S_P2_a) at (9, -0.4) {P2};
+\node[process] (S_P3_a) at (9, -1.6) {P3};
+
+\node[data, right=0.1cm of S_P0_a] {A};
+\node[data, right=0.1cm of S_P1_a] {B};
+\node[data, right=0.1cm of S_P2_a] {C};
+\node[data, right=0.1cm of S_P3_a] {D};
+
+\draw[dashed, color=gray!40, thick] (3.8, 4) -- (3.8, -2.5);
+
+\end{tikzpicture}
+\caption{Rappresentazione logica di due operazioni collettive in MPI. 
+          A sinistra il \texttt{Broadcast} distribuisce una copia dello stesso dato a tutti i processi, 
+          a destra lo \texttt{Scatter} partiziona un array inviandone un blocco a ciascun processo.}
+\label{fig:mpi_collectives}
+\end{figure}
+
 % ============================================================================== %
 %                                 BROADCAST                                      %
 % ============================================================================== %
 \subsection{Broadcast}
     L'operazione di Broadcast permette a un singolo processo radice (root) di inviare una copia dello stesso messaggio a tutti gli altri processi nel comunicatore.
 
-    La collettiva Broadcast presenta due implementazioni: una per piccoli messaggi, basata sulla latenza, e una per grandi messaggi, basata sulla larghezza di banda.
+    La collettiva Broadcast presenta due implementazioni: una ottimizzata per piccoli vettori, e una ottimizzata per grandi vettori.
     Nel primo caso, nella fase di comunicazione viene inviato l'intero buffer in un unico passaggio. Nel secondo caso,
     l'algoritmo si basa su una fase di scatter seguita da una fase di allgather.
 
@@ -343,8 +385,7 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
         \[ Costo = \log(p) \alpha + n \log(p) \beta \]
         
     \paragraph{Bandwidth:}
-        Per questa variante non è ancora stata implementata una logica per gestire un numero di nodi non potenza di due. Il problema maggiore è quello di capire come inviare i dati
-        ai nodi non partecipanti alla fine della comunicazione; non si può applicare la logica dell'algoritmo di latenza, poiché questo gestisce messaggi grandi e si rischia quindi di intasare la rete. 
+        Per questa variante non è ancora stata implementata una logica per gestire un numero di nodi non potenza di due.  
         Per evitare di intasare la rete inviando l'intero messaggio in ogni step, l'algoritmo viene diviso in due fasi distinte. 
         \begin{itemize}
             \item Una prima fase di \textit{Scatter} (\ref{sec:scatter}) basata su un albero \textit{recursive halving}, composta da $\log(p)$ passi. In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.), per cui la mole totale di dati trasferita da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
@@ -390,7 +431,7 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
 % ============================================================================== %
 \subsection{Scatter} \label{sec:scatter}
     L'operazione di Scatter distribuisce frammenti distinti di un array, inizialmente contenuto nel processo radice (root), a tutti i processi del comunicatore assegnando a ciascuno un segmento specifico. 
-    Il numero di elementi inviati a ciasun nodo deve essere uguale. In caso contrario, si deve ricorrere alla variante \texttt{MPI\_Scatterv}.
+    Il numero di elementi inviati a ciascun nodo deve essere uguale. In caso contrario, si deve ricorrere alla variante \texttt{MPI\_Scatterv}.
 
     Questo algoritmo è basato su un albero recursive halving e 
     viene impiegato per messaggi di piccola e grande dimensione.
@@ -423,25 +464,6 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
 
     Il costo teorico di comunicazione è pari a: 
         \[ Costo = \log(p) \alpha + n \left( \frac{p-1}{p} \right) \beta \]
-
-
-% ============================================================================== %
-%                                 ALLGATHER                                      %
-% ============================================================================== %
-\subsection{Allgather} \label{sec:allgather}
-    L'operazione di Allgather equivale a una Gather in cui tutti i processi, e non solo una radice, ricevono l'intero array concatenato. Al termine, ogni nodo ottiene una copia completa di tutti i frammenti di dati.
-    È equivalente a una Gather seguita da una Broadcast.
-
-    \paragraph{Permute:}
-        
-        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
-    \paragraph{Block by Block:}
-        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
-    \paragraph{Send Remap:}
-        \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta \]
-    \paragraph{Two Transmissions:}
-        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
-
 
 % ============================================================================== %
 %                              REDUCE-SCATTER                                    %
@@ -486,6 +508,23 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
         \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
 
 % ============================================================================== %
+%                                 ALLGATHER                                      %
+% ============================================================================== %
+\subsection{Allgather} \label{sec:allgather}
+    L'operazione di Allgather equivale a una Gather in cui tutti i processi, e non solo una radice, ricevono l'intero array concatenato. Al termine, ogni nodo ottiene una copia completa di tutti i frammenti di dati.
+    È equivalente a una Gather seguita da una Broadcast.
+
+    \paragraph{Permute:}
+        
+        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+    \paragraph{Block by Block:}
+        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+    \paragraph{Send Remap:}
+        \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta \]
+    \paragraph{Two Transmissions:}
+        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+
+% ============================================================================== %
 %                                 ALLREDUCE                                      %
 % ============================================================================== %
 \subsection{Allreduce}
@@ -501,8 +540,9 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
     \paragraph{Latency:}
         Tra i test interni in mpich, l'unico che è fallito riguarda l'algoritmo \texttt{allreduce\_intra\_bine\_lat},
         in cui si osserva un mismatch dei risultati rispetto all'algoritmo di default quando $p >= 7$ e il datatype è float. Il motivo 
-        probabilmente risiede nell'ordine in cui i processi comunicano, causando errori di approssimazione durante la riduzione.
-        Per evitare questi errori duranti calcoli importanti, nel caso di datatype float si è deciso di chiamare un fallback all'algoritmo di default, come mostrato di seguito:
+        probabilmente risiede nell'ordine in cui i processi comunicano, causando errori di approssimazione durante la riduzione 
+        dovuti alla non associatività delle operazioni floating point.
+        Per evitare questi errori durante calcoli importanti, nel caso di datatype float si è deciso di chiamare un fallback all'algoritmo di default, come mostrato di seguito:
 \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
     int is_float;
     MPIR_Datatype_is_float(datatype, is_float);

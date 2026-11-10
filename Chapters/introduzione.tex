@@ -6,13 +6,19 @@
     Questo fenomeno è noto come \textbf{Power Wall}.
     Di conseguenza, la crescita prestazionale dei moderni supercomputer non può più fare affidamento 
     esclusivamente sull'aumento della velocità di clock (il cosiddetto approccio \emph{scale-up}).
-    Diventa quindi necessario abbracciare appieno il paradigma del calcolo distribuito scale-out, 
+    Diventa quindi necessario abbracciare appieno il paradigma del calcolo distribuito \emph{scale-out}, 
     dove migliaia di nodi collaborano per risolvere problemi sempre più complessi,
     come il training di LLM, la ricerca di nuovi farmaci, il protein folding, 
     la decodifica del DNA, l'analisi e la modellazione del clima.
 
+    L'efficienza di queste operazioni dipende pesantemente dalle prestazioni delle operazioni collettive.
+    Le reti di interconnessione sono complesse e alcuni algoritmi, come Bine, cercano di ottimizzare
+    il modo in cui i nodi comunicano con la rete sottostante.
+
+    Un modo è quello di ridurre il traffico di rete sui collegamenti globali del cluster.
+    
 \section{Obiettivo}
     Questa tesi ha l'obiettivo di implementare, nella libreria MPICH, 
-    il BINE Tree (binomial negabinary), una famiglia di algoritmi di collettive sviluppati da HLC-Lab
-    della Sapienza Università di Roma, guidato dal professore Daniele De Sensi, per poi valutarne le
-    prestazioni rispetto agli altri algoritmi implementati in MPICH.
+    il Bine Tree (binomial negabinary), una famiglia di algoritmi implementati in PICO (Performance Insights for Collective Operations)\cite{11520486}, le cui prestazioni sono
+    state valutate, fino a 128 nodi, rispetto agli algoritmi di MPICH della stessa collettiva. Nelle misurazioni
+    si è registrato un miglioramento massimo delle prestazioni fino a $+164\%$ su 128 nodi e fino a $+195\%$ su 64 nodi (operazione Gather a 8 MiB).

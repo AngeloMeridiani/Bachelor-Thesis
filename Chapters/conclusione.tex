@@ -1,26 +1,44 @@
 \chapter{Conclusione}
 
-    \section{Valutazione riassuntiva delle per\-for\-mance su Leonardo}
+    I \textit{boxplot} presentati in questo capitolo riassumono la distribuzione del miglioramento prestazionale
+    degli algoritmi BINE rispetto alle implementazioni native di MPICH fino a 128 nodi, al variare della dimensione del messaggio (da 32~B a 512~MiB).
+    L'asse orizzontale misura l'incremento percentuale di banda, calcolato come $(\text{Speedup} - 1) \times 100\%$,
+    dove valori superiori allo $0\%$ denotano un vantaggio a favore di BINE.
+
+    All'interno di ciascuna rappresentazione, la scatola racchiude l'intervallo compreso tra il primo e il terzo quartile ($Q_1$--$Q_3$), 
+    con la linea verticale che ne identifica la mediana e il punto nero pieno la media. 
+    Le linee descrivono l'estensione ordinaria dei dati, mentre i cerchi vuoti segnalano i valori isolati (\textit{outlier}). 
+    Infine, il valore percentuale riportato tra parentesi sotto al nome di ogni collettiva (ad es. \texttt{Reduce (87\%)} o \texttt{Scatter (71\%)}) indica la frazione di taglie di messaggio in cui BINE ha registrato un miglioramento positivo rispetto all'algoritmo di riferimento.
+
+    \section{Valutazione riassuntiva delle performance BINE vs ALL}
     \begin{figure}[H]
         \centering
-        \includegraphics[width=0.80\textwidth]{images/boxplot.pdf}
-        \caption{Boxplot riassuntivo delle misurazioni dei test su 128 nodi.}
-        \label{fig:boxplot}
+        \includegraphics[width=0.80\textwidth]{images/boxplot_bine_vs_all.pdf}
+        \caption{Boxplot riassuntivo delle misurazioni dei test su 128 nodi (BINE vs ALL).}
+        \label{fig:boxplot_bine_vs_all}
+    \end{figure}
+
+    \section{Valutazione riassuntiva delle performance BINE vs Tree/Butterflies}
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.80\textwidth]{images/boxplot_bine_vs_tree_butterfly.pdf}
+        \caption{Boxplot riassuntivo delle misurazioni dei test su 128 nodi (BINE vs Tree/Butterflies).}
+        \label{fig:boxplot_bine_vs_tree_butterfly}
     \end{figure}
 
     % sezione da inserire se accettano la PR
 
-    Un ultimo passo dopo l'integrazione degli algoritmi nella libreria con\-si\-sterà nell'integrarli nelle euristiche di 
-    selezione da parte dei revisori dell'Argonne National Laboratory, 
-    così che vengano scelti in totale autonomia anche senza specificare apposite CVAR.
 
 \chapter{Sviluppi Futuri}
 
-    Nonostante gli \textit{<inserire aggettivo>} risultati raggiunti, è possibile estendere ulteriormente il contributo alla libreria MPICH. 
+    Nonostante i risultati positivi raggiunti, è possibile estendere ulteriormente il contributo alla libreria MPICH. 
     Tra i principali sviluppi futuri vi è l'estensione sulle rimanenti implementazioni per supportare nativamente 
     un numero di processi diverso da potenze di due, ampliandone così i casi d'uso generali.
     Inoltre, un passo fondamentale consiste nell'implementazione dell'algoritmo per le collettive non bloccanti, sfruttando 
-    il framework TSP di MPICH (i cui dettagli sono approfonditi in Appendice). 
+    il framework TSP di MPICH.
     Il framework TSP, infatti, modella le dipendenze delle operazioni tramite un Directed Acyclic Graph (DAG) in grado di interfacciarsi a 
     bassissimo livello con l'hardware: questo permette di schedulare e passare i dati direttamente alla scheda di rete (ad esempio, la rete InfiniBand presente su Leonardo). 
     Un simile approccio consentirebbe un offloading quasi totale delle comunicazioni, massimizzando l'overlap tra calcolo e rete.
+    Infine, un ultimo passo dopo l'integrazione degli algoritmi nella libreria consisterà nell'integrarli nelle euristiche di 
+    selezione da parte dei revisori di MPICH, 
+    così che vengano scelti in totale autonomia anche senza specificare apposite CVAR.

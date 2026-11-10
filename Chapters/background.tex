@@ -9,93 +9,6 @@
     oppure operazioni collettive, dove tutti i processi di un comunicatore sono coinvolti nella comunicazione.
 
     Al fine di comprendere appieno il funzionamento delle comunicazioni in MPI e, in particolare, l'implementazione delle operazioni collettive che verranno trattate nei capitoli successivi, vengono di seguito introdotti alcuni concetti di base.
-% ───────────── Color definitions (one per node) ─────────────
-\definecolor{P0_b}{HTML}{43A047}    % Green
-\definecolor{P1_b}{HTML}{1B5E20}    % Dark Green
-\definecolor{P2_b}{HTML}{1976D2}    % Blue
-\definecolor{P3_b}{HTML}{42A5F5}    % Light Blue
-\definecolor{P0_a}{HTML}{6D4C41}    % Brown
-\definecolor{P1_a}{HTML}{8D6E63}    % Light Brown
-\definecolor{S_P0_b}{HTML}{757575}    % Gray
-\definecolor{S_P1_b}{HTML}{9E9D24}    % Olive
-\definecolor{S_P2_b}{HTML}{283593}    % Indigo
-\definecolor{S_P3_b}{HTML}{4E342E}    % Dark Brown
-\definecolor{S_P0_a}{HTML}{00838F}   % Teal
-\definecolor{S_P1_a}{HTML}{1565C0}   % Royal Blue
-\definecolor{c12}{HTML}{E65100}   % Deep Orange
-\definecolor{c13}{HTML}{EF6C00}   % Orange
-\definecolor{c14}{HTML}{F9A825}   % Yellow
-\definecolor{c15}{HTML}{9E9D24}   % Yellow-Green
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    font=\sffamily,
-    process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.2cm, minimum height=0.7cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries},
-    data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.6cm, minimum height=0.6cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries},
-    arrow/.style={-Latex, thick, color=gray!80},
-    label text/.style={font=\sffamily\large\bfseries, color=gray!80!black}
-]
-
-% ==============================
-% 1. BROADCAST
-% ==============================
-\node[label text] at (0.5, 3.5) {\texttt{MPI\_Bcast}};
-
-\node[process] (P0_b) at (-2, 2) {P0};
-\node[process] (P1_b) at (-2, 0.8) {P1};
-\node[process] (P2_b) at (-2, -0.4) {P2};
-\node[process] (P3_b) at (-2, -1.6) {P3};
-\node[data, right=0.1cm of P0_b] {A}; 
-
-\draw[arrow] (-0.6, 0.2) -- (0.9, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Broadcast};
-
-
-\node[process] (P0_a) at (2, 2) {P0};
-\node[process] (P1_a) at (2, 0.8) {P1};
-\node[process] (P2_a) at (2, -0.4) {P2};
-\node[process] (P3_a) at (2, -1.6) {P3};
-
-\node[data, right=0.1cm of P0_a] {A};
-\node[data, right=0.1cm of P1_a] {A};
-\node[data, right=0.1cm of P2_a] {A};
-\node[data, right=0.1cm of P3_a] {A};
-
-% ==============================
-% 2. SCATTER
-% ==============================
-\node[label text] at (7.5, 3.5) {\texttt{MPI\_Scatter}};
-
-\node[process] (S_P0_b) at (5, 2) {P0};
-\node[process] (S_P1_b) at (5, 0.8) {P1};
-\node[process] (S_P2_b) at (5, -0.4) {P2};
-\node[process] (S_P3_b) at (5, -1.6) {P3};
-
-\node[data, right=0.1cm of S_P0_b] (d1) {A};
-\node[data, right=-\pgflinewidth of d1] (d2) {B};
-\node[data, right=-\pgflinewidth of d2] (d3) {C};
-\node[data, right=-\pgflinewidth of d3] (d4) {D};
-
-\draw[arrow] (6.4, 0.2) -- (7.9, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Scatter};
-
-\node[process] (S_P0_a) at (9, 2) {P0};
-\node[process] (S_P1_a) at (9, 0.8) {P1};
-\node[process] (S_P2_a) at (9, -0.4) {P2};
-\node[process] (S_P3_a) at (9, -1.6) {P3};
-
-\node[data, right=0.1cm of S_P0_a] {A};
-\node[data, right=0.1cm of S_P1_a] {B};
-\node[data, right=0.1cm of S_P2_a] {C};
-\node[data, right=0.1cm of S_P3_a] {D};
-
-\draw[dashed, color=gray!40, thick] (3.8, 4) -- (3.8, -2.5);
-
-\end{tikzpicture}
-\caption{Rappresentazione logica di due operazioni collettive in MPI. 
-          A sinistra il \texttt{Broadcast} distribuisce una copia dello stesso dato a tutti i processi, 
-          a destra lo \texttt{Scatter} partiziona un array inviandone un blocco a ciascun processo.}
-\label{fig:mpi_collectives}
-\end{figure}
-
 
     \subsection{Il Modello SPMD}
     Sebbene MPI sia progettato per architetture hardware di tipo MIMD (\textit{Multiple Instruction, Multiple Data}), a livello di programmazione il paradigma adottato quasi universalmente è l'SPMD (\textit{Single Program, Multiple Data}). 
@@ -110,20 +23,27 @@
             compreso nell'intervallo da $0$ a $p-1$, dove $p$ è il numero totale di processi nel comunicatore.
             Il rank è il meccanismo primario mediante il quale il programma SPMD devia il proprio flusso di esecuzione (ad esempio, assegnando al \textit{rank 0} 
             il ruolo di coordinatore per la lettura/scrittura su disco) ed è utilizzato per indirizzare mittente e destinatario in ogni funzione di comunicazione.
-            \item  \textbf{Root:} Indica il rank dell'albero designato per l'invio o la ricezione di tutti i dati della collettiva. Non tutte le collettive richiedono
-            di definire un root, come ad esempio la Allreduce e Allgather, che sono operazioni simmetriche dove tutti i processi ricevono il risultato.
+            \item  \textbf{Root:} Indica il rank dell'albero designato per l'invio o la ricezione dei dati della collettiva. Non tutte le collettive richiedono
+            di definire una root, come ad esempio la Allreduce e Allgather, che sono operazioni simmetriche dove tutti i processi ricevono ed inviano dei dati.
         \end{itemize}
 
-    \subsection{Comunicazione Bloccante e Non-Bloccante}
-        Un'altra distinzione cruciale riguarda la modalità di sincronizzazione:
-        \begin{itemize}
-            \item \textbf{Comunicazione Bloccante:} Le funzioni bloccanti (come \texttt{MPI\_Send} o \texttt{MPI\_Recv}) interrompono l'esecuzione del processo chiamante finché il buffer di memoria coinvolto non è sicuro da riutilizzare o aggiornare. 
-            \item \textbf{Comunicazione Non-Bloccante:} Le funzioni non-bloccanti (con prefisso \texttt{MPI\_I}, come \texttt{MPI\_Isend}) ritornano immediatamente il controllo al programma, delegando il trasferimento dati al background. Questa modalità permette di attuare tecniche di \textit{overlapping} tra calcolo e comunicazione, massimizzando le performance, ma richiede una successiva chiamata di attesa (es. \texttt{MPI\_Wait}) per verificare l'effettivo completamento dell'operazione.
-        \end{itemize}
+\subsection{Operazioni punto a punto}
 
-        Questo progetto si concentra sull'implementazione delle operazioni bloccanti.
 
-\subsection{Perché MPICH?}
+\subsection{Operazioni collettive}
+
+
+
+\subsection{Comunicazione Bloccante e Non-Bloccante}
+    Un'altra distinzione cruciale riguarda la modalità di sincronizzazione:
+    \begin{itemize}
+        \item \textbf{Comunicazione Bloccante:} Le funzioni bloccanti (come \texttt{MPI\_Send} o \texttt{MPI\_Recv}) interrompono l'esecuzione del processo chiamante finché il buffer di memoria coinvolto non è sicuro da riutilizzare o aggiornare. 
+        \item \textbf{Comunicazione Non-Bloccante:} Le funzioni non-bloccanti (con prefisso \texttt{MPI\_I}, come \texttt{MPI\_Isend}) ritornano immediatamente il controllo al programma, delegando il trasferimento dati al background. Questa modalità permette di attuare tecniche di \textit{overlapping} tra calcolo e comunicazione, massimizzando le performance, ma richiede una successiva chiamata di attesa (es. \texttt{MPI\_Wait}) per verificare l'effettivo completamento dell'operazione.
+    \end{itemize}
+
+    I successivi capitoli si concentrano sull'implementazione delle operazioni collettive bloccanti.
+
+\section{MPICH}
 
     È una delle implementazioni più diffuse di MPI, sviluppata da Argonne National Laboratory 
     \cite{MPICH, 10.1177/10943420241311608, 10.1177/10943420241263544}. Ha l'obiettivo di fornire un'implementazione
@@ -139,7 +59,23 @@
     \label{fig:mpich_arch}
     \end{figure}
 
-\section{BINE Tree}
+\section{Alberi Binomiali}
+\subsection{Comunicazione negli alberi binomiali}
+
+    Negli alberi recursive-halving binomiali, ad ogni passo di comunicazione $i \in [0, s-1]$ (dove $s = \log_2 p$ è il numero di passi di comunicazione totali), ogni processo di rank $r$ comunica con il partner
+    che differisce per il bit $s - i - 1$ meno significativo, secondo la formula $\delta_{binomial}(i) = 2^{s - i - 1}$. \cite{bine2025} 
+    
+    Il rank del partner si ottiene quindi tramite la formula: 
+    \[r_{partner} = \delta_{binomial}(i) \oplus r \pmod p\]
+    Prendiamo come esempio un albero binomiale con $p = 16$ e numero di passi $s = 4$: \\
+    \begin{itemize}
+        \item Al primo step $i = 0$, il rank $0 = 0000_2$ comunica con il rank $8 = 1000_2$, poiché $\delta_{binomial}(0) = 2^{4 - 0 - 1} = 2^3 = 8 \implies 0 \oplus 8 = 8$.
+        \item Al secondo step $i = 1$, il rank $0 = 0000_2$ comunica con il rank $4 = 0100_2$, poiché $\delta_{binomial}(1) = 2^{4 - 1 - 1} = 2^2 = 4 \implies 0 \oplus 4 = 4$.
+        \item Al terzo step $i = 2$, il rank $0 = 0000_2$ comunica con il rank $2 = 0010_2$, poiché $\delta_{binomial}(2) = 2^{4 - 2 - 1} = 2^1 = 2 \implies 0 \oplus 2 = 2$.
+        \item Al quarto step $i = 3$, il rank $0 = 0000_2$ comunica con il rank $1 = 0001_2$, poiché $\delta_{binomial}(3) = 2^{4 - 3 - 1} = 2^0 = 1 \implies 0 \oplus 1 = 1$.
+    \end{itemize}
+
+\section{Alberi Bine}
    
     Gli algoritmi BINE mirano a migliorare la località delle comunicazioni, 
     mantenendo le caratteristiche degli alberi binomiali e a farfalla. 
@@ -151,8 +87,8 @@
 
     La notazione negabinaria permette di rappresentare qualsiasi numero intero senza l'uso
     del bit di segno. Ogni numero è ricavabile dalla formula:
-    \begin{equation} n = \sum_{i=0}^{k} a_i {(-2)}^i \end{equation}
-    dove $a_i \in \{0, 1\}$ è il coefficiente.
+    \[ n = \sum_{i=0}^{k} a_i \cdot {(-2)}^i \]
+    dove $i \in \{0, 1, \dots, k\}$ è l'indice del bit e $a_i \in \{0, 1\}$ è il valore del bit.
 
     A differenza della rappresentazione binaria, quella negabinaria rappresenta sia i numeri interi negativi che quelli positivi senza l'utilizzo di un bit del segno. 
     Questo impedisce l'esistenza di una corrispondenza biunivoca tra i rank non negativi e le loro rappresentazioni negabinarie. 
@@ -179,26 +115,11 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
             3 & $011_2$ & $111_{-2}$ \\
             4 & $100_2$ & $100_{-2}$ \\
             5 & $101_2$ & $101_{-2}$ \\
-            6 & $110_2$ & $11010_{-2}$ \\
-            7 & $111_2$ & $11011_{-2}$ \\
+            6 & $110_2$ & $010_{-2}$ \\
+            7 & $111_2$ & $011_{-2}$ \\
             \bottomrule
         \end{tabular}
     \end{table}
-
-\subsection{Comunicazione negli alberi binomiali}
-
-    Negli alberi recursive-halving binomiali, ad ogni passo di comunicazione $i \in [0, s-1]$ (dove $s = \log_2 p$ è il numero di passi di comunicazione totali), ogni processo di rank $r$ comunica con il partner
-    che differisce per il bit $s - i - 1$ meno significativo, secondo la formula $\delta_{binomial}(i) = 2^{s - i - 1}$. \cite{bine2025} 
-    
-    Il rank del partner si ottiene quindi tramite la formula: 
-    \[r_{partner} = \delta_{binomial}(i) \oplus r \pmod p\]
-    Prendiamo come esempio un albero binomiale con $p = 16$ e numero di passi $s = 4$: \\
-    \begin{itemize}
-        \item Al primo step $i = 0$, il rank $0 = 0000_2$ comunica con il rank $8 = 1000_2$, poiché $\delta_{binomial}(0) = 2^{4 - 0 - 1} = 2^3 = 8 \implies 0 \oplus 8 = 8$.
-        \item Al secondo step $i = 1$, il rank $0 = 0000_2$ comunica con il rank $4 = 0100_2$, poiché $\delta_{binomial}(1) = 2^{4 - 1 - 1} = 2^2 = 4 \implies 0 \oplus 4 = 4$.
-        \item Al terzo step $i = 2$, il rank $0 = 0000_2$ comunica con il rank $2 = 0010_2$, poiché $\delta_{binomial}(2) = 2^{4 - 2 - 1} = 2^1 = 2 \implies 0 \oplus 2 = 2$.
-        \item Al quarto step $i = 3$, il rank $0 = 0000_2$ comunica con il rank $1 = 0001_2$, poiché $\delta_{binomial}(3) = 2^{4 - 3 - 1} = 2^0 = 1 \implies 0 \oplus 1 = 1$.
-    \end{itemize}
 
 \subsection{Comunicazione negli alberi BINE}
 
@@ -385,34 +306,8 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
 \end{figure}
 
 % ============================================================================== %
-%                      DIFFERENZA TRA LATENCY E BANDWIDTH                        %
+%                      MODELLO DI HOCKNEY                                        %
 % ============================================================================== %
-\section{Latency vs Bandwidth}
-
-    \subsection{Algoritmi di Latenza}
-        La latenza indica la quantità di tempo richiesta per trasferire dati da un punto A a un punto B.
-        Sono quindi algoritmi specializzati nella trasmissione di piccoli pacchetti.
-        La logica di base è simile per tutte le implementazioni: 
-        Ad ogni step $s$ di comunicazione, il processo che nell'albero è allo step $s$ invia l'intero pacchetto al processo successivo
-        al livello $s+1$ per algoritmi di distribuzione (come il Broadcast) oppure $s-1$ nel caso di algoritmi di raccolta (come il Gather).
-        Poiché il pacchetto è di piccole dimensioni, la rete non verrà affollata da troppi pacchetti, minimizzando l'impatto della latenza.
-
-    \subsection{Algoritmi di Bandwidth}
-        La bandwidth indica la quantità di dati che possono essere trasferiti da un punto A a un punto B in un'unità di tempo.
-        Sono quindi algoritmi ottimizzati per la trasmissione di pacchetti di grandi dimensioni.
-        A differenza degli algoritmi ottimizzati per la latenza, per grandi quantità di dati
-        è inefficiente inviare l'intero pacchetto, poiché intaserebbe la rete. 
-        Invece, per gli algoritmi ad albero e a farfalla, si divide la comunicazione in due fasi distinte, entrambe basate su un albero recursive doubling o halving:
-
-        \begin{itemize}
-            \item \textbf{Prima fase:} consiste in un partizionamento (basato su un'operazione \textit{Scatter} o \textit{Reduce-scatter}), 
-                in cui i dati viaggiano seguendo un albero \textbf{recursive halving}.
-            \item \textbf{Seconda fase:} consiste in una raccolta (basata su un'operazione \textit{Gather} o l'\textit{Allgather}), 
-                in cui i frammenti vengono ricomposti seguendo un albero \textbf{recursive doubling}.
-        \end{itemize}
-
-
-
 \section{Modello di Hockney}
 
     Il modello di Hockney \cite{hockney1994, thakur2005} è ampiamente utilizzato nel calcolo parallelo per stimare il tempo teorico di comunicazione 
@@ -420,11 +315,46 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
     incluso il costo di comunicazione per ciascuno di essi, utilizzando questi parametri:
     \begin{itemize}
         \item \textbf{$\alpha$}: indica il tempo di latenza della rete. È un costo fisso necessario per preparare e instradare il messaggio, del tutto indipendente dalla sua dimensione.
-        \item \textbf{$n$}: rappresenta la dimensione del pacchetto trasmesso (generalmente espressa in byte).
+        \item \textbf{$n$}: rappresenta la dimensione del vettore trasmesso (generalmente espressa in byte).
         \item \textbf{$\beta$}: indica il tempo di trasmissione per singolo byte. Corrisponde all'inverso della larghezza di banda (\textit{bandwidth}) della rete.
         \item \textbf{$\gamma$}: indica il costo di operazioni di riduzione, dunque solo nelle collettive \textbf{Reduce, Reduce-Scatter e Allreduce}.
         \item \textbf{$p$}: sebbene non compaia direttamente nella formula base, indica il numero di processi nel comunicatore, ed è il parametro su cui si scala per calcolare il costo delle operazioni collettive.
     \end{itemize}
     L'equazione fondamentale del costo di comunicazione tra due nodi è la seguente: \[ T = \alpha + n\beta \]
     Nel capitolo successivo verranno descritte le implementazioni degli algoritmi e il loro relativo costo. Per semplicità, ai fini dell'analisi teorica,
-    verrà espresso il costo di ciascun algoritmo solo per il caso in cui il numero di processi $p$ sia pari a $2^k$, dove $k >= 0$.
+    verrà espresso il costo di ciascun algoritmo solo per il caso in cui il numero di processi $p$ sia pari a $2^k$, dove $k \ge 0$.
+    In base alla dimensione del pacchetto trasmesso, il costo stimato dal modello di Hockeny è dominato da uno tra $\alpha$ e $\beta$.
+
+
+% ============================================================================== %
+%                      DIFFERENZA TRA LATENCY E BANDWIDTH                        %
+% ============================================================================== %
+\section{Algoritmi ottimizzati per la Latenza}
+    La latenza indica la quantità di tempo richiesta per trasferire dati da un punto A a un punto B.
+    Sono algoritmi specializzati nella trasmissione di piccoli vettori.
+    La logica di base è simile per tutte le implementazioni: 
+    Ad ogni step $s$ di comunicazione, il processo che nell'albero è allo step $s$ invia l'intero vettore al processo successivo
+    al livello $s+1$ per algoritmi di distribuzione (come il Broadcast) oppure $s-1$ nel caso di algoritmi di raccolta (come il Gather).
+    Poiché il vettore è di piccole dimensioni, il termine $\alpha$ domina, quindi vengono scelti algoritmi in cui 
+    $\alpha$ viene moltiplicato per un valore più piccolo. Ad esempio, per un'operazione di Broadcast ad albero il costo è pari a:
+    \[ T_{\text{lat}} = \log_2(p)\alpha + n\log_2(p)\beta \]
+
+\section{Algoritmi ottimizzati per la Bandwidth}
+    La bandwidth indica la quantità di dati che possono essere trasferiti da un punto A a un punto B in un'unità di tempo.
+    Sono quindi algoritmi ottimizzati per la trasmissione di vettori di grandi dimensioni.
+    A differenza degli algoritmi ottimizzati per la latenza, per grandi quantità di dati
+    è inefficiente inviare l'intero vettore, poiché intaserebbe la rete. 
+    Invece, per gli algoritmi ad albero e a farfalla, si divide la comunicazione in due fasi distinte, entrambe basate su un albero recursive doubling o halving:
+
+    \begin{itemize}
+        \item \textbf{Prima fase:} consiste in un partizionamento (basato su un'operazione \textit{Scatter} o \textit{Reduce-scatter}), 
+            in cui i dati viaggiano seguendo un albero \textbf{recursive halving}.
+        \item \textbf{Seconda fase:} consiste in una raccolta (basata su un'operazione \textit{Gather} o l'\textit{Allgather}), 
+            in cui i frammenti vengono ricomposti seguendo un albero \textbf{recursive doubling}.
+    \end{itemize}
+
+    In questo caso domina $\beta$, quindi vengono scelti algoritmi dove $\beta$ viene moltiplicato per un valore più piccolo, accettando anche un coefficiente di $\alpha$ maggiore. Ad esempio, per un Broadcast suddiviso in Scatter e Allgather il costo risulta:
+    \[ T_{\text{bdw}} = 2\log_2(p)\alpha + 2n\left(\frac{p-1}{p}\right)\beta \]
+
+% spiegare cosa sono e come si creano.
+\section{Non-contiguous Datatypes e Buffers}
