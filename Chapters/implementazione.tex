@@ -33,19 +33,19 @@
     e le aggiunte al codice di MPICH, disponibili nella sezione \texttt{CONTRIBUTING.md} 
     della repository. Per consultare il codice e il processo di revisione, è sufficiente accedere 
     al repository di MPICH e cercare tra le Pull Request, oppure cercare direttamente gli algoritmi introdotti.
-    Di seguito la lista delle directory che sono state modificate per l'implementazione degli algoritmi BINE:
+    Di seguito la lista delle directory che sono state modificate per l'implementazione degli algoritmi Bine:
 
     \begin{table}[htbp]
     \centering
     \setlength{\tabcolsep}{4pt}
-    \caption{\textbf{Directory modificate per l'implementazione degli algoritmi BINE.}}
+    \caption{\textbf{Directory modificate per l'implementazione degli algoritmi Bine.}}
     \label{tab:modifiche_mpich}
     \begin{tabular}{l p{8cm}}
         \toprule
         \textbf{PATH} & \textbf{Descrizione} \\
         \midrule
-        \textbf{src/mpi/coll/} & Implementazione degli algoritmi BINE.\\
-        \textbf{test/mpi/} & Aggiunti test per gli algoritmi BINE.\\
+        \textbf{src/mpi/coll/} & Implementazione degli algoritmi Bine.\\
+        \textbf{test/mpi/} & Aggiunti test per gli algoritmi Bine.\\
         \bottomrule
     \end{tabular}
     \end{table}
@@ -60,7 +60,7 @@
 
         Tutte le varianti sono state definite nello stesso file, poiché condividono la stessa logica e l'unica differenza
         si ha nel modo in cui viene gestita la permutazione. Questa struttura è stata consigliata da
-        uno dei revisori di MPICH, che ci ha fornito la seguente Pull Request come riferimento:
+        uno dei revisori di MPICH, che ha fornito la seguente Pull Request come riferimento:
         \href{https://github.com/pmodels/mpich/pull/7177/files}{\texttt{PR 7177}}.
 
         È stata quindi integrata una CVAR per selezionare la variante di questi algoritmi. Per la sua definizione
@@ -99,7 +99,7 @@
         }
     }
 }
-\caption{Selezione della variante BINE per Allgather tramite CVAR.}
+\caption{Selezione della variante Bine per Allgather tramite CVAR.}
 \end{algorithm}
 
 \vspace{0.5cm}
@@ -117,27 +117,29 @@
     \texttt{nome}, \texttt{func-\allowbreak commkind} (es. \texttt{bcast-\allowbreak intra}), \texttt{extra\_\allowbreak params} (come \texttt{bine\_\allowbreak type}), 
     \texttt{cvar\_\allowbreak params} e \texttt{restrictions} (es. se funziona solo con numero di processi pari a potenze di 2).
 
-    \subsection{Convenzioni e primitive interne}
-        All'interno di MPICH lo sviluppo delle collettive non fa uso diretto delle API MPI standard né delle funzioni della libreria standard C, 
-        ma impiega funzioni e macro interne dedicate.
-
-        Per le comunicazioni punto-a-punto si utilizzano \texttt{MPIC\_Send} e \texttt{MPIC\_Recv} al posto di 
-        \texttt{MPI\_Send} e \texttt{MPI\_Recv}. Questo evita il passaggio attraverso il layer di profilazione PMPI.
-
-        Per la copia locale dei buffer viene usata \texttt{MPIR\_Localcopy} invece di \texttt{memcpy}. 
-        A differenza di \texttt{memcpy}, che opera solo su aree contigue, \texttt{MPIR\_Localcopy} gestisce nativamente i datatype derivati e si interfaccia con il Typerep layer anche per la gestione della memoria su GPU.
-
-        Infine, per l'allocazione temporanea dei buffer si adotta la macro \texttt{MPIR\_CHKLMEM\_MALLOC} al posto di \texttt{malloc}. I buffer allocati vengono tracciati nello stack locale e rilasciati in blocco da \texttt{MPIR\_CHKLMEM\_FREEALL()}, sia al termine dell'operazione sia in caso di errore prima di saltare alla label \texttt{fn\_fail}, prevenendo perdite di memoria.
-
     % sezione su PICO
-    \section{Contributo a PICO}
+    \subsection{Contributo a PICO}
         L'integrazione in MPICH ha comportato la presenza di molteplici implementazioni per lo stesso algoritmo,
         il che ha richiesto l'aggiunta di una nuova CVAR in MPICH per selezionare la variante richiesta.
         PICO prima permetteva di selezionare solo una CVAR, dunque è stato aggiunto un nuovo campo nella configurazione json,
-        chiamato \texttt{bine\_imp}, per selezionare la variante degli algoritmi \textbf{BINE} delle operazioni collettive \texttt{allgather} e \texttt{reduce\_scatter}.
+        chiamato \texttt{bine\_imp}, per selezionare la variante degli algoritmi Bine delle operazioni collettive \texttt{allgather} e \texttt{reduce\_scatter}.
         Un esempio di CVAR per selezionare la funzione \texttt{MPI\_Allgather\_intra\_bine\_send\_remap} è la seguente:
         $$ \texttt{MPICH\_CVAR\_ALLGATHER\_INTRA\_ALGORITHM=bine} $$
         $$ \texttt{MPICH\_CVAR\_ALLGATHER\_BINE\_TYPE=send\_remap} $$
+
+\section{Convenzioni e primitive interne}
+    All'interno di MPICH lo sviluppo delle collettive non fa uso diretto delle API MPI standard né delle funzioni della libreria standard C, 
+    ma impiega funzioni e macro interne dedicate.
+
+    Per le comunicazioni punto-a-punto si utilizzano \texttt{MPIC\_Send} e \texttt{MPIC\_Recv} al posto di 
+    \texttt{MPI\_Send} e \texttt{MPI\_Recv}. Questo evita il passaggio attraverso il layer di profilazione PMPI.
+
+    Per la copia locale dei buffer viene usata \texttt{MPIR\_Localcopy} invece di \texttt{memcpy}. 
+    A differenza di \texttt{memcpy}, che opera solo su aree contigue, \texttt{MPIR\_Localcopy} gestisce nativamente i datatype derivati e si interfaccia con il Typerep layer anche per la gestione della memoria su GPU.
+
+    Infine, per l'allocazione temporanea dei buffer si adotta la macro \texttt{MPIR\_CHKLMEM\_MALLOC} al posto di \texttt{malloc}. 
+    I buffer allocati vengono tracciati nello stack locale e rilasciati in blocco da \texttt{MPIR\_CHKLMEM\_FREEALL()}, 
+    sia al termine dell'operazione sia in caso di errore prima di saltare alla label \texttt{fn\_fail}, prevenendo perdite di memoria.
 
 
     % sezione sui datatype
@@ -224,7 +226,7 @@ if (sendbuf != MPI_IN_PLACE) {
     Invece nel caso dei nodi non radice, per migliorare le performance nel caso di buffer non contigui,
     viene allocato un buffer temporaneo e i dati vengono impacchettati al suo interno.
     L'uso di questa costante riduce il consumo di memoria, ma causa maggiore overhead a causa della copia dei dati.
-    È quindi consigliato usarla per scenari con poca memoria o con messaggi di grandi dimensioni.
+    È quindi consigliato usarla per scenari con poca memoria o con vettori di grandi dimensioni.
 
 \section{Gestione degli Errori}
 
@@ -235,7 +237,7 @@ if (sendbuf != MPI_IN_PLACE) {
     In questo modo si garantisce che l'applicazione fallisca in modo sicuro o possa eseguire un \textit{fallback}.
 
     Al fine di gestire il corretto fallback dell'applicazione, ogni algoritmo presenta due label: \texttt{fn\_exit} e \texttt{fn\_fail}.
-    Infatti la macro \texttt{MPIR\_ERR\_CHECK}, definita in \href{https://github.com/pmodels/mpich/blob/9cdbd963119c073f870709dc8231f94c5daf528d/src/include/mpir_err.h#L801-L818}{\texttt{mpir\_err.h}}, è definita così:
+    Infatti la macro \texttt{MPIR\_ERR\_CHECK}, definita in \texttt{mpir\_err.h}, è definita così:
 \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
 #ifdef HAVE_ERROR_CHECKING
 ...
@@ -254,10 +256,10 @@ Quindi in caso di errore, si ha un jump sulla label fn\_fail.
 % ============================================================================== %
 %                                BINE LIBRARY                                    %
 % ============================================================================== %
-\section{Header BINE}
+\section{Header Bine}
 
     Il file \texttt{src/mpi/include/mpir\_bine.h} contiene le strutture dati e le funzioni 
-    che definiscono la logica degli algoritmi BINE, come la conversione da numero binario a negabinario. Tra le funzioni maggiormente usate ci sono:
+    che definiscono la logica degli algoritmi Bine, come la conversione da numero binario a negabinario. Tra le funzioni maggiormente usate ci sono:
     \begin{itemize}
         \item \texttt{MPII\_Bine\_pi}: Calcola il rank di destinazione di un processo in un comunicatore in un dato step $s$.
         \item \texttt{MPII\_Bine\_reorder\_blocks}: Riordina i blocchi di un buffer in base a una data permutazione.
@@ -265,6 +267,19 @@ Quindi in caso di errore, si ha un jump sulla label fn\_fail.
         \item \texttt{MPII\_Bine\_negabinary\_to\_binary}: Converte il valore in input da negabinario a binario.
     \end{itemize}
     \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+/* Calcolo del vicino di comunicazione per il rango rank allo step corrente */
+static inline int MPII_Bine_pi(int rank, int step, int comm_sz)
+{
+    int dest;
+    /* La direzione dello step si alterna tra ranghi pari e dispari */
+    if ((rank & 1) == 0) {
+        dest = MPII_Bine_mod(rank + rhos[step], comm_sz);       /* Rango pari */
+    } else {
+        dest = MPII_Bine_mod(rank - rhos[step], comm_sz);       /* Rango dispari */
+    }
+    return (dest < 0) ? dest + comm_sz : dest;
+}
+
 static inline uint32_t MPII_Bine_binary_to_negabinary(int32_t bin)
 {
     /* 0x55555555 = 01010101 01010101 01010101 01010101 
@@ -292,84 +307,13 @@ static inline int32_t MPII_Bine_negabinary_to_binary(uint32_t neg)
 
 
 \section{Descrizione e Design delle Collettive} 
-In questa sezione viene approfondita la progettazione e l'implementazione in MPICH delle otto operazioni collettive basate sulla topologia ad albero BINE. 
-A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il comportamento logico di due operazioni fondamentali con processo radice (\textit{root}): il \texttt{Broadcast}, in cui il buffer della radice viene replicato identico su tutti i processi, e lo \texttt{Scatter}, in cui i segmenti dell'array originario vengono partizionati e distribuiti a ciascun nodo. Tali operazioni, oltre a costituire collettive indipendenti, rappresentano i blocchi elementari impiegati per realizzare le varianti a due fasi ottimizzate per la banda.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[
-    font=\sffamily,
-    process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.2cm, minimum height=0.7cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries},
-    data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.6cm, minimum height=0.6cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries},
-    arrow/.style={-Latex, thick, color=gray!80},
-    label text/.style={font=\sffamily\large\bfseries, color=gray!80!black}
-]
-
-% ==============================
-% 1. BROADCAST
-% ==============================
-\node[label text] at (0.5, 3.5) {\texttt{MPI\_Bcast}};
-
-\node[process] (P0_b) at (-2, 2) {P0};
-\node[process] (P1_b) at (-2, 0.8) {P1};
-\node[process] (P2_b) at (-2, -0.4) {P2};
-\node[process] (P3_b) at (-2, -1.6) {P3};
-\node[data, right=0.1cm of P0_b] {A}; 
-
-\draw[arrow] (-0.6, 0.2) -- (0.9, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Broadcast};
-
-
-\node[process] (P0_a) at (2, 2) {P0};
-\node[process] (P1_a) at (2, 0.8) {P1};
-\node[process] (P2_a) at (2, -0.4) {P2};
-\node[process] (P3_a) at (2, -1.6) {P3};
-
-\node[data, right=0.1cm of P0_a] {A};
-\node[data, right=0.1cm of P1_a] {A};
-\node[data, right=0.1cm of P2_a] {A};
-\node[data, right=0.1cm of P3_a] {A};
-
-% ==============================
-% 2. SCATTER
-% ==============================
-\node[label text] at (7.5, 3.5) {\texttt{MPI\_Scatter}};
-
-\node[process] (S_P0_b) at (5, 2) {P0};
-\node[process] (S_P1_b) at (5, 0.8) {P1};
-\node[process] (S_P2_b) at (5, -0.4) {P2};
-\node[process] (S_P3_b) at (5, -1.6) {P3};
-
-\node[data, right=0.1cm of S_P0_b] (d1) {A};
-\node[data, right=-\pgflinewidth of d1] (d2) {B};
-\node[data, right=-\pgflinewidth of d2] (d3) {C};
-\node[data, right=-\pgflinewidth of d3] (d4) {D};
-
-\draw[arrow] (6.4, 0.2) -- (7.9, 0.2) node[midway, above, font=\sffamily\scriptsize, color=gray] {Scatter};
-
-\node[process] (S_P0_a) at (9, 2) {P0};
-\node[process] (S_P1_a) at (9, 0.8) {P1};
-\node[process] (S_P2_a) at (9, -0.4) {P2};
-\node[process] (S_P3_a) at (9, -1.6) {P3};
-
-\node[data, right=0.1cm of S_P0_a] {A};
-\node[data, right=0.1cm of S_P1_a] {B};
-\node[data, right=0.1cm of S_P2_a] {C};
-\node[data, right=0.1cm of S_P3_a] {D};
-
-\draw[dashed, color=gray!40, thick] (3.8, 4) -- (3.8, -2.5);
-
-\end{tikzpicture}
-\caption{Rappresentazione logica di due operazioni collettive in MPI. 
-          A sinistra il \texttt{Broadcast} distribuisce una copia dello stesso dato a tutti i processi, 
-          a destra lo \texttt{Scatter} partiziona un array inviandone un blocco a ciascun processo.}
-\label{fig:mpi_collectives}
-\end{figure}
+In questa sezione viene approfondita la progettazione e l'implementazione in MPICH delle otto operazioni collettive basate sulla topologia ad albero Bine. 
 
 % ============================================================================== %
 %                                 BROADCAST                                      %
 % ============================================================================== %
 \subsection{Broadcast}
-    L'operazione di Broadcast permette a un singolo processo radice (root) di inviare una copia dello stesso messaggio a tutti gli altri processi nel comunicatore.
+    L'operazione di Broadcast permette a un singolo processo radice (root) di inviare una copia dello stesso vettore a tutti gli altri processi nel comunicatore.
 
     La collettiva Broadcast presenta due implementazioni: una ottimizzata per piccoli vettori, e una ottimizzata per grandi vettori.
     Nel primo caso, nella fase di comunicazione viene inviato l'intero buffer in un unico passaggio. Nel secondo caso,
@@ -377,8 +321,8 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
 
     \paragraph{Latency:}
         Nel primo caso, la comunicazione si sviluppa lungo un albero binomiale di profondità $\log(p)$. 
-        Ad ogni passo, il messaggio viene inviato per intero. L'algoritmo gestisce anche un numero di nodi che non è una potenza di due. 
-        In questo caso, i nodi in eccesso inviano i propri dati ad uno dei primi $2^k$ processi, in modo che solo questi ultimi partecipino alla comunicazione. L'unica restrizione è che il processo root partecipi necessariamente alla fase di comunicazione.
+        Ad ogni passo, viene inviato l'intero vettore. L'algoritmo gestisce anche un numero di nodi che non è una potenza di due. 
+        Le restrizioni sono che il processo root ed un numero di processi pari al più grande valore $2^k \le p$ devono partecipare necessariamente alla fase di comunicazione.
         Alla fine della comunicazione, ogni nodo partecipante invia in parallelo i propri dati agli altri nodi. 
         Poiché ci sono $\log(p)$ passi sequenziali lungo il percorso più lungo dell'albero, 
         e ogni passo ha un costo di trasferimento pari a $\alpha + n\beta$, il costo totale risulta essere:
@@ -386,7 +330,7 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
         
     \paragraph{Bandwidth:}
         Per questa variante non è ancora stata implementata una logica per gestire un numero di nodi non potenza di due.  
-        Per evitare di intasare la rete inviando l'intero messaggio in ogni step, l'algoritmo viene diviso in due fasi distinte. 
+        Per evitare di intasare la rete inviando l'intero vettore in ogni step, l'algoritmo viene diviso in due fasi distinte. 
         \begin{itemize}
             \item Una prima fase di \textit{Scatter} (\ref{sec:scatter}) basata su un albero \textit{recursive halving}, composta da $\log(p)$ passi. In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.), per cui la mole totale di dati trasferita da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
             \item Una successiva fase di \textit{Allgather} (\ref{sec:allgather}) basata su \textit{recursive doubling}, dove i dati dei processi vengono raccolti e distribuiti a tutti in modo da completare la distribuzione. Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
@@ -400,8 +344,8 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
 \subsection{Reduce}
     L'operazione di Reduce raccoglie i dati provenienti da tutti i processi del comunicatore e li aggrega in un singolo buffer ricevente sul processo radice (root), applicando un'operazione di riduzione logica o aritmetica (come somma, massimo, minimo, ecc.).
 
-    Similmente alla Broadcast, anche la Reduce presenta due implementazioni in base alla dimensione del messaggio.
-    Per i piccoli messaggi viene inviato l'intero buffer in un unico passaggio, mentre per i messaggi grandi
+    Similmente alla Broadcast, anche la Reduce presenta due implementazioni in base alla dimensione del vettore.
+    Per quelli piccoli viene inviato l'intero buffer in un unico passaggio, mentre per quelli grandi
     l'algoritmo è diviso in due fasi.
     Entrambi gli algoritmi usano la stessa logica per gestire un numero di processi diverso da $2^k$: i processi in eccesso inviano i propri dati ad uno dei primi $2^k$ processi, 
     così che solo questi ultimi partecipino alla comunicazione. L'unica restrizione è che il processo root partecipi necessariamente alla fase di comunicazione. 
@@ -434,7 +378,7 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
     Il numero di elementi inviati a ciascun nodo deve essere uguale. In caso contrario, si deve ricorrere alla variante \texttt{MPI\_Scatterv}.
 
     Questo algoritmo è basato su un albero recursive halving e 
-    viene impiegato per messaggi di piccola e grande dimensione.
+    viene impiegato per vettori di piccola e grande dimensione.
     Durante l'esecuzione, tutti i nodi (ad eccezione dei nodi foglia dell'albero) 
     necessitano dell'allocazione di un buffer temporaneo per memorizzare i dati in ricezione.
     Inoltre, qualora il nodo radice non coincida con il \textit{rank} 0, il buffer di invio (\texttt{sendbuf}) 
@@ -458,7 +402,7 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
     questo algoritmo raccoglie i dati in un unico processo, partendo dalle foglie fino alla radice dell'albero.
     La differenza principale nella comunicazione rispetto all'algoritmo binomiale è che, se il processo 
     ha $k$ blocchi, riceve i successivi $k$ blocchi, quindi $[b + 1, b + k]$.
-    Nell'algoritmo BINE invece il processo può ricevere i blocchi 
+    Nell'algoritmo Bine invece il processo può ricevere i blocchi 
     $[(b + 1) \bmod p, (b + k) \bmod p]$ o $[(a - k) \bmod p, (a - 1) \bmod p]$, estendendo il proprio buffer
     verso l'alto o verso il basso.
 
@@ -469,7 +413,14 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
 %                              REDUCE-SCATTER                                    %
 % ============================================================================== %
 \subsection{Reduce-scatter} \label{sec:reduce_scatter}
-    L'operazione di Reduce-scatter combina una riduzione globale seguita da una distribuzione dei frammenti risultanti (equivalente a una Reduce seguita da uno Scatter). Dopo aver eseguito un'operazione matematica su tutti i dati, il risultato viene diviso in blocchi e ogni processo ne riceve un segmento.
+    L'operazione di Reduce-scatter combina una riduzione globale con il partizionamento dei risultati in segmenti distribuiti a ciascun processo.
+    Sebbene sia concettualmente equivalente a una Reduce seguita da uno Scatter, 
+    le due operazioni vengono combinate nella stessa fase di comunicazione per evitare il collo di bottiglia sul nodo radice e l'overhead di chiamate MPI distinte. \\
+    Le varianti Permute e Block by Block hanno lo stesso costo teorico di comunicazione:
+    \[ Costo = \log(p) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
+    Il costo teorico della variante Send Remap è invece leggermente più alto, poiché la permutazione viene 
+    effettuata inter-nodo tramite comunicazioni MPI punto-a-punto aggiuntive:
+    \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
 
     \paragraph{Permute:}
         I dati vengono inizialmente permutati in modo che le successive trasmissioni operino su 
@@ -484,12 +435,12 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
         Ovvero, deve inviare i blocchi 1, 2, 5 e 6. Dopo aver applicato la permutazione che sposta 
         ciascun blocco $i$ alla posizione $reverse(\nu(i))$, questi quattro blocchi andranno a occupare 
         le posizioni 4--7, consentendo così una trasmissione su area di memoria contigua.
-        \[ Costo = \log(p) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
+
     \paragraph{Block by Block:}
         Ciascun blocco viene trasmesso in modo indipendente. Per i vettori di dimensioni medio-piccole,
         questo approccio aumenta l'overhead di trasmissione dei dati. Al tempo stesso, crea maggiori
         opportunità di sovrapposizione tra calcolo e comunicazione durante le fasi di riduzione.
-        \[ Costo = \log(p) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
+
     \paragraph{Send Remap:}
         Un'altra opzione consiste nel saltare la permutazione iniziale e fare in modo che i rank 
         trasmettano dati contigui come se la permutazione fosse già stata applicata. 
@@ -505,59 +456,78 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
         In questi casi, anche se i rank non possiedono i blocchi corretti dopo la prima fase, la 
         collettiva successiva (l'allgather) inverte implicitamente la permutazione e ripristina l'ordine 
         corretto, evitando la necessità di questo step di comunicazione aggiuntivo.
-        \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta + n\left(\frac{p-1}{p}\right) \gamma \]
 
 % ============================================================================== %
 %                                 ALLGATHER                                      %
 % ============================================================================== %
 \subsection{Allgather} \label{sec:allgather}
-    L'operazione di Allgather equivale a una Gather in cui tutti i processi, e non solo una radice, ricevono l'intero array concatenato. Al termine, ogni nodo ottiene una copia completa di tutti i frammenti di dati.
-    È equivalente a una Gather seguita da una Broadcast.
+    L'operazione di Allgather equivale a una Gather in cui tutti i processi ricevono l'intero array concatenato. Al termine, ogni nodo ottiene una copia completa di tutti i frammenti di dati.
+    Sebbene sia concettualmente equivalente a una Gather seguita da una Broadcast, le due operazioni 
+    vengono combinate nella stessa fase di comunicazione per evitare il collo di bottiglia sul nodo radice e l'overhead di chiamate MPI distinte. \\
+    Le varianti Permute, Block by Block e Two Transmissions hanno lo stesso costo teorico di comunicazione:
+    \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+    Il costo teorico della variante Send Remap è invece leggermente più alto, poiché la permutazione viene 
+    effettuata inter-nodo tramite comunicazioni MPI punto-a-punto aggiuntive:
+    \[ Costo = (\log(p) + 1) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
 
     \paragraph{Permute:}
-        
-        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+        In questa variante le comunicazioni avvengono scambiando blocchi contigui secondo lo schema a farfalla; 
+        solo al termine dell'algoritmo, quando ogni processo ha completato la ricezione dell'intero buffer, viene eseguita una permutazione locale in memoria per riordinare i blocchi nella loro posizione definitiva. A differenza della Reduce-scatter (in cui la permutazione è eseguita preliminarmente), nell'Allgather la riorganizzazione avviene alla fine. Questa tecnica risulta particolarmente vantaggiosa per vettori di piccole dimensioni, dove il costo di rimescolamento in memoria è trascurabile rispetto al beneficio di trasmettere un singolo messaggio compatto ad ogni passo.
+
     \paragraph{Block by Block:}
-        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+        Ciascun blocco di dati viene trasmesso mediante una chiamata di comunicazione distinta. 
+        Questo approccio elimina totalmente la necessità di buffer temporanei o permutazioni locali, ma incrementa l'overhead di latenza a causa dell'elevato numero di messaggi inviati. Si rivela competitivo principalmente per vettori di grandi dimensioni su un numero moderato di nodi, dove il costo computazionale e di banda di memoria legato alla copia locale rappresenterebbe il fattore limitante.
+
     \paragraph{Send Remap:}
-        \[ Costo = (\log(p) + 1) \alpha + n\left(\frac{p-1}{p}\right) \beta \]
+        Al fine di evitare le copie in memoria previste dalla permutazione locale, i processi trasmettono direttamente regioni contigue come se i dati fossero già stati riordinati. 
+        Al termine della collettiva, ciascun nodo si ritrova con i blocchi disposti secondo un ordine permutato: viene quindi eseguito uno step di comunicazione aggiuntivo in cui ciascun rank invia il proprio blocco al destinatario corretto. Questa variante è particolarmente efficace all'aumentare della scala di nodi ($p$ elevato), dove il costo di molteplici copie locali supererebbe quello di un singolo scambio di rete. Inoltre, quando l'Allgather viene eseguita all'interno dell'Allreduce dopo una Reduce-scatter, l'Allgather inverte implicitamente la permutazione della prima fase, ripristinando l'ordine corretto senza richiedere lo step di comunicazione supplementare.
+
     \paragraph{Two Transmissions:}
-        \[ Costo = \log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta \]
+        Questa tecnica sfrutta la natura modulare degli intervalli di memoria negli alberi Bine: considerando il buffer come uno spazio circolare, i blocchi da trasmettere risultano contigui a meno di un eventuale scavalcamento del confine del vettore. 
+        Di conseguenza, ad ogni passo sono necessarie al più due sole trasmissioni contigue (un segmento verso la fine del buffer e uno all'inizio). Questo meccanismo 
+        mantiene basso il numero di chiamate di rete ed evita completamente le copie locali, dimostrandosi la variante più efficiente per vettori di grandi dimensioni su larga scala di nodi.
 
 % ============================================================================== %
 %                                 ALLREDUCE                                      %
 % ============================================================================== %
 \subsection{Allreduce}
     L'operazione di Allreduce esegue una riduzione su tutti i processi e ne distribuisce il risultato completo a ciascun membro del comunicatore. 
-    È equivalente a una Reduce seguita da una Broadcast.
+    Sebbene sia concettualmente equivalente a una Reduce seguita da una Broadcast, le due operazioni vengono combinate nella stessa fase di comunicazione per evitare il collo di bottiglia sul nodo radice e l'overhead di chiamate MPI distinte.
 
-    Per Allreduce, come per Reduce, sono stati implementati due varianti, rispettivamente per messaggi piccoli e lunghi.
-    Entrambe le varianti gestiscono un numero di processi $p$ diverso da $2^k$, con $k$ intero positivo.
-    Poiché nella comunicazione l'albero deve essere completo, prima si identificano i processi che parteciperanno 
-    alla comunicazione che sono necessariamente un numero pari a $2^k <= p$. I restanti processi inviano i dati ai processi partecipanti, i quali eseguono l'operazione di riduzione.
+    Per Allreduce, come per Reduce, sono state implementate due varianti, rispettivamente per vettori piccoli e grandi.
+    Entrambe le varianti gestiscono un numero di processi $p$ diverso da $2^k$, con $k \ge 0$.
+    Poiché nella comunicazione il numero di processi deve essere una potenza di due, prima si identificano i nodi che parteciperanno 
+    alla fase attiva, che sono pari alla più grande potenza di due $2^k \le p$. I restanti processi inviano i dati ai processi partecipanti, i quali eseguono l'operazione di riduzione.
     Alla fine della fase di comunicazione, i processi partecipanti inviano i risultati ai processi non partecipanti.
     
     \paragraph{Latency:}
-        Tra i test interni in mpich, l'unico che è fallito riguarda l'algoritmo \texttt{allreduce\_intra\_bine\_lat},
-        in cui si osserva un mismatch dei risultati rispetto all'algoritmo di default quando $p >= 7$ e il datatype è float. Il motivo 
-        probabilmente risiede nell'ordine in cui i processi comunicano, causando errori di approssimazione durante la riduzione 
+        Tra i test interni in MPICH, l'unico che è fallito riguarda l'algoritmo \texttt{allreduce\_intra\_bine\_lat},
+        in cui si osserva un mismatch dei risultati rispetto all'algoritmo di default quando $p \ge 7$ e il datatype è float. Il motivo 
+        risiede nell'ordine in cui i processi comunicano, causando errori di approssimazione durante la riduzione 
         dovuti alla non associatività delle operazioni floating point.
-        Per evitare questi errori durante calcoli importanti, nel caso di datatype float si è deciso di chiamare un fallback all'algoritmo di default, come mostrato di seguito:
+        Per garantire l'accuratezza numerica richiesta dallo standard, nel caso di datatype float, si è optato per un fallback all'algoritmo di default, come mostrato di seguito:
 \begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
     int is_float;
     MPIR_Datatype_is_float(datatype, is_float);
     if (is_float) {
         /* Fallback for floats to avoid mismatches */
-        return MPIR_Allreduce_allcomm_auto(sendbuf, recvbuf, count, datatype, op, comm_ptr, coll_attr);
+        mpi_errno = MPIR_Allreduce_fallback(sendbuf, recvbuf, count, datatype, op, comm_ptr, coll_attr);
+        MPIR_ERR_CHECK(mpi_errno);
+        goto fn_exit;
     }
 \end{lstlisting}
-        Il calcolo del costo è analogo a quello della Reduce.
+        Poiché in questo algoritmo ogni nodo esegue lo stesso numero di riduzioni locali 
+        della radice nell'operazione \texttt{reduce\_latency}, il calcolo del costo è analogo a quello della Reduce:
         \[ Costo = \log(p) \alpha + n \log(p) \beta + n \log(p) \gamma\]
+
     \paragraph{Bandwidth:}
         Prima fase di recursive halving Reduce-Scatter seguita da una fase di recursive doubling Allgather.
         \begin{itemize}
-            \item Una prima fase di Reduce-Scatter (Sezione \ref{sec:reduce_scatter}) basata su un albero \textit{recursive halving}, composta da $\log(p)$ passi. In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.), per cui la mole totale di dati trasferita da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
-            \item Una successiva fase di Allgather (Sezione \ref{sec:allgather}) basata su \textit{recursive doubling}, dove i dati dei processi vengono raccolti e distribuiti a tutti in modo da completare la distribuzione. Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
+            \item Una prima fase di Reduce-Scatter (Sezione \ref{sec:reduce_scatter}) basata su un albero \textit{recursive halving}, composta da $\log(p)$ passi. 
+            In ogni passo, la quantità di dati inviati si dimezza ($n/2$, $n/4$, ecc.), per cui la mole totale di dati trasferita da un singolo nodo nel caso peggiore è $n \left(\frac{p-1}{p}\right)$. 
+            Il costo di questa fase è $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma$.
+            \item Una successiva fase di Allgather (Sezione \ref{sec:allgather}) basata su \textit{recursive doubling}, dove i dati dei processi vengono raccolti e 
+            distribuiti a tutti in modo da completare la distribuzione. Questa fase esegue gli stessi passi della precedente, avendo quindi lo stesso costo pari a $\log(p) \alpha + n \left(\frac{p-1}{p}\right) \beta$.
         \end{itemize}
         \[ Costo = 2\log(p) \alpha + 2n \left(\frac{p-1}{p}\right) \beta + n \left(\frac{p-1}{p}\right) \gamma\]
 
@@ -565,7 +535,8 @@ A titolo esemplificativo, la Figura~\ref{fig:mpi_collectives} illustra il compor
 %                                 ALLTOALL                                       %
 % ============================================================================== %
 \subsection{Alltoall}
-    Nell'operazione di Alltoall ogni processo invia un blocco di dati distinto a ciascun altro processo nel comunicatore. Equivale a una serie di Scatter eseguite da tutti i nodi simultaneamente.
+    Nell'operazione di Alltoall ogni processo invia un blocco di dati distinto a ciascun altro processo nel comunicatore.
+    Sebbene sia concettualmente equivalente a una serie di Scatter simultanee eseguite da tutti i nodi, la comunicazione viene integrata in un'unica fase coordinata per evitare l'overhead di chiamate MPI distinte e il collo di bottiglia sui singoli nodi radice.
 
     Ad ogni iterazione, ciascun processo riorganizza il proprio buffer: i dati da conservare vengono spostati nella porzione sinistra, 
     mentre quelli destinati all'invio successivo vengono spostati nella porzione destra, 

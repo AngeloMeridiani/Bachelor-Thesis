@@ -1,0 +1,288 @@
+    \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily,
+        process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.0cm, minimum height=0.55cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries\scriptsize},
+        data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.45cm, minimum height=0.45cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries\scriptsize},
+        arrow/.style={-Latex, thick, color=gray!80},
+        label text/.style={font=\sffamily\normalsize\bfseries, color=gray!80!black}
+    ]
+    \node[label text] at (0.6, 1.8) {\texttt{MPI\_Bcast}};
+
+    \node[process] (P0_b) at (-2.8, 1.2) {P0};
+    \node[process] (P1_b) at (-2.8, 0.4) {P1};
+    \node[process] (P2_b) at (-2.8, -0.4) {P2};
+    \node[process] (P3_b) at (-2.8, -1.2) {P3};
+    \node[data, right=0.08cm of P0_b] {A}; 
+
+    \draw[arrow] (-0.05, 0.0) -- (1.25, 0.0) node[midway, above, font=\sffamily\scriptsize, color=gray] {Broadcast};
+
+    \node[process] (P0_a) at (2.1, 1.2) {P0};
+    \node[process] (P1_a) at (2.1, 0.4) {P1};
+    \node[process] (P2_a) at (2.1, -0.4) {P2};
+    \node[process] (P3_a) at (2.1, -1.2) {P3};
+
+    \node[data, right=0.08cm of P0_a] {A};
+    \node[data, right=0.08cm of P1_a] {A};
+    \node[data, right=0.08cm of P2_a] {A};
+    \node[data, right=0.08cm of P3_a] {A};
+    \end{tikzpicture}
+    \caption{Rappresentazione logica dell'operazione \texttt{MPI\_Bcast}.}
+    \label{fig:mpi_bcast}
+    \end{figure}
+
+    \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily,
+        process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.0cm, minimum height=0.55cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries\scriptsize},
+        data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.45cm, minimum height=0.45cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries\scriptsize},
+        arrow/.style={-Latex, thick, color=gray!80},
+        label text/.style={font=\sffamily\normalsize\bfseries, color=gray!80!black}
+    ]
+    \node[label text] at (0.6, 1.8) {\texttt{MPI\_Scatter}};
+
+    \node[process] (S_P0_b) at (-2.8, 1.2) {P0};
+    \node[process] (S_P1_b) at (-2.8, 0.4) {P1};
+    \node[process] (S_P2_b) at (-2.8, -0.4) {P2};
+    \node[process] (S_P3_b) at (-2.8, -1.2) {P3};
+
+    \node[data, right=0.08cm of S_P0_b] (d1) {A};
+    \node[data, right=-\pgflinewidth of d1] (d2) {B};
+    \node[data, right=-\pgflinewidth of d2] (d3) {C};
+    \node[data, right=-\pgflinewidth of d3] (d4) {D};
+
+    \draw[arrow] (-0.05, 0.0) -- (1.25, 0.0) node[midway, above, font=\sffamily\scriptsize, color=gray] {Scatter};
+
+    \node[process] (S_P0_a) at (2.1, 1.2) {P0};
+    \node[process] (S_P1_a) at (2.1, 0.4) {P1};
+    \node[process] (S_P2_a) at (2.1, -0.4) {P2};
+    \node[process] (S_P3_a) at (2.1, -1.2) {P3};
+
+    \node[data, right=0.08cm of S_P0_a] {A};
+    \node[data, right=0.08cm of S_P1_a] {B};
+    \node[data, right=0.08cm of S_P2_a] {C};
+    \node[data, right=0.08cm of S_P3_a] {D};
+    \end{tikzpicture}
+    \caption{Rappresentazione logica dell'operazione \texttt{MPI\_Scatter}.}
+    \label{fig:mpi_scatter}
+    \end{figure}
+
+    \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily,
+        process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.0cm, minimum height=0.55cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries\scriptsize},
+        data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.45cm, minimum height=0.45cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries\scriptsize},
+        arrow/.style={-Latex, thick, color=gray!80},
+        label text/.style={font=\sffamily\normalsize\bfseries, color=gray!80!black}
+    ]
+    \node[label text] at (0.6, 1.8) {\texttt{MPI\_Gather}};
+
+    \node[process] (G_P0_b) at (-2.8, 1.2) {P0};
+    \node[process] (G_P1_b) at (-2.8, 0.4) {P1};
+    \node[process] (G_P2_b) at (-2.8, -0.4) {P2};
+    \node[process] (G_P3_b) at (-2.8, -1.2) {P3};
+
+    \node[data, right=0.08cm of G_P0_b] {A};
+    \node[data, right=0.08cm of G_P1_b] {B};
+    \node[data, right=0.08cm of G_P2_b] {C};
+    \node[data, right=0.08cm of G_P3_b] {D};
+
+    \draw[arrow] (-0.05, 0.0) -- (1.25, 0.0) node[midway, above, font=\sffamily\scriptsize, color=gray] {Gather};
+
+    \node[process] (G_P0_a) at (2.1, 1.2) {P0};
+    \node[process] (G_P1_a) at (2.1, 0.4) {P1};
+    \node[process] (G_P2_a) at (2.1, -0.4) {P2};
+    \node[process] (G_P3_a) at (2.1, -1.2) {P3};
+
+    \node[data, right=0.08cm of G_P0_a] (gd1) {A};
+    \node[data, right=-\pgflinewidth of gd1] (gd2) {B};
+    \node[data, right=-\pgflinewidth of gd2] (gd3) {C};
+    \node[data, right=-\pgflinewidth of gd3] (gd4) {D};
+    \end{tikzpicture}
+    \caption{Rappresentazione logica dell'operazione \texttt{MPI\_Gather}.}
+    \label{fig:mpi_gather}
+    \end{figure}
+
+    \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily,
+        process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.0cm, minimum height=0.55cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries\scriptsize},
+        data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.45cm, minimum height=0.45cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries\scriptsize},
+        arrow/.style={-Latex, thick, color=gray!80},
+        label text/.style={font=\sffamily\normalsize\bfseries, color=gray!80!black}
+    ]
+    \node[label text] at (0.6, 1.8) {\texttt{MPI\_Reduce}};
+
+    \node[process] (R_P0_b) at (-2.8, 1.2) {P0};
+    \node[process] (R_P1_b) at (-2.8, 0.4) {P1};
+    \node[process] (R_P2_b) at (-2.8, -0.4) {P2};
+    \node[process] (R_P3_b) at (-2.8, -1.2) {P3};
+
+    \node[data, right=0.08cm of R_P0_b] {A};
+    \node[data, right=0.08cm of R_P1_b] {B};
+    \node[data, right=0.08cm of R_P2_b] {C};
+    \node[data, right=0.08cm of R_P3_b] {D};
+
+    \draw[arrow] (-0.05, 0.0) -- (1.25, 0.0) node[midway, above, font=\sffamily\scriptsize, color=gray] {Reduce};
+
+    \node[process] (R_P0_a) at (2.1, 1.2) {P0};
+    \node[process] (R_P1_a) at (2.1, 0.4) {P1};
+    \node[process] (R_P2_a) at (2.1, -0.4) {P2};
+    \node[process] (R_P3_a) at (2.1, -1.2) {P3};
+
+    \node[data, right=0.08cm of R_P0_a, minimum width=0.8cm] {$A \oplus \dots$};
+    \end{tikzpicture}
+    \caption{Rappresentazione logica dell'operazione \texttt{MPI\_Reduce}.}
+    \label{fig:mpi_reduce}
+    \end{figure}
+
+    \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily,
+        process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.0cm, minimum height=0.55cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries\scriptsize},
+        data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.45cm, minimum height=0.45cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries\scriptsize},
+        arrow/.style={-Latex, thick, color=gray!80},
+        label text/.style={font=\sffamily\normalsize\bfseries, color=gray!80!black}
+    ]
+    \node[label text] at (0.6, 1.8) {\texttt{MPI\_Allgather}};
+
+    \node[process] (AG_P0_b) at (-2.8, 1.2) {P0};
+    \node[process] (AG_P1_b) at (-2.8, 0.4) {P1};
+    \node[process] (AG_P2_b) at (-2.8, -0.4) {P2};
+    \node[process] (AG_P3_b) at (-2.8, -1.2) {P3};
+
+    \node[data, right=0.08cm of AG_P0_b] {A}; 
+    \node[data, right=0.08cm of AG_P1_b] {B}; 
+    \node[data, right=0.08cm of AG_P2_b] {C}; 
+    \node[data, right=0.08cm of AG_P3_b] {D}; 
+
+    \draw[arrow] (-0.05, 0.0) -- (1.25, 0.0) node[midway, above, font=\sffamily\scriptsize, color=gray] {Allgather};
+
+    \node[process] (AG_P0_a) at (2.1, 1.2) {P0};
+    \node[process] (AG_P1_a) at (2.1, 0.4) {P1};
+    \node[process] (AG_P2_a) at (2.1, -0.4) {P2};
+    \node[process] (AG_P3_a) at (2.1, -1.2) {P3};
+
+    \node[data, right=0.08cm of AG_P0_a] (ag01) {A}; \node[data, right=-\pgflinewidth of ag01] (ag02) {B}; \node[data, right=-\pgflinewidth of ag02] (ag03) {C}; \node[data, right=-\pgflinewidth of ag03] (ag04) {D};
+    \node[data, right=0.08cm of AG_P1_a] (ag11) {A}; \node[data, right=-\pgflinewidth of ag11] (ag12) {B}; \node[data, right=-\pgflinewidth of ag12] (ag13) {C}; \node[data, right=-\pgflinewidth of ag13] (ag14) {D};
+    \node[data, right=0.08cm of AG_P2_a] (ag21) {A}; \node[data, right=-\pgflinewidth of ag21] (ag22) {B}; \node[data, right=-\pgflinewidth of ag22] (ag23) {C}; \node[data, right=-\pgflinewidth of ag23] (ag24) {D};
+    \node[data, right=0.08cm of AG_P3_a] (ag31) {A}; \node[data, right=-\pgflinewidth of ag31] (ag32) {B}; \node[data, right=-\pgflinewidth of ag32] (ag33) {C}; \node[data, right=-\pgflinewidth of ag33] (ag34) {D};
+    \end{tikzpicture}
+    \caption{Rappresentazione logica dell'operazione \texttt{MPI\_Allgather}.}
+    \label{fig:mpi_allgather}
+    \end{figure}
+
+    \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily,
+        process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.0cm, minimum height=0.55cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries\scriptsize},
+        data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.45cm, minimum height=0.45cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries\scriptsize},
+        arrow/.style={-Latex, thick, color=gray!80},
+        label text/.style={font=\sffamily\normalsize\bfseries, color=gray!80!black}
+    ]
+    \node[label text] at (0.6, 1.8) {\texttt{MPI\_Allreduce}};
+
+    \node[process] (AR_P0_b) at (-2.8, 1.2) {P0};
+    \node[process] (AR_P1_b) at (-2.8, 0.4) {P1};
+    \node[process] (AR_P2_b) at (-2.8, -0.4) {P2};
+    \node[process] (AR_P3_b) at (-2.8, -1.2) {P3};
+
+    \node[data, right=0.08cm of AR_P0_b] {A}; 
+    \node[data, right=0.08cm of AR_P1_b] {B}; 
+    \node[data, right=0.08cm of AR_P2_b] {C}; 
+    \node[data, right=0.08cm of AR_P3_b] {D}; 
+
+    \draw[arrow] (-0.05, 0.0) -- (1.25, 0.0) node[midway, above, font=\sffamily\scriptsize, color=gray] {Allreduce};
+
+    \node[process] (AR_P0_a) at (2.1, 1.2) {P0};
+    \node[process] (AR_P1_a) at (2.1, 0.4) {P1};
+    \node[process] (AR_P2_a) at (2.1, -0.4) {P2};
+    \node[process] (AR_P3_a) at (2.1, -1.2) {P3};
+
+    \node[data, right=0.08cm of AR_P0_a, minimum width=0.8cm] {$A \oplus \dots$};
+    \node[data, right=0.08cm of AR_P1_a, minimum width=0.8cm] {$A \oplus \dots$};
+    \node[data, right=0.08cm of AR_P2_a, minimum width=0.8cm] {$A \oplus \dots$};
+    \node[data, right=0.08cm of AR_P3_a, minimum width=0.8cm] {$A \oplus \dots$};
+    \end{tikzpicture}
+    \caption{Rappresentazione logica dell'operazione \texttt{MPI\_Allreduce}.}
+    \label{fig:mpi_allreduce}
+    \end{figure}
+
+    \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily,
+        process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.0cm, minimum height=0.55cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries\scriptsize},
+        data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.45cm, minimum height=0.45cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries\scriptsize},
+        arrow/.style={-Latex, thick, color=gray!80},
+        label text/.style={font=\sffamily\normalsize\bfseries, color=gray!80!black}
+    ]
+    \node[label text] at (0.6, 1.8) {\texttt{MPI\_Reduce\_scatter}};
+
+    \node[process] (RS_P0_b) at (-2.8, 1.2) {P0};
+    \node[process] (RS_P1_b) at (-2.8, 0.4) {P1};
+    \node[process] (RS_P2_b) at (-2.8, -0.4) {P2};
+    \node[process] (RS_P3_b) at (-2.8, -1.2) {P3};
+
+    \node[data, right=0.08cm of RS_P0_b] (rs01) {\tiny $A_0$}; \node[data, right=-\pgflinewidth of rs01] (rs02) {\tiny $B_0$}; \node[data, right=-\pgflinewidth of rs02] (rs03) {\tiny $C_0$}; \node[data, right=-\pgflinewidth of rs03] (rs04) {\tiny $D_0$};
+    \node[data, right=0.08cm of RS_P1_b] (rs11) {\tiny $A_1$}; \node[data, right=-\pgflinewidth of rs11] (rs12) {\tiny $B_1$}; \node[data, right=-\pgflinewidth of rs12] (rs13) {\tiny $C_1$}; \node[data, right=-\pgflinewidth of rs13] (rs14) {\tiny $D_1$};
+    \node[data, right=0.08cm of RS_P2_b] (rs21) {\tiny $A_2$}; \node[data, right=-\pgflinewidth of rs21] (rs22) {\tiny $B_2$}; \node[data, right=-\pgflinewidth of rs22] (rs23) {\tiny $C_2$}; \node[data, right=-\pgflinewidth of rs23] (rs24) {\tiny $D_2$};
+    \node[data, right=0.08cm of RS_P3_b] (rs31) {\tiny $A_3$}; \node[data, right=-\pgflinewidth of rs31] (rs32) {\tiny $B_3$}; \node[data, right=-\pgflinewidth of rs32] (rs33) {\tiny $C_3$}; \node[data, right=-\pgflinewidth of rs33] (rs34) {\tiny $D_3$};
+
+    \draw[arrow] (-0.05, 0.0) -- (1.25, 0.0) node[midway, above, font=\sffamily\scriptsize, color=gray] {\scriptsize Red-Scat};
+
+    \node[process] (RS_P0_a) at (2.1, 1.2) {P0};
+    \node[process] (RS_P1_a) at (2.1, 0.4) {P1};
+    \node[process] (RS_P2_a) at (2.1, -0.4) {P2};
+    \node[process] (RS_P3_a) at (2.1, -1.2) {P3};
+
+    \node[data, right=0.08cm of RS_P0_a, minimum width=0.75cm] {\scriptsize $\sum A$};
+    \node[data, right=0.08cm of RS_P1_a, minimum width=0.75cm] {\scriptsize $\sum B$};
+    \node[data, right=0.08cm of RS_P2_a, minimum width=0.75cm] {\scriptsize $\sum C$};
+    \node[data, right=0.08cm of RS_P3_a, minimum width=0.75cm] {\scriptsize $\sum D$};
+    \end{tikzpicture}
+    \caption{Rappresentazione logica dell'operazione \texttt{MPI\_Reduce\_scatter}.}
+    \label{fig:mpi_reduce_scatter}
+    \end{figure}
+
+    \begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        font=\sffamily,
+        process/.style={rectangle, draw=sapred!80, thick, rounded corners=3pt, minimum width=1.0cm, minimum height=0.55cm, fill=sapred!10, text=sapred!100!black, font=\sffamily\bfseries\scriptsize},
+        data/.style={rectangle, draw=orange!80!black, thick, rounded corners=2pt, minimum width=0.45cm, minimum height=0.45cm, fill=orange!20, text=orange!80!black, font=\sffamily\bfseries\scriptsize},
+        arrow/.style={-Latex, thick, color=gray!80},
+        label text/.style={font=\sffamily\normalsize\bfseries, color=gray!80!black}
+    ]
+    \node[label text] at (0.6, 1.8) {\texttt{MPI\_Alltoall}};
+
+    \node[process] (AA_P0_b) at (-2.8, 1.2) {P0};
+    \node[process] (AA_P1_b) at (-2.8, 0.4) {P1};
+    \node[process] (AA_P2_b) at (-2.8, -0.4) {P2};
+    \node[process] (AA_P3_b) at (-2.8, -1.2) {P3};
+
+    \node[data, right=0.08cm of AA_P0_b] (aa01) {\tiny $A_0$}; \node[data, right=-\pgflinewidth of aa01] (aa02) {\tiny $A_1$}; \node[data, right=-\pgflinewidth of aa02] (aa03) {\tiny $A_2$}; \node[data, right=-\pgflinewidth of aa03] (aa04) {\tiny $A_3$};
+    \node[data, right=0.08cm of AA_P1_b] (aa11) {\tiny $B_0$}; \node[data, right=-\pgflinewidth of aa11] (aa12) {\tiny $B_1$}; \node[data, right=-\pgflinewidth of aa12] (aa13) {\tiny $B_2$}; \node[data, right=-\pgflinewidth of aa13] (aa14) {\tiny $B_3$};
+    \node[data, right=0.08cm of AA_P2_b] (aa21) {\tiny $C_0$}; \node[data, right=-\pgflinewidth of aa21] (aa22) {\tiny $C_1$}; \node[data, right=-\pgflinewidth of aa22] (aa23) {\tiny $C_2$}; \node[data, right=-\pgflinewidth of aa23] (aa24) {\tiny $C_3$};
+    \node[data, right=0.08cm of AA_P3_b] (aa31) {\tiny $D_0$}; \node[data, right=-\pgflinewidth of aa31] (aa32) {\tiny $D_1$}; \node[data, right=-\pgflinewidth of aa32] (aa33) {\tiny $D_2$}; \node[data, right=-\pgflinewidth of aa33] (aa34) {\tiny $D_3$};
+
+    \draw[arrow] (-0.05, 0.0) -- (1.25, 0.0) node[midway, above, font=\sffamily\scriptsize, color=gray] {Alltoall};
+
+    \node[process] (AA_P0_a) at (2.1, 1.2) {P0};
+    \node[process] (AA_P1_a) at (2.1, 0.4) {P1};
+    \node[process] (AA_P2_a) at (2.1, -0.4) {P2};
+    \node[process] (AA_P3_a) at (2.1, -1.2) {P3};
+
+    \node[data, right=0.08cm of AA_P0_a] (aa01a) {\tiny $A_0$}; \node[data, right=-\pgflinewidth of aa01a] (aa02a) {\tiny $B_0$}; \node[data, right=-\pgflinewidth of aa02a] (aa03a) {\tiny $C_0$}; \node[data, right=-\pgflinewidth of aa03a] (aa04a) {\tiny $D_0$};
+    \node[data, right=0.08cm of AA_P1_a] (aa11a) {\tiny $A_1$}; \node[data, right=-\pgflinewidth of aa11a] (aa12a) {\tiny $B_1$}; \node[data, right=-\pgflinewidth of aa12a] (aa13a) {\tiny $C_1$}; \node[data, right=-\pgflinewidth of aa13a] (aa14a) {\tiny $D_1$};
+    \node[data, right=0.08cm of AA_P2_a] (aa21a) {\tiny $A_2$}; \node[data, right=-\pgflinewidth of aa21a] (aa22a) {\tiny $B_2$}; \node[data, right=-\pgflinewidth of aa22a] (aa23a) {\tiny $C_2$}; \node[data, right=-\pgflinewidth of aa23a] (aa24a) {\tiny $D_2$};
+    \node[data, right=0.08cm of AA_P3_a] (aa31a) {\tiny $A_3$}; \node[data, right=-\pgflinewidth of aa31a] (aa32a) {\tiny $B_3$}; \node[data, right=-\pgflinewidth of aa32a] (aa33a) {\tiny $C_3$}; \node[data, right=-\pgflinewidth of aa33a] (aa34a) {\tiny $D_3$};
+    \end{tikzpicture}
+    \caption{Rappresentazione logica dell'operazione \texttt{MPI\_Alltoall}.}
+    \label{fig:mpi_alltoall}
+    \end{figure}

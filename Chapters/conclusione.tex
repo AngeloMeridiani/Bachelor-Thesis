@@ -1,40 +1,102 @@
-\chapter{Conclusione}
+\chapter{Conclusioni e Sviluppi Futuri}
 
     I \textit{boxplot} presentati in questo capitolo riassumono la distribuzione del miglioramento prestazionale
-    degli algoritmi BINE rispetto alle implementazioni native di MPICH fino a 128 nodi, al variare della dimensione del messaggio (da 32~B a 512~MiB).
+    degli algoritmi Bine rispetto alle implementazioni native di MPICH fino a 128 nodi, al variare della dimensione del messaggio (da 32~B a 512~MiB).
     L'asse orizzontale misura l'incremento percentuale di banda, calcolato come $(\text{Speedup} - 1) \times 100\%$,
-    dove valori superiori allo $0\%$ denotano un vantaggio a favore di BINE.
+    dove valori superiori allo $0\%$ denotano un vantaggio a favore dell'algoritmo Bine.
 
     All'interno di ciascuna rappresentazione, la scatola racchiude l'intervallo compreso tra il primo e il terzo quartile ($Q_1$--$Q_3$), 
-    con la linea verticale che ne identifica la mediana e il punto nero pieno la media. 
+    con la linea verticale che ne identifica la mediana e il punto nero pieno la media.
     Le linee descrivono l'estensione ordinaria dei dati, mentre i cerchi vuoti segnalano i valori isolati (\textit{outlier}). 
-    Infine, il valore percentuale riportato tra parentesi sotto al nome di ogni collettiva (ad es. \texttt{Reduce (87\%)} o \texttt{Scatter (71\%)}) indica la frazione di taglie di messaggio in cui BINE ha registrato un miglioramento positivo rispetto all'algoritmo di riferimento.
+    Infine, il valore percentuale riportato tra parentesi sotto al nome di ogni collettiva (ad es. \texttt{Reduce (87\%)} o \texttt{Scatter (71\%)}) 
+    indica il numero di combinazioni di taglie di messaggio e numero di nodi in cui Bine ha registrato un miglioramento positivo rispetto all'algoritmo di riferimento.
+    Di seguito una tabella riassuntiva dei risultati, seguita dai boxplot di confronto:
 
-    \section{Valutazione riassuntiva delle performance BINE vs ALL}
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Speedup medio e massimo degli algoritmi Bine considerando esclusivamente i casi vincenti su cluster Leonardo (4--128 nodi, 1 processo per nodo).}
+\label{tab:bine_speedup_wins}
+\begin{tabular}{l ccc ccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{vs Solo Tree/Butterfly}} & \multicolumn{3}{c}{\textbf{vs All}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\textbf{Collettiva} & \textbf{Win (\%)} & \textbf{Sp. Medio} & \textbf{Sp. Max} & \textbf{Win (\%)} & \textbf{Sp. Medio} & \textbf{Sp. Max} \\
+\midrule
+\textbf{Gather}         & 85.7\% & 1.50$\times$ & 2.97$\times$ & 85.7\% & 1.45$\times$ & 2.95$\times$ \\
+\textbf{Scatter}        & 89.8\% & 1.19$\times$ & 2.01$\times$ & 87.8\% & 1.16$\times$ & 1.87$\times$ \\
+\textbf{Alltoall}       & 89.8\% & 1.33$\times$ & 2.20$\times$ &  6.1\% & 1.00$\times$ & 1.01$\times$ \\
+\textbf{Reduce-Scatter} & 70.2\% & 1.08$\times$ & 2.50$\times$ & 31.9\% & 1.10$\times$ & 1.39$\times$ \\
+\textbf{Reduce}         & 96.2\% & 1.14$\times$ & 1.72$\times$ & 96.2\% & 1.14$\times$ & 1.72$\times$ \\
+\textbf{Allgather}      & 76.6\% & 1.14$\times$ & 1.79$\times$ & 61.7\% & 1.05$\times$ & 1.64$\times$ \\
+\textbf{Bcast}          & 66.0\% & 1.09$\times$ & 1.40$\times$ & 64.2\% & 1.09$\times$ & 1.40$\times$ \\
+\textbf{Allreduce}      & 34.0\% & 1.03$\times$ & 1.17$\times$ & 34.0\% & 1.03$\times$ & 1.17$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Valutazione riassuntiva delle performance Bine vs ALL}
     \begin{figure}[H]
         \centering
-        \includegraphics[width=0.80\textwidth]{images/boxplot_bine_vs_all.pdf}
-        \caption{Boxplot riassuntivo delle misurazioni dei test su 128 nodi (BINE vs ALL).}
-        \label{fig:boxplot_bine_vs_all}
+        \makebox[\textwidth][c]{%
+            \hspace*{-0.5cm}%
+            \begin{minipage}[t]{0.58\textwidth}
+                \centering
+                \includegraphics[width=\linewidth]{images/boxplot_bine_vs_all_multinodes.pdf}
+                \caption{Boxplot riassuntivo delle misurazioni dei test da 4 a 128 nodi (Bine vs ALL).}
+                \label{fig:boxplot_bine_vs_all_multinodes}
+            \end{minipage}\hspace{0.02\textwidth}%
+            \begin{minipage}[t]{0.58\textwidth}
+                \centering
+                \includegraphics[width=\linewidth]{images/boxplot_bine_vs_all.pdf}
+                \caption{Boxplot riassuntivo delle misurazioni dei test su 128 nodi (Bine vs ALL).}
+                \label{fig:boxplot_bine_vs_all}
+            \end{minipage}%
+            \hspace*{0.5cm}%
+        }
     \end{figure}
 
-    \section{Valutazione riassuntiva delle performance BINE vs Tree/Butterflies}
+    Dall'analisi della tabella ~\ref{tab:bine_speedup_wins} e delle Figure~\ref{fig:boxplot_bine_vs_all_multinodes} e~\ref{fig:boxplot_bine_vs_all}, che mettono a confronto gli algoritmi Bine con l'intero insieme di algoritmi disponibili in MPICH, notiamo che
+    nelle operazioni di \texttt{Gather}, \texttt{Scatter} e \texttt{Reduce}, Bine dimostra una netta superiorità rispetto all'intera libreria nativa, con tassi di vittoria compresi tra l'85.7\% e il 96.2\%. La mediana dei miglioramenti si colloca stabilmente in territorio positivo (con una media del $+45\%$ nella Gather e del $+16\%$ nello Scatter), confermando come la riduzione della distanza logica tra rank riduca drasticamente il transito sui collegamenti nelle topologie come Dragonfly+.
+    Nelle operazioni collettive composite (\texttt{Allgather} e \texttt{Bcast}), Bine prevale nella maggioranza delle configurazioni (61.7\% e 64.2\%), registrando picchi di speedup superiori a $1.60\times$ e $1.40\times$ rispettivamente.
+    Nelle collettive a massima densità di traffico (\texttt{Allreduce} e \texttt{Alltoall}), le implementazioni concorrenti basate su topologie ad anello o scambi a coppie (\textit{pairwise}) saturano la banda punto-a-punto nei regimi a grandi messaggi; ciononostante, Bine mantiene un comportamento perfettamente stabile e competitivo per messaggi di taglia ridotta e intermedia.
+
+
+\section{Valutazione riassuntiva delle performance Bine vs Tree/Butterflies}
     \begin{figure}[H]
         \centering
-        \includegraphics[width=0.80\textwidth]{images/boxplot_bine_vs_tree_butterfly.pdf}
-        \caption{Boxplot riassuntivo delle misurazioni dei test su 128 nodi (BINE vs Tree/Butterflies).}
-        \label{fig:boxplot_bine_vs_tree_butterfly}
+        \makebox[\textwidth][c]{%
+            \hspace*{-0.5cm}%
+            \begin{minipage}[t]{0.58\textwidth}
+                \centering
+                \includegraphics[width=\linewidth]{images/boxplot_bine_vs_tree_butterfly_multinodes.pdf}
+                \caption{Boxplot riassuntivo delle misurazioni dei test da 4 a 128 nodi (Bine vs Tree/Butterflies).}
+                \label{fig:boxplot_bine_vs_tree_butterfly_multinodes}
+            \end{minipage}\hspace{0.02\textwidth}%
+            \begin{minipage}[t]{0.58\textwidth}
+                \centering
+                \includegraphics[width=\linewidth]{images/boxplot_bine_vs_tree_butterfly.pdf}
+                \caption{Boxplot riassuntivo delle misurazioni dei test su 128 nodi (Bine vs Tree/Butterflies).}
+                \label{fig:boxplot_bine_vs_tree_butterfly}
+            \end{minipage}%
+            \hspace*{0.5cm}%
+        }
     \end{figure}
 
-    % sezione da inserire se accettano la PR
+    Nel confronto in (Figure~\ref{fig:boxplot_bine_vs_tree_butterfly_multinodes} e~\ref{fig:boxplot_bine_vs_tree_butterfly}) notiamo che
+    si osserva un dominio quasi totale di Bine nella maggior parte delle collettive, con percentuali di vittoria che toccano l'89.8\% nello \texttt{Scatter} e nell'\texttt{Alltoall}, l'85.7\% nella \texttt{Gather}, il 76.6\% nell'\texttt{Allgather} e il 96.2\% nella \texttt{Reduce}.
+    Nel caso dell'\texttt{Alltoall}, il confronto con l'algoritmo di Bruck evidenzia uno speedup medio del $1.33\times$ con punte di $2.20\times$ su 128 nodi: la rotazione logica operata su distanze cicliche a base $-2$ abbatte radicalmente la congestione rispetto alla progressione in potenze di due tradizionali.
+    Anche nella \texttt{Reduce-Scatter}, Bine vince nel 70.2\% dei casi rispetto al recursive halving classico, toccando uno speedup massimo di $2.50\times$.
+    Questi risultati confermano sperimentalmente quanto previsto dai modelli teorici: la riduzione del 33\% nella distanza media tra processi genera un miglioramento sistematico e tangibile della località di comunicazione.
 
 
-\chapter{Sviluppi Futuri}
+\section{Sviluppi Futuri}
 
     Nonostante i risultati positivi raggiunti, è possibile estendere ulteriormente il contributo alla libreria MPICH. 
-    Tra i principali sviluppi futuri vi è l'estensione sulle rimanenti implementazioni per supportare nativamente 
+    Tra i principali sviluppi futuri vi è l'estensione sui rimanenti algoritmi per supportare nativamente 
     un numero di processi diverso da potenze di due, ampliandone così i casi d'uso generali.
-    Inoltre, un passo fondamentale consiste nell'implementazione dell'algoritmo per le collettive non bloccanti, sfruttando 
+    Inoltre, un passo fondamentale consiste nell'implementazione degli algoritmi per le collettive non bloccanti, sfruttando 
     il framework TSP di MPICH.
     Il framework TSP, infatti, modella le dipendenze delle operazioni tramite un Directed Acyclic Graph (DAG) in grado di interfacciarsi a 
     bassissimo livello con l'hardware: questo permette di schedulare e passare i dati direttamente alla scheda di rete (ad esempio, la rete InfiniBand presente su Leonardo). 

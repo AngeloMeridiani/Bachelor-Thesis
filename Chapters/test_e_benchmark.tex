@@ -2,35 +2,128 @@
 
 \section{Configurazione e Compilazione}
 
-    All'interno della directory \texttt{mpich/build} si eseguono: \\
-    \begin{verbatim}
-    ../configure --enable-strict --prefix="/$HOME/mpich_install"
-                --with-device=ch4:ucx
-    \end{verbatim}
-    \begin{description}
-        \item[\texttt{-{}-enable-strict}:] permette di abilitare i warning del compilatore.
-        \item[\texttt{-{}-prefix}:] permette di specificare il percorso di installazione di MPICH; è importante per isolare l'installazione e per evitare conflitti con altre librerie.
-        \item[\texttt{-{}-with-device}:] permette di specificare il dispositivo di rete da usare; di default \texttt{ch4} sceglie quello supportato dalla macchina.
-    \end{description}
-    Terminata la configurazione, si procede con la compilazione e l'installazione vera e propria:
-    \begin{description}
-        \item[\texttt{make -j <n>}:] compila la libreria usando \texttt{n} job paralleli.
-        \item[\texttt{make install}:] installa MPICH nel percorso specificato in precedenza.
-    \end{description}
+    Dopo aver creato la directory \texttt{mpich/build}, al suo interno si eseguono i seguenti comandi: \\
+\begin{lstlisting}[language=bash, basicstyle=\ttfamily\footnotesize]
+# Configurazione con controlli di warning abilitati, prefisso definito al di fuori della libreria
+# e layer ad alte prestazioni CH4 con backend UCX per InfiniBand
+../configure \
+    --enable-strict \
+    --prefix="$HOME/mpich_install" \
+    --with-device=ch4:ucx
+# Compilazione su tutti i core disponibili e installazione in "$HOME/mpich_install"
+make -j $(nproc)
+make install
+# Esportazione del path per usare direttamente mpicc e mpiexec
+export PATH="$HOME/mpich_install/bin:$PATH"
+export LD_LIBRARY_PATH="$HOME/mpich_install/lib:$LD_LIBRARY_PATH"
+\end{lstlisting}
     Alla fine del processo, è possibile usare il compilatore e il process manager installati nella directory \texttt{\$HOME/mpich\_install/bin/}.
 
 \section{Testing}
     \subsection{Custom Tests}
-        Al fine di validare gli algoritmi implementati, è stato sviluppato un test per ciascuna operazione collettiva. 
-        I test sono stati progettati per garantire la correttezza dei risultati in diversi scenari di utilizzo,
-        includendo in particolare l'uso di Datatype derivati, buffer di memoria non contigui e array con \textit{lower bound} diverso da zero.
+        Al fine di validare gli algoritmi implementati, sono stati sviluppati test mirati per ciascuna operazione collettiva. 
+        I test verificano la correttezza funzionale confrontando i risultati dell'algoritmo Bine con quelli ottenuti simulando la semantica formale della collettiva tramite comunicazioni punto-a-punto elementari e riduzioni sequenziali.
+        Ad esempio, per l'operazione di Broadcast, il buffer distribuito da Bine viene validato verificando che coincida byte a byte (tramite \texttt{memcmp}) con il risultato generato dal seguente codice sequenziale:
+
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+/* Rank radice trasmette sequenzialmente il buffer a tutti i processi */
+if (rank == root) {
+    for (int i = 0; i < comm_size; i++) {
+        if (i != root) {
+            MPI_Send(buffer, ARR_SIZE, MPI_INT, i, 0, comm);
+        }
+    }
+} else {
+    MPI_Recv(buffer, ARR_SIZE, MPI_INT, root, 0, comm, MPI_STATUS_IGNORE);
+}
+\end{lstlisting}
+
+        La suite di test custom garantisce una copertura approfondita su tutti gli aspetti critici della gestione della memoria e della semantica MPI:
+
+        \paragraph{Gestione dei Datatype:}
+        I test verificano la corretta gestione dei datatype standard di MPI (\texttt{MPI\_INT}, \texttt{MPI\_CHAR}, \texttt{MPI\_FLOAT}, ecc.). 
+        Inoltre, per testare il problema dell'allineamento in memoria e del \textit{padding}, è stato definito un datatype derivato eterogeneo personalizzato a partire dalla struttura:
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+struct Bine {
+    int    i;
+    char   c;
+    double d;
+};
+\end{lstlisting}
+        Tale tipo è stato registrato a runtime mediante \texttt{MPI\_Type\_create\_struct} e \texttt{MPI\_Get\_address} per calcolare i displacement reali dei campi, 
+        verificando che gli algoritmi Bine preservino l'integrità strutturale dei dati senza corrompere i byte di spaziatura intermedi.
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+static inline MPI_Datatype init_dt() {
+    MPI_Datatype b_dt;
+    Bine b;
+    MPI_Aint i, c, d;
+
+    MPI_Get_address(&b, &i);
+    MPI_Get_address(&b.c, &c);
+    MPI_Get_address(&b.d, &d);
+
+    MPI_Aint displacements[3] = {0, c - i, d - i};
+    int blockLengths[3] = {1, 1, 1};
+    MPI_Datatype types[3] = {MPI_INT, MPI_CHAR, MPI_DOUBLE};
+    MPI_Type_create_struct(3, blockLengths, displacements, types, &b_dt);
+    MPI_Type_commit(&b_dt);
+
+    return b_dt;
+}
+\end{lstlisting}
+        \paragraph{Buffer Non Contigui:}
+        Tramite le funzioni \texttt{MPI\_Type\_vector} e \texttt{MPI\_Type\_create\_resized} sono stati generati vettori
+        con layout di memoria sparsi in cui solo determinati blocchi contengono dati validi separati da spazi vuoti (\textit{memory holes}). 
+        Questo scenario verifica che la logica degli algoritmi Bine gestisca correttamente funzioni di packing/unpacking di MPICH (Yaksa), 
+        serializzando unicamente gli elementi attivi senza accedere indebitamente né corrompere le aree di memoria non pertinenti.
+
+        \paragraph{Lower Bound $\neq 0$:}
+        Il test verifica che il calcolo dei puntatori e degli offset all'interno di Bine rispetti rigorosamente il \textit{True Lower Bound}, prevenendo disallineamenti di memoria e \textit{segmentation fault}. 
+        Per evitare tale scenario, sono stati generati tipi derivati con \textit{lower bound} positivo ($lb > 0$), ad esempio mediante la chiamata:
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+MPI_Type_create_resized(MPI_INT, sizeof(int), 3 * sizeof(int), &custom_type);
+\end{lstlisting}
         
+        \paragraph{Supporto Completo a \texttt{MPI\_IN\_PLACE}:}
+        Validata la semantica in-place passando la costante \texttt{MPI\_IN\_PLACE} come \texttt{sendbuf}. In questa modalità, il buffer di ricezione \texttt{recvbuf} funge contemporaneamente da sorgente locale iniziale e da destinazione finale.
+        In questo caso l'output in-place viene confrontato byte per byte con quello out-of-place tramite \texttt{memcpy}.
+
+\paragraph{Operazioni Personalizzate:}
+        Le operazioni di riduzione non hanno impiegato solo gli operatori predefiniti di MPI (ad es. \texttt{MPI\_SUM}), ma anche operazioni definite tramite funzioni
+        (ad es. \texttt{bine\_op}) registrate mediante la funzione \texttt{MPI\_Op\_create}. 
+        Tali operazioni agiscono unicamente sugli elementi validi ignorando i padding intermedi, 
+        accertando che l'engine di riduzione rispetti gli stride del dato senza alterare la memoria adiacente.
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+static void bine_op(void *invec, void *inoutvec, int *len, MPI_Datatype *datatype) {
+    Bine *in = (Bine *)invec;
+    Bine *inout = (Bine *)inoutvec;
+    for (int i = 0; i < *len; i++) {
+        inout[i].i += in[i].i;
+        inout[i].c += in[i].c;
+        inout[i].d += in[i].d; 
+    }
+}
+static inline MPI_Op init_op() {
+    MPI_Op nc;
+    MPI_Op_create((MPI_User_function *)bine_op, 1, &nc);
+    return nc;
+}
+\end{lstlisting}
+
+        \paragraph{Radici Arbitrarie e Ranghi Virtuali:}
+        Nei test delle collettive che assumono una radice (\texttt{MPI\_Bcast}, \texttt{MPI\_Reduce}, \texttt{MPI\_Gather} e \texttt{MPI\_Scatter}), il root non è stato vincolato al rango $0$, 
+        ma è stato impostato dinamicamente su ranghi generici (ad esempio $\text{root} = 3$ o $\text{root} = 5$). 
+        Poiché le topologie ad albero binomiale e negabinario sono costruite assumendo la radice in posizione logica $0$, l'adozione di un root arbitrario richiede la corretta rimappatura dei ranghi logici:
+        \[
+        v_{\text{rank}} = (\text{rank} - \text{root} + \text{comm\_size}) \pmod{\text{comm\_size}}
+        \]
+
     \subsection{MPICH Tests}
-        Oltre ai test custom, sono stati usati anche i test già inclusi in MPICH. 
-        Dopo aver incluso i nuovi algoritmi creati nel file \texttt{test/mpi/maint/coll\_cvars.txt},
-        sono stati eseguiti i test usando il comando \texttt{make testing -j <n>}.
-        Per semplificare l'esecuzione dei test interni si consiglia di specificare un percorso interno alla libreria 
-        in fase di configurazione, invece di specificarne uno esterno, (ad esempio \texttt{./configure \allowbreak -{}-prefix=\$HOME/\allowbreak mpich\_install}).
+        Oltre ai test custom, sono stati usati anche i test già presenti in MPICH. 
+        Per estendere la suite di test interni alla libreria, ho incluso le CVAR dei nuovi algoritmi in \texttt{test/mpi/maint/coll\_cvars.txt}.
+        Successivamente sono stati eseguiti i test, usando il comando \texttt{make testing}.
+        Per semplificare l'esecuzione dei test interni è stato configurato un percorso interno alla libreria 
+        in fase di configurazione, invece di specificarne uno esterno.
         Sfruttando il comportamento di default, infatti, i wrapper del sistema di compilazione riescono a caricare e testare 
         le librerie dinamiche locali appena generate, eliminando la necessità di eseguire preventivamente \texttt{make install}.
         Questi sono gli stessi test che vengono eseguiti al momento della Pull Request nella repository.
@@ -40,7 +133,7 @@
 
     I test sono stati eseguiti sul Supercomputer Leonardo di Cineca \cite{cineca_leonardo_system, leonardo_cineca}, 
     il quale, in data Giugno 2026, si posizionava al 12º posto nella classifica Top500 \cite{top500_2026}. 
-    \begin{table}[htbp]
+    \begin{table}[H]
     \centering
     \caption{\textbf{Specifiche hardware delle partizioni DCGP e Booster sul cluster Leonardo \cite{cineca_leonardo_system}.}}
     \label{tab:setup_sperimentale_hardware}
@@ -61,18 +154,10 @@
     }
     \end{table}
 
-
-    %*** ipc feature : xpmem
-    %*** gpu support : disabled
-    %*** MPICH Flags:
-    %***   libmpi.so CFLAGS:  -O2
-    %***   mpicc CFLAGS: 
-    %***   Runtime checking of AVX2/AVX512F is enabled for selected functions in libmpi.so
-
-    \begin{table}[htbp]
+    \begin{table}[H]
         \centering
         \setlength{\tabcolsep}{4pt} % Riduce lo spazio orizzontale tra le colonne
-        \caption{\textbf{Specifiche software della libreria usata (MPICH).}}
+        \caption{\textbf{Specifiche software di MPICH.}}
         \label{tab:setup_sperimentale_software}
         \begin{tabular}{lll}
             \toprule
@@ -89,14 +174,6 @@
         \end{tabular}
     \end{table}
 
-    \subsection{Algoritmi usati per il confronto}
-        Gli algoritmi BINE sono stati confrontati con tutti gli altri algoritmi di MPICH per la stessa collettiva e,
-        per garantire un confronto equo, tutti i grafici riportano le performance impostando l'algoritmo di default come caso base.
-        In MPICH l'algoritmo di default corrisponde al valore \texttt{auto} della CVAR \texttt{MPICH\_\{COLL\_NAME\}\_INTRA\_ALGORITHM}.
-        L'algoritmo viene selezionato dinamicamente dalla libreria stessa a \textit{runtime} basandosi su delle euristiche per scegliere quello "mediamente"
-        più performante nello specifico contesto. C'è però da considerare che, poiché sistemi diversi presentano un hardware ed un software diversi, 
-        non è detto che questo algoritmo sia in termini assoluti il migliore in ogni caso.
-
     \subsection{Parametri dei test}
         Per ogni collettiva, i benchmark sono stati eseguiti su un numero crescente di nodi $p = 2^k$ (4, 8, 16, 32, 64, 128)
         e su buffer di dimensione crescente $m = 2^j$ (da 32 B a 512 MiB). 
@@ -108,8 +185,8 @@
     lo speedup rispetto all'algoritmo ad albero più performante e lo speedup rispetto all'algoritmo a farfalla più performante. 
     Poiché MPICH è stata compilata senza il supporto GPU, le risorse di accelerazione non sono state coinvolte, eseguendo quindi le comunicazioni tramite i processori Intel Ice Lake host.
     % formule a portata di mano
-    % Formula dello Speedup rispetto all'algoritmo di default: $S = \frac{T_{\text{default}}}{T_{\text{BINE}}}$ \\
-    % Formula dell'efficienza dell'algoritmo di BINE: $E = \frac{T_{\text{serial}}}{p * T_{\text{parallel}}}$
+    % Formula dello Speedup rispetto all'algoritmo di default: $S = \frac{T_{\text{default}}}{T_{\text{Bine}}}$ \\
+    % Formula dell'efficienza dell'algoritmo di Bine: $E = \frac{T_{\text{serial}}}{p * T_{\text{parallel}}}$
     
 \subsection{Broadcast}
 
@@ -126,7 +203,7 @@
             \begin{minipage}[t]{0.68\textwidth}
                 \centering
                 \includegraphics[width=\linewidth]{images/leonardo_bcast_bine_vs_all.pdf}
-                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast (BINE vs ALL).}
+                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Broadcast (Bine vs ALL).}
                 \label{fig:bcast_heatmap_bine_vs_all}
             \end{minipage}\hspace{0.02\textwidth}%
             \begin{minipage}[t]{0.68\textwidth}
@@ -138,15 +215,15 @@
             \hspace*{0.5cm}%
         }
     \end{figure}
-    Dall'heatmap in Figura~\ref{fig:bcast_heatmap_bine_vs_all} si osserva che la variante BINE a
-    latenza ottiene i migliori risultati per messaggi di dimensioni inferiori a 2 \,KiB, dove lo 
+    Dall'heatmap in Figura~\ref{fig:bcast_heatmap_bine_vs_all} si osserva che la variante Bine a
+    latenza ottiene i migliori risultati per messaggi di dimensioni inferiori a 2\,KiB, dove lo 
     speedup rispetto all'algoritmo migliore raggiunge $1.40\times$ su 64 nodi. 
     Per messaggi più grandi, la variante a bandwidth risulta competitiva ma non sempre 
-    superiore, per la presenza di algoritmi come il raben, poiché questi ultimi sfruttano la segmentazione 
+    superiore, per la presenza di algoritmi come il pipelined tree, poiché questi ultimi sfruttano la segmentazione 
     del messaggio riducendo la congestione sulla rete.
-    Nel confronto in Figura~\ref{fig:bcast_heatmap_bine_vs_tree_butterfly} invece,
-    BINE mostra un comportamento simile, poiché gli algoritmi migliori sono gli stessi di Figura~\ref{fig:bcast_heatmap_bine_vs_all},
-    con un aumento delle prestazioni per la variante bandwidth su 4 nodi e 64 \,MiB, dove lo speedup raggiunge $1.09\times$.
+    Nel confronto in Figura~\ref{fig:bcast_heatmap_bine_vs_tree_butterfly}, prendendo in considerazione solo gli algoritmi ad albero e a farfalla,
+    Bine mostra un comportamento analogo,
+    con un miglioramento delle prestazioni per la variante bandwidth su 4 nodi con vettori di 64\,MiB, con uno speedup fino a $1.09\times$.
 
 \subsection{Reduce}
 
@@ -161,7 +238,7 @@
             \begin{minipage}[t]{0.68\textwidth}
                 \centering
                 \includegraphics[width=\linewidth]{images/leonardo_reduce_bine_vs_all.pdf}
-                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce (BINE vs ALL).}
+                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce (Bine vs ALL).}
                 \label{fig:reduce_heatmap_bine_vs_all}
             \end{minipage}\hspace{0.02\textwidth}%
             \begin{minipage}[t]{0.68\textwidth}
@@ -173,6 +250,16 @@
             \hspace*{0.5cm}%
         }
     \end{figure}
+    Dall'analisi dell'heatmap in Figura~\ref{fig:reduce_heatmap_bine_vs_all} si evince che la variante Bine a
+    latenza garantisce le prestazioni migliori per messaggi di taglia ridotta (inferiori a 2\,KiB), dove lo 
+    speedup rispetto alla migliore alternativa di MPICH tocca un picco di $1.72\times$ su 64 nodi. 
+    Al crescere delle dimensioni del buffer, la variante a banda (\textit{bandwidth}) si confronta direttamente 
+    con l'algoritmo di Rabenseifner (\texttt{rabenseifner\_mpich}): quest'ultimo, basandosi su una fase di Reduce-Scatter 
+    seguita da una Gather, risulta particolarmente efficiente per grandi moli di dati, sebbene Bine mantenga 
+    un comportamento competitivo e registri una percentuale di vittoria del 96.2\% con uno speedup medio di $1.14\times$.
+    Nel confronto ristretto agli algoritmi ad albero e a farfalla (Figura~\ref{fig:reduce_heatmap_bine_vs_tree_butterfly}), 
+    Bine conferma un netto vantaggio rispetto all'albero binomiale classico, registrando uno speedup fino a 
+    $1.72\times$ su 64 nodi con messaggi fino a 64\,MiB.
 
 \subsection{Gather}
 
@@ -187,7 +274,7 @@
             \begin{minipage}[t]{0.68\textwidth}
                 \centering
                 \includegraphics[width=\linewidth]{images/leonardo_gather_bine_vs_all.pdf}
-                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather (BINE vs ALL).}
+                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Gather (Bine vs ALL).}
                 \label{fig:gather_heatmap_bine_vs_all}
             \end{minipage}\hspace{0.02\textwidth}%
             \begin{minipage}[t]{0.68\textwidth}
@@ -199,6 +286,14 @@
             \hspace*{0.5cm}%
         }
     \end{figure}
+    Dall'heatmap in Figura~\ref{fig:gather_heatmap_bine_vs_all} si osserva che per l'operazione di Gather
+    l'algoritmo Bine ottiene miglioramenti prestazionali molto marcati, raggiungendo uno speedup massimo 
+    di $2.95\times$ (+195\%) su 64 nodi con messaggi da 8\,MiB, e un incremento di $2.64\times$ (+164\%) su 128 nodi. Tale incremento è dovuto al fatto che in MPICH 
+    le implementazioni di riferimento sono limitate (essenzialmente basate sull'albero binomiale), e Bine 
+    sfrutta efficacemente la località nei passi finali in cui il volume di dati accumulato verso la radice diventa considerevole.
+    Nel confronto ristretto all'albero binomiale (Figura~\ref{fig:gather_heatmap_bine_vs_tree_butterfly}), 
+    Bine mantiene uno speedup positivo su quasi l'intero spettro di taglie e numero di nodi (85.7\% di casi vincenti e media di $1.50\times$), evidenziando 
+    un picco di $2.97\times$ su 64 nodi per messaggi da 8\,MiB.
 
 \subsection{Scatter}
 
@@ -213,7 +308,7 @@
             \begin{minipage}[t]{0.68\textwidth}
                 \centering
                 \includegraphics[width=\linewidth]{images/leonardo_scatter_bine_vs_all.pdf}
-                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter (BINE vs ALL).}
+                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Scatter (Bine vs ALL).}
                 \label{fig:scatter_heatmap_bine_vs_all}
             \end{minipage}\hspace{0.02\textwidth}%
             \begin{minipage}[t]{0.68\textwidth}
@@ -225,6 +320,13 @@
             \hspace*{0.5cm}%
         }
     \end{figure}
+    Come evidenziato dalla Figura~\ref{fig:scatter_heatmap_bine_vs_all}, l'operazione di Scatter mostra 
+    un andamento coerente con la sua natura duale rispetto alla Gather. L'algoritmo Bine raggiunge un valore 
+    massimo di speedup pari a $1.87\times$ su 128 nodi con messaggi di taglia 16\,MiB, riducendo la distanza media 
+    dei salti di comunicazione dalla radice verso i nodi foglia e vincendo nell'87.8\% delle configurazioni. 
+    Nel confronto ristretto agli algoritmi ad albero (Figura~\ref{fig:scatter_heatmap_bine_vs_tree_butterfly}), 
+    si riscontra un vantaggio diffuso rispetto all'albero binomiale predefinito (\texttt{binomial\_mpich}), 
+    con uno speedup fino a $2.01\times$ su 128 nodi per buffer da 32\,MiB e una media di $1.19\times$.
 
 \subsection{Allgather} \label{sec:allgather_reduce_scatter}
 
@@ -240,7 +342,7 @@
             \begin{minipage}[t]{0.68\textwidth}
                 \centering
                 \includegraphics[width=\linewidth]{images/leonardo_allgather_bine_vs_all.pdf}
-                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather (BINE vs ALL).}
+                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allgather (Bine vs ALL).}
                 \label{fig:allgather_heatmap_bine_vs_all}
             \end{minipage}\hspace{0.02\textwidth}%
             \begin{minipage}[t]{0.68\textwidth}
@@ -252,6 +354,14 @@
             \hspace*{0.5cm}%
         }
     \end{figure}
+    Dall'analisi dell'heatmap in Figura~\ref{fig:allgather_heatmap_bine_vs_all} si rileva che le varianti Bine per 
+    l'Allgather offrono prestazioni superiori specialmente per taglie comprese tra 4\,KiB e 4\,MiB, 
+    con un picco di speedup pari a $1.64\times$ su 128 nodi. In questo regime, la variante \texttt{permute} azzera l'overhead 
+    di ripacchettamento dei dati intermedi, massimizzando il throughput della rete. Per messaggi estremamente grandi a basso 
+    numero di nodi, gli algoritmi ad anello (\texttt{ring\_mpich}) mantengono buone prestazioni per via dell'elevato grado 
+    di pipeline, ma all'aumentare della scala a 64 e 128 nodi la complessità logaritmica di Bine si rivela più scalabile.
+    Nel confronto specifico con le famiglie ad albero, recursive doubling e Bruck (Figura~\ref{fig:allgather_heatmap_bine_vs_tree_butterfly}), 
+    Bine mostra un dominio marcato con il 76.6\% di casi vincenti, raggiungendo uno speedup fino a $1.79\times$ su 128 nodi con messaggi da 2\,MiB.
 
 \subsection{Reduce-scatter}
 
@@ -266,7 +376,7 @@
             \begin{minipage}[t]{0.68\textwidth}
                 \centering
                 \includegraphics[width=\linewidth]{images/leonardo_reduce_scatter_bine_vs_all.pdf}
-                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter (BINE vs ALL).}
+                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Reduce-Scatter (Bine vs ALL).}
                 \label{fig:reduce_scatter_heatmap_bine_vs_all}
             \end{minipage}\hspace{0.02\textwidth}%
             \begin{minipage}[t]{0.68\textwidth}
@@ -278,6 +388,14 @@
             \hspace*{0.5cm}%
         }
     \end{figure}
+    I risultati per l'operazione di Reduce-Scatter riportati in Figura~\ref{fig:reduce_scatter_heatmap_bine_vs_all} 
+    evidenziano uno speedup massimo di $1.39\times$ su 64 nodi per messaggi di taglia 512\,KiB. 
+    Analogamente alla Allgather, la combinazione dell'albero Bine con la gestione avanzata dei dati non contigui 
+    (variante \texttt{permute} per messaggi moderati e varianti a trasmissione separata per taglie elevate) 
+    permette di minimizzare il costo di sincronizzazione nei passaggi halving.
+    Nel confronto ristretto agli algoritmi recursive halving e doubling (Figura~\ref{fig:reduce_scatter_heatmap_bine_vs_tree_butterfly}), 
+    Bine registra un netto vantaggio sul 70.2\% delle configurazioni, con speedup che raggiungono $2.50\times$ 
+    su 128 nodi con messaggi da 4\,MiB, a testimonianza della riduzione della congestione sui link globali.
 
 \subsection{Allreduce}
 
@@ -292,7 +410,7 @@
             \begin{minipage}[t]{0.68\textwidth}
                 \centering
                 \includegraphics[width=\linewidth]{images/leonardo_allreduce_bine_vs_all_mean.pdf}
-                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce (BINE vs ALL).}
+                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Allreduce (Bine vs ALL).}
                 \label{fig:allreduce_heatmap_bine_vs_all}
             \end{minipage}\hspace{0.02\textwidth}%
             \begin{minipage}[t]{0.68\textwidth}
@@ -304,6 +422,14 @@
             \hspace*{0.5cm}%
         }
     \end{figure}
+    Dall'heatmap in Figura~\ref{fig:allreduce_heatmap_bine_vs_all} si evince che la variante Bine a latenza 
+    ottiene buone prestazioni rispetto a <nome algoritmi> (fino a 2\,KiB), dove lo speedup tocca 
+    $1.17\times$ su 64 nodi. Per messaggi di grandi dimensioni, la variante a banda a due stadi (Reduce-Scatter 
+    seguita da Allgather) compete con gli algoritmi basati su anello (\texttt{ring\_mpich}) e Rabenseifner: 
+    mentre su configurazioni a pochi nodi gli anelli traggono beneficio dalla granularità fine di suddivisione, 
+    all'aumentare dei nodi (64 e 128 nodi) Bine recupera competitività grazie alla minore distanza di rete percorsa dai blocchi.
+    Nel confronto ristretto con alberi binomiali e recursive doubling (Figura~\ref{fig:allreduce_heatmap_bine_vs_tree_butterfly}), 
+    Bine conferma le prestazioni migliori con uno speedup fino a $1.17\times$ su 128 nodi e messaggi di taglia 1\,MiB.
 
 \subsection{Alltoall}
 
@@ -318,7 +444,7 @@
             \begin{minipage}[t]{0.68\textwidth}
                 \centering
                 \includegraphics[width=\linewidth]{images/leonardo_alltoall_bine_vs_all.pdf}
-                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall (BINE vs ALL).}
+                \caption{Heatmap dello speedup medio fino a 128 nodi per l'operazione Alltoall (Bine vs ALL).}
                 \label{fig:alltoall_heatmap_bine_vs_all}
             \end{minipage}\hspace{0.02\textwidth}%
             \begin{minipage}[t]{0.68\textwidth}
@@ -330,4 +456,6 @@
             \hspace*{0.5cm}%
         }
     \end{figure}
+
+
 

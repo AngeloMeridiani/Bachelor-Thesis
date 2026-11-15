@@ -5,7 +5,7 @@
     MPI (Message Passing Interface) è lo standard \emph{de facto} per il calcolo distribuito di sistemi MIMD (Multiple Instruction Multiple Data)
     e definisce un insieme di funzioni API per la comunicazione tra i processi in esecuzione su uno o più nodi, in modo efficiente e portabile, 
     all'interno di un sistema distribuito.
-    Le funzioni API si dividono in operazioni punto-a-punto, dove due processi inviano e ricevono messaggi, 
+    Le funzioni API si dividono in operazioni punto-a-punto, dove due processi inviano e ricevono dati, 
     oppure operazioni collettive, dove tutti i processi di un comunicatore sono coinvolti nella comunicazione.
 
     Al fine di comprendere appieno il funzionamento delle comunicazioni in MPI e, in particolare, l'implementazione delle operazioni collettive che verranno trattate nei capitoli successivi, vengono di seguito introdotti alcuni concetti di base.
@@ -29,11 +29,14 @@
 
 \subsection{Operazioni punto a punto}
 
-
-\subsection{Operazioni collettive}
-
-
-
+\subsection{Operazioni collettive} \label{sec:mpi_collectives_bg}
+Le collettive sono operazioni eseguite da tutti i nodi dello stesso comunicatore.
+% creare un esempio con bcast su binomial vs bcast su bine.
+% 0: 00_-2 - 00_2
+% 1: 01_-2 - 01_2
+% 2: 11_-2 - 10_2
+% 3: 10_-2 - 11_2
+Da scrivere dopo: Ogni collettiva nella libreria viene implementata secondo diversi algoritmi, ciascuno con un suo caso d'uso.
 \subsection{Comunicazione Bloccante e Non-Bloccante}
     Un'altra distinzione cruciale riguarda la modalità di sincronizzazione:
     \begin{itemize}
@@ -62,7 +65,7 @@
 \section{Alberi Binomiali}
 \subsection{Comunicazione negli alberi binomiali}
 
-    Negli alberi recursive-halving binomiali, ad ogni passo di comunicazione $i \in [0, s-1]$ (dove $s = \log_2 p$ è il numero di passi di comunicazione totali), ogni processo di rank $r$ comunica con il partner
+    Negli alberi recursive-halving binomiali, ad ogni passo di comunicazione $i \in [0, s-1]$ (con $s = \log_2 p$ il numero di passi di comunicazione totali), ogni processo di rank $r$ comunica con il partner
     che differisce per il bit $s - i - 1$ meno significativo, secondo la formula $\delta_{binomial}(i) = 2^{s - i - 1}$. \cite{bine2025} 
     
     Il rank del partner si ottiene quindi tramite la formula: 
@@ -77,9 +80,9 @@
 
 \section{Alberi Bine}
    
-    Gli algoritmi BINE mirano a migliorare la località delle comunicazioni, 
+    Gli algoritmi Bine mirano a migliorare la località delle comunicazioni, 
     mantenendo le caratteristiche degli alberi binomiali e a farfalla. 
-    Di seguito verrà mostrato come, grazie alle proprietà degli alberi BINE,
+    Di seguito verrà mostrato come, grazie alle proprietà degli alberi Bine,
     la distanza tra i processi comunicanti venga ridotta del 33\%. \cite{bine2025}
 
 
@@ -97,7 +100,7 @@
 
 \subsection{Calcolare la rappresentazione negabinaria di un rank}
 
-Negli algoritmi BINE, ogni rank è rappresentato da un valore in notazione negabinaria.
+Negli algoritmi Bine, ogni rank è rappresentato da un valore in notazione negabinaria.
 Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabinaria è mostrato nella Tabella \ref{tab:rappresentazione_negabinaria}.
 
     \begin{table}[htbp]
@@ -121,14 +124,14 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
         \end{tabular}
     \end{table}
 
-\subsection{Comunicazione negli alberi BINE}
+\subsection{Comunicazione negli alberi Bine}
 
-    Negli alberi recursive-halving BINE, i rank comunicano con quelli che differiscono negli ($s-i$) bit meno significativi.
+    Negli alberi recursive-halving Bine, i rank comunicano con quelli che differiscono negli ($s-i$) bit meno significativi.
     Dato $i$ lo step attuale, il rank con cui comunicare viene scelto secondo la seguente formula (che definisce un limite teorico):
     \[ \delta_{bine}(i) = | \sum_{j=0}^{s-i-1} (-2)^j | = | \frac{1}{3} - \frac{1}{3}(-2)^{s-i} | \approx \frac{2^{s-i}}{3} \quad \text{\cite{bine2025}} \]
     Il rank del partner si ottiene convertendo il rank in notazione negabinaria ed effettuando uno XOR bit a bit con una maschera formata da $s-i$ bit a 1:
     \[ r_{partner} = \text{nb2rank}\big( \text{rank2nb}(r) \oplus (\underbrace{111...1}_{\text{\normalsize $s-i$}}) \big) \]
-    Prendiamo come esempio un albero BINE con $p = 16$ e numero di passi $s = 4$. Per il nodo radice $r=0$, avente $\text{rank2nb}(0) = 0000_{-2}$: \\
+    Prendiamo come esempio un albero Bine con $p = 16$ e numero di passi $s = 4$. Per il nodo radice $r=0$, avente $\text{rank2nb}(0) = 0000_{-2}$: \\
     \begin{itemize}
         \item Al primo step $i = 0$, la maschera ha 4 bit a 1 ($1111_{2}$). Il partner in negabinario è $0000_{-2} \oplus 1111_{2} = 1111_{-2}$, corrispondente al rank $-5 \pmod{16} = 11$.
         \item Al secondo step $i = 1$, la maschera ha 3 bit a 1 ($0111_{2}$). Il partner in negabinario è $0000_{-2} \oplus 0111_{2} = 0111_{-2}$, corrispondente al rank $3 \pmod{16} = 3$.
@@ -136,11 +139,11 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
         \item Al quarto step $i = 3$, la maschera ha 1 bit a 1 ($0001_{2}$). Il partner in negabinario è $0000_{-2} \oplus 0001_{2} = 0001_{-2}$, corrispondente al rank $1 \pmod{16} = 1$.
     \end{itemize}
 
-\subsection{Confronto tra alberi BINE e Binomiali}
+\section{Confronto tra alberi Bine e Binomiali}
 
     \[ \frac{\delta_{bine}(i)}{\delta_{binomial}(i)} = \frac{\frac{2^{s-i}}{3}}{2^{s-i-1}} = \frac{2^{s-i}}{3 \cdot 2^{s-i-1}} = \frac{2^{s-i}}{3 \cdot 2^{s-i} \cdot 2^{-1}} = \frac{2}{3} \quad \text{\cite{bine2025}} \]
 
-    Da questo rapporto concludiamo che negli alberi BINE, i rank che comunicano ad uno step $i$ si trovano ad una distanza del 33\% minore rispetto agli alberi binomiali,
+    Da questo rapporto concludiamo che negli alberi Bine, i rank che comunicano ad uno step $i$ si trovano ad una distanza del 33\% minore rispetto agli alberi binomiali,
     riducendo così la probabilità che vengano usati i collegamenti globali per la comunicazione. Quindi il traffico globale viene ridotto al più del 33\%.
 
 % ───────────── Color definitions (one per node) ─────────────
@@ -187,7 +190,7 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
 \node[font=\sffamily\bfseries\Large] at (2, 10) {Bine Tree};
 
 % ═══════════════════════════════════════════════════════════════
-%  BINE TREE 
+%  Bine Tree 
 % ═══════════════════════════════════════════════════════════════
 
 \node[tn=c0] (t0) at (2, 8.8) {0};
@@ -301,9 +304,12 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
 
 \end{tikzpicture}
 }
-\caption{Struttura del BINE Tree confrontato con un Binomial Tree per 16 nodi.}
+\caption{Struttura del Bine Tree confrontato con un Binomial Tree per 16 nodi.}
 \label{fig:bine_tree_structure}
 \end{figure}
+
+% spiegare cosa sono e come si creano.
+\section{Non-contiguous Datatypes e Buffers}
 
 % ============================================================================== %
 %                      MODELLO DI HOCKNEY                                        %
@@ -329,7 +335,7 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
 % ============================================================================== %
 %                      DIFFERENZA TRA LATENCY E BANDWIDTH                        %
 % ============================================================================== %
-\section{Algoritmi ottimizzati per la Latenza}
+\subsection{Algoritmi ottimizzati per la Latenza}
     La latenza indica la quantità di tempo richiesta per trasferire dati da un punto A a un punto B.
     Sono algoritmi specializzati nella trasmissione di piccoli vettori.
     La logica di base è simile per tutte le implementazioni: 
@@ -339,7 +345,7 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
     $\alpha$ viene moltiplicato per un valore più piccolo. Ad esempio, per un'operazione di Broadcast ad albero il costo è pari a:
     \[ T_{\text{lat}} = \log_2(p)\alpha + n\log_2(p)\beta \]
 
-\section{Algoritmi ottimizzati per la Bandwidth}
+\subsection{Algoritmi ottimizzati per la Bandwidth}
     La bandwidth indica la quantità di dati che possono essere trasferiti da un punto A a un punto B in un'unità di tempo.
     Sono quindi algoritmi ottimizzati per la trasmissione di vettori di grandi dimensioni.
     A differenza degli algoritmi ottimizzati per la latenza, per grandi quantità di dati
@@ -356,5 +362,5 @@ Un esempio di come vengono rappresentati i numeri da 0 a 7 in notazione negabina
     In questo caso domina $\beta$, quindi vengono scelti algoritmi dove $\beta$ viene moltiplicato per un valore più piccolo, accettando anche un coefficiente di $\alpha$ maggiore. Ad esempio, per un Broadcast suddiviso in Scatter e Allgather il costo risulta:
     \[ T_{\text{bdw}} = 2\log_2(p)\alpha + 2n\left(\frac{p-1}{p}\right)\beta \]
 
-% spiegare cosa sono e come si creano.
-\section{Non-contiguous Datatypes e Buffers}
+
+

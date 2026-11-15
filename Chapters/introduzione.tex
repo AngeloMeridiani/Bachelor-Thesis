@@ -11,14 +11,23 @@
     come il training di LLM, la ricerca di nuovi farmaci, il protein folding, 
     la decodifica del DNA, l'analisi e la modellazione del clima.
 
-    L'efficienza di queste operazioni dipende pesantemente dalle prestazioni delle operazioni collettive.
-    Le reti di interconnessione sono complesse e alcuni algoritmi, come Bine, cercano di ottimizzare
-    il modo in cui i nodi comunicano con la rete sottostante.
+    L'efficienza di queste computazioni dipende in modo critico dalle prestazioni delle operazioni collettive, 
+    le quali richiedono frequenti fasi di sincronizzazione e scambio di dati tra tutti i processi del sistema.
+    Nei moderni supercomputer si impiegano topologie gerarchiche complesse 
+    (come Dragonfly, Dragonfly+ o Tapered Fat-Tree), in cui i nodi sono raggruppati in chassis e rack: le comunicazioni 
+    intra-gruppo avvengono localmente ad altissima banda e minima latenza, mentre i collegamenti tra gruppi distinti 
+    (\textit{link globali}) costituiscono una risorsa limitata, costosa e soggetta a fenomeni di contesa e congestione di rete.
 
-    Un modo è quello di ridurre il traffico di rete sui collegamenti globali del cluster.
+    Gli algoritmi collettivi convenzionali (come gli alberi binomiali) sono tuttavia agnostici rispetto 
+    alla topologia della rete e accoppiano i processi comunicanti basandosi unicamente sul loro rango logico. 
+    Questo approccio provoca frequenti e ridondanti attraversamenti dei collegamenti globali del cluster. 
+    Per mitigare questo collo di bottiglia, gli algoritmi basati su alberi Bine ottimizzano il modo in cui i nodi comunicano con la rete sottostante: 
+    sfruttando le proprietà della notazione negabinaria, Bine riduce sistematicamente fino al 33\% la distanza logica tra i processi comunicanti, 
+    abbattendo drasticamente il volume di traffico che grava sui collegamenti globali del cluster.
     
 \section{Obiettivo}
-    Questa tesi ha l'obiettivo di implementare, nella libreria MPICH, 
-    il Bine Tree (binomial negabinary), una famiglia di algoritmi implementati in PICO (Performance Insights for Collective Operations)\cite{11520486}, le cui prestazioni sono
-    state valutate, fino a 128 nodi, rispetto agli algoritmi di MPICH della stessa collettiva. Nelle misurazioni
+    L'obiettivo di questo lavoro è implementare in MPICH il la famiglia di algoritmi Bine Tree (binomial negabinary), implementati in PICO (Performance Insights for Collective Operations)\cite{11520486}.
+    Le prestazioni sono state valutate, fino a 128 nodi, rispetto agli algoritmi di MPICH della stessa collettiva. Nelle misurazioni
     si è registrato un miglioramento massimo delle prestazioni fino a $+164\%$ su 128 nodi e fino a $+195\%$ su 64 nodi (operazione Gather a 8 MiB).
+
+\section{Architettura di Von Neumann}
