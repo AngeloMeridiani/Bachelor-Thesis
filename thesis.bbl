@@ -1,5 +1,13 @@
 \begin{thebibliography}{10}
 
+\bibitem{bruck1997}
+Jehoshua Bruck, Ching-Tien Ho, Shlomo Kipnis, Eli Upfal, and Derrick
+  Weathersby.
+\newblock Efficient algorithms for all-to-all communications in
+  multiport/link-connected systems.
+\newblock {\em IEEE Transactions on Parallel and Distributed Systems},
+  8(11):1143--1156, 1997.
+
 \bibitem{cineca_leonardo_system}
 {CINECA}.
 \newblock {Leonardo HPC System Architecture}, 2026.
@@ -31,6 +39,11 @@ Yanfei Guo, Ken Raffenetti, Hui Zhou, Pavan Balaji, Min Si, Abdelhalim Amer,
 \newblock {\em Int. J. High Perform. Comput. Appl.}, 39(2):283–305, March
   2025.
 
+\bibitem{hennessy2019new}
+John~L. Hennessy and David~A. Patterson.
+\newblock A new golden age for computer architecture.
+\newblock {\em Communications of the ACM}, 62(2):48--60, 2019.
+
 \bibitem{10.1177/10943420241263544}
 Michael Heroux, Hui Zhou, Ken Raffenetti, Yanfei Guo, Thomas Gillis, Robert
   Latham, and Rajeev Thakur.
@@ -44,12 +57,30 @@ Roger~W. Hockney.
 \newblock The communication challenge for mpp: Intel paragon and meiko cs-2.
 \newblock {\em Parallel Computing}, 20(3):389--398, 1994.
 
+\bibitem{mpi40}
+{MPI Forum}.
+\newblock {\em {MPI}: A Message-Passing Interface Standard Version 4.0}.
+\newblock High Performance Computing Center Stuttgart (HLRS), 2021.
+
 \bibitem{11520486}
 Saverio Pasqualoni, Tommaso Bonato, Lorenzo Piarulli, Torsten Hoefler, Marco
   Canini, and Daniele De~Sensi.
 \newblock Pico: Performance insights for collective operations.
 \newblock In {\em ISC High Performance 2026 Research Paper Proceedings (41st
   International Conference)}, pages 1--14, 2026.
+
+\bibitem{rabenseifner2004}
+Rolf Rabenseifner.
+\newblock Optimization of collective reduction operations.
+\newblock In {\em Computational Science -- ICCS 2004}, pages 1--9. Springer,
+  2004.
+
+\bibitem{rupp2022microprocessor}
+Karl Rupp.
+\newblock 50 years of microprocessor trend data.
+\newblock \url{https://github.com/karlrupp/microprocessor-trend-data}, 2022.
+\newblock Data up to 2010 collected by M. Horowitz, F. Labont{\'e}, O. Shacham,
+  K. Olukotun, L. Hammond, and C. Batten; 2010--2021 by K. Rupp.
 
 \bibitem{bine2025}
 Daniele~De Sensi, Saverio Pasqualoni, Lorenzo Piarulli, Tommaso Bonato, Seydou

@@ -4,13 +4,24 @@
     Negli ultimi anni, lo sviluppo tecnologico si è scontrato con limiti fisici e termici che rendono 
     sempre più difficile continuare ad aumentare le prestazioni dei singoli core. 
     Questo fenomeno è noto come \textbf{Power Wall}.
+    Come illustrato nella Figura~\ref{fig:processor_trends}, fino al 2004--2005 sia la frequenza di clock sia le prestazioni single-thread 
+    crescevano con tassi esponenziali; tuttavia, a causa dei vincoli di dissipazione termica dei chip (attestato a circa 100--150\,W per socket) 
+    la frequenza ha subito un brusco arresto, tra i 3 e i 4\,GHz, riducendo drasticamente il tasso di incremento prestazionale 
+    annuo dei singoli core dal 52\% ad appena il 3\% \cite{hennessy2019new, rupp2022microprocessor}.
+
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.88\textwidth]{images/50-years-processor-trend.pdf}
+        \caption{Evoluzione storica dei microprocessori negli ultimi 50 anni \cite{rupp2022microprocessor}. Si noti la netta stabilizzazione della frequenza di clock e dei consumi energetici a partire dal 2005 (Power Wall), bilanciata dalla rapida ascesa del numero di core logici.}
+        \label{fig:processor_trends}
+    \end{figure}
+
     Di conseguenza, la crescita prestazionale dei moderni supercomputer non può più fare affidamento 
     esclusivamente sull'aumento della velocità di clock (il cosiddetto approccio \emph{scale-up}).
-    Diventa quindi necessario abbracciare appieno il paradigma del calcolo distribuito \emph{scale-out}, 
+    Diventa quindi necessario adottare un approccio distribuito \emph{scale-out}, 
     dove migliaia di nodi collaborano per risolvere problemi sempre più complessi,
     come il training di LLM, la ricerca di nuovi farmaci, il protein folding, 
     la decodifica del DNA, l'analisi e la modellazione del clima.
-
     L'efficienza di queste computazioni dipende in modo critico dalle prestazioni delle operazioni collettive, 
     le quali richiedono frequenti fasi di sincronizzazione e scambio di dati tra tutti i processi del sistema.
     Nei moderni supercomputer si impiegano topologie gerarchiche complesse 
@@ -25,9 +36,15 @@
     sfruttando le proprietà della notazione negabinaria, Bine riduce sistematicamente fino al 33\% la distanza logica tra i processi comunicanti, 
     abbattendo drasticamente il volume di traffico che grava sui collegamenti globali del cluster.
     
-\section{Obiettivo}
-    L'obiettivo di questo lavoro è implementare in MPICH il la famiglia di algoritmi Bine Tree (binomial negabinary), implementati in PICO (Performance Insights for Collective Operations)\cite{11520486}.
-    Le prestazioni sono state valutate, fino a 128 nodi, rispetto agli algoritmi di MPICH della stessa collettiva. Nelle misurazioni
-    si è registrato un miglioramento massimo delle prestazioni fino a $+164\%$ su 128 nodi e fino a $+195\%$ su 64 nodi (operazione Gather a 8 MiB).
+    \paragraph{Obiettivo:}
+    L'obiettivo di questo lavoro è implementare in MPICH la famiglia di algoritmi \emph{Bine Tree} (binomial negabinary), implementati in PICO (\emph{Performance Insights for Collective Operations})\cite{11520486}.
+    Le prestazioni sono state valutate, fino a 128 nodi, rispetto agli algoritmi di MPICH della stessa collettiva.
 
-\section{Architettura di Von Neumann}
+\section{Struttura della relazione}
+    Il resto dell'elaborato è organizzato come segue:
+    \begin{itemize}
+        \item \textbf{Capitolo 2 (Background):} Introduce i concetti fondamentali dello standard MPI, il modello SPMD, la gestione dei datatype derivati e dei buffer non contigui, e l'architettura interna di MPICH. Vengono inoltre formalizzati gli alberi binomiali e gli alberi Bine, confrontandone le proprietà topologiche e introducendo il modello teorico di Hockney.
+        \item \textbf{Capitolo 3 (Implementazione):} Illustra l'integrazione degli algoritmi Bine all'interno di \emph{MPICH} (Pull Request \texttt{PR 8037}) e del framework \emph{PICO}. Descrive la selezione tramite variabili d'ambiente (\texttt{CVAR}), le primitive interne adottate per la gestione della memoria e degli errori, e l'analisi progettuale e asintotica delle otto operazioni collettive implementate.
+        \item \textbf{Capitolo 4 (Test e Benchmark):} Descrive la configurazione di compilazione, la suite di test funzionali (custom e nativi di MPICH), l'ambiente sperimentale sul supercomputer Leonardo di CINECA e l'analisi delle prestazioni fino a 128 nodi rispetto agli algoritmi di confronto di MPICH.
+        \item \textbf{Capitolo 5 (Conclusioni e Sviluppi Futuri):} Sintetizza i risultati sperimentali ottenuti attraverso un confronto statistico globale e delinea i possibili sviluppi futuri, tra cui il supporto nativo a un numero di processi non potenza di 2 e l'implementazione delle varianti non bloccanti tramite il framework TSP.
+    \end{itemize}

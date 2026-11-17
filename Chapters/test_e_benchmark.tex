@@ -1,4 +1,4 @@
-\chapter{Test e Benchmark}
+\chapter{Test e Benchmark} \label{chap:test_e_benchmark}
 
 \section{Configurazione e Compilazione}
 
@@ -38,7 +38,7 @@ if (rank == root) {
 }
 \end{lstlisting}
 
-        La suite di test custom garantisce una copertura approfondita su tutti gli aspetti critici della gestione della memoria e della semantica MPI:
+        La suite di test custom è stata sviluppata per verificare tutti gli aspetti critici della gestione della memoria e della semantica MPI:
 
         \paragraph{Gestione dei Datatype:}
         I test verificano la corretta gestione dei datatype standard di MPI (\texttt{MPI\_INT}, \texttt{MPI\_CHAR}, \texttt{MPI\_FLOAT}, ecc.). 
@@ -50,9 +50,17 @@ struct Bine {
     double d;
 };
 \end{lstlisting}
-        Tale tipo è stato registrato a runtime mediante \texttt{MPI\_Type\_create\_struct} e \texttt{MPI\_Get\_address} per calcolare i displacement reali dei campi, 
+        Formalmente, questo datatype derivato è descritto dalla sua \textbf{Type Map}, ovvero la sequenza ordinata di coppie formate da tipo primitivo e rispettivo displacement in byte rispetto alla base del buffer:
+        \[
+        \text{TypeMap} = \big\{ (\texttt{MPI\_INT},\, 0),\, (\texttt{MPI\_CHAR},\, \text{disp}_c),\, (\texttt{MPI\_DOUBLE},\, \text{disp}_d) \big\}
+        \]
+        a cui corrisponde la seguente \textbf{Type Signature}:
+        \[
+        \text{TypeSig} = \big( \texttt{MPI\_INT},\, \texttt{MPI\_CHAR},\, \texttt{MPI\_DOUBLE} \big)
+        \]
+        Tale tipo è stato registrato a runtime mediante le funzioni \texttt{MPI\_Get\_address}, \texttt{MPI\_Type\_create\_struct} e \texttt{MPI\_Type\_commit} per calcolare i displacement reali dei campi, 
         verificando che gli algoritmi Bine preservino l'integrità strutturale dei dati senza corrompere i byte di spaziatura intermedi.
-\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize]
+\begin{lstlisting}[language=C, basicstyle=\ttfamily\footnotesize, morekeywords={MPI_Get_address, MPI_Type_create_struct, MPI_Type_commit}]
 static inline MPI_Datatype init_dt() {
     MPI_Datatype b_dt;
     Bine b;
@@ -88,7 +96,7 @@ MPI_Type_create_resized(MPI_INT, sizeof(int), 3 * sizeof(int), &custom_type);
         Validata la semantica in-place passando la costante \texttt{MPI\_IN\_PLACE} come \texttt{sendbuf}. In questa modalità, il buffer di ricezione \texttt{recvbuf} funge contemporaneamente da sorgente locale iniziale e da destinazione finale.
         In questo caso l'output in-place viene confrontato byte per byte con quello out-of-place tramite \texttt{memcpy}.
 
-\paragraph{Operazioni Personalizzate:}
+    \paragraph{Operazioni Personalizzate:}
         Le operazioni di riduzione non hanno impiegato solo gli operatori predefiniti di MPI (ad es. \texttt{MPI\_SUM}), ma anche operazioni definite tramite funzioni
         (ad es. \texttt{bine\_op}) registrate mediante la funzione \texttt{MPI\_Op\_create}. 
         Tali operazioni agiscono unicamente sugli elementi validi ignorando i padding intermedi, 
@@ -119,8 +127,8 @@ static inline MPI_Op init_op() {
         \]
 
     \subsection{MPICH Tests}
-        Oltre ai test custom, sono stati usati anche i test già presenti in MPICH. 
-        Per estendere la suite di test interni alla libreria, ho incluso le CVAR dei nuovi algoritmi in \texttt{test/mpi/maint/coll\_cvars.txt}.
+        Oltre ai test custom, sono stati usati anche i test già presenti in MPICH.
+        Per estendere la suite di test interni alla libreria, sono state aggiunte le CVAR dei nuovi algoritmi in \texttt{test/mpi/maint/coll\_cvars.txt}.
         Successivamente sono stati eseguiti i test, usando il comando \texttt{make testing}.
         Per semplificare l'esecuzione dei test interni è stato configurato un percorso interno alla libreria 
         in fase di configurazione, invece di specificarne uno esterno.
@@ -133,26 +141,27 @@ static inline MPI_Op init_op() {
 
     I test sono stati eseguiti sul Supercomputer Leonardo di Cineca \cite{cineca_leonardo_system, leonardo_cineca}, 
     il quale, in data Giugno 2026, si posizionava al 12º posto nella classifica Top500 \cite{top500_2026}. 
+    Le misurazioni sono state condotte sulla partizione Booster, le cui specifiche hardware sono riassunte nella Tabella~\ref{tab:setup_sperimentale_hardware}.
     \begin{table}[H]
     \centering
-    \caption{\textbf{Specifiche hardware delle partizioni DCGP e Booster sul cluster Leonardo \cite{cineca_leonardo_system}.}}
+    \caption{\textbf{Specifiche hardware della partizione Booster sul cluster Leonardo \cite{cineca_leonardo_system}.}}
     \label{tab:setup_sperimentale_hardware}
-    \makebox[\textwidth][c]{
-        \begin{tabular}{l p{5.5cm} p{5.5cm}}
-            \toprule
-            \textbf{Componente} & \textbf{Partizione DCGP} & \textbf{Partizione Booster} \\
-            \midrule
-            \textbf{Sistema Operativo} & Red Hat Enterprise Linux 8.7 & Red Hat Enterprise Linux 8.7 \\
-            \textbf{Nodi di calcolo} & 1536 nodi & 3456 nodi \\
-            \textbf{CPU per nodo} & 2 $\times$ 56-core Intel Xeon Platinum 8480+ (Sapphire Rapids), 2.0 GHz & 1 $\times$ 32-core Intel Xeon Platinum 8358 (Ice Lake), 2.6 GHz \\
-            \textbf{GPU per nodo} & - & 4 $\times$ NVIDIA Ampere A100 SXM4 (64GB HBM2) \\
-            \textbf{RAM per nodo} & 512 GB & 512 GB \\
-            \textbf{Rete Interna} & 200G HDR Infiniband Dragonfly+ & 200G HDR Infiniband Dragonfly+ \\
-            \textbf{Job Scheduler} & SLURM 25.05.7 & SLURM 25.05.7 \\
-            \bottomrule
-        \end{tabular}
-    }
+    \begin{tabular}{l p{8.5cm}}
+        \toprule
+        \textbf{Componente} & \textbf{Partizione Booster} \\
+        \midrule
+        \textbf{Sistema Operativo} & Red Hat Enterprise Linux 8.7 \\
+        \textbf{Nodi di calcolo} & 3456 nodi \\
+        \textbf{CPU per nodo} & 1 $\times$ 32-core Intel Xeon Platinum 8358 (Ice Lake), 2.6 GHz \\
+        \textbf{GPU per nodo} & 4 $\times$ NVIDIA Ampere A100 SXM4 (64GB HBM2) \\
+        \textbf{RAM per nodo} & 512 GB \\
+        \textbf{Rete Interna} & 200G HDR Infiniband Dragonfly+ \\
+        \textbf{Job Scheduler} & SLURM 25.05.7 \\
+        \bottomrule
+    \end{tabular}
     \end{table}
+
+    I dettagli relativi allo stack software di MPICH, al compilatore e alle opzioni di ottimizzazione utilizzate per i test sono riportati nella Tabella~\ref{tab:setup_sperimentale_software}.
 
     \begin{table}[H]
         \centering
@@ -181,12 +190,16 @@ static inline MPI_Op init_op() {
 
 \section{Benchmarks}
     
-    Tutti i benchmark presentati in questa sezione sono stati eseguiti sul Booster Module di Leonardo e, scalando fino a 128 nodi, mostrano gli heatmap dello speedup medio rispetto all'algoritmo più performante, 
-    lo speedup rispetto all'algoritmo ad albero più performante e lo speedup rispetto all'algoritmo a farfalla più performante. 
-    Poiché MPICH è stata compilata senza il supporto GPU, le risorse di accelerazione non sono state coinvolte, eseguendo quindi le comunicazioni tramite i processori Intel Ice Lake host.
-    % formule a portata di mano
-    % Formula dello Speedup rispetto all'algoritmo di default: $S = \frac{T_{\text{default}}}{T_{\text{Bine}}}$ \\
-    % Formula dell'efficienza dell'algoritmo di Bine: $E = \frac{T_{\text{serial}}}{p * T_{\text{parallel}}}$
+    Tutti i benchmark presentati in questa sezione sono stati eseguiti sul Booster Module di Leonardo scalando fino a 128 nodi. 
+    Di seguito ciascuna collettiva presenta due heatmap, che illustrano rispettivamente lo speedup rispetto all'algoritmo generale più performante e 
+    lo speedup rispetto all'algoritmo ad albero o a farfalla più performante.
+
+    Lo speedup $S$ rispetto all'algoritmo di riferimento è definito come:
+    \[
+    S = \frac{T_{\text{BestOther}}}{T_{\text{Bine}}}
+    \]
+    dove un valore $S > 1$ indica che l'algoritmo Bine risulta più veloce del miglior algoritmo considerato, mentre $S < 1$ indica una prestazione inferiore.
+
     
 \subsection{Broadcast}
 
@@ -215,15 +228,18 @@ static inline MPI_Op init_op() {
             \hspace*{0.5cm}%
         }
     \end{figure}
-    Dall'heatmap in Figura~\ref{fig:bcast_heatmap_bine_vs_all} si osserva che la variante Bine a
-    latenza ottiene i migliori risultati per messaggi di dimensioni inferiori a 2\,KiB, dove lo 
-    speedup rispetto all'algoritmo migliore raggiunge $1.40\times$ su 64 nodi. 
-    Per messaggi più grandi, la variante a bandwidth risulta competitiva ma non sempre 
+    Dalla heatmap in Figura~\ref{fig:bcast_heatmap_bine_vs_all} si osserva che la variante Bine a
+    latenza ottiene i migliori risultati per messaggi di dimensioni minori o uguali a 2\,KiB, dove lo
+    speedup rispetto all'algoritmo migliore raggiunge $1.40\times$ su 64 nodi e 32\,B. Come ci si aspettava,
+    l'algoritmo Bine a latenza raggiunge i risultati migliori con messaggi piccoli e passi di comunicazione maggiori.
+    Per messaggi più grandi, la variante bandwidth risulta competitiva ma non sempre 
     superiore, per la presenza di algoritmi come il pipelined tree, poiché questi ultimi sfruttano la segmentazione 
     del messaggio riducendo la congestione sulla rete.
     Nel confronto in Figura~\ref{fig:bcast_heatmap_bine_vs_tree_butterfly}, prendendo in considerazione solo gli algoritmi ad albero e a farfalla,
     Bine mostra un comportamento analogo,
     con un miglioramento delle prestazioni per la variante bandwidth su 4 nodi con vettori di 64\,MiB, con uno speedup fino a $1.09\times$.
+    Lo speedup coerente tra Figura~\ref{fig:bcast_heatmap_bine_vs_tree_butterfly} e Figura~\ref{fig:bcast_heatmap_bine_vs_all} conferma 
+    che la variante bandwidth fatica contro l'algoritmo \texttt{pipelined\_tree\_mpich}.
 
 \subsection{Reduce}
 
@@ -254,9 +270,9 @@ static inline MPI_Op init_op() {
     latenza garantisce le prestazioni migliori per messaggi di taglia ridotta (inferiori a 2\,KiB), dove lo 
     speedup rispetto alla migliore alternativa di MPICH tocca un picco di $1.72\times$ su 64 nodi. 
     Al crescere delle dimensioni del buffer, la variante a banda (\textit{bandwidth}) si confronta direttamente 
-    con l'algoritmo di Rabenseifner (\texttt{rabenseifner\_mpich}): quest'ultimo, basandosi su una fase di Reduce-Scatter 
+    con l'algoritmo di Rabenseifner (\texttt{rabenseifner\_mpich}), il quale ha lo stesso costo: quest'ultimo, basandosi su una fase di Reduce-Scatter 
     seguita da una Gather, risulta particolarmente efficiente per grandi moli di dati, sebbene Bine mantenga 
-    un comportamento competitivo e registri una percentuale di vittoria del 96.2\% con uno speedup medio di $1.14\times$.
+    un comportamento competitivo.
     Nel confronto ristretto agli algoritmi ad albero e a farfalla (Figura~\ref{fig:reduce_heatmap_bine_vs_tree_butterfly}), 
     Bine conferma un netto vantaggio rispetto all'albero binomiale classico, registrando uno speedup fino a 
     $1.72\times$ su 64 nodi con messaggi fino a 64\,MiB.
@@ -286,14 +302,13 @@ static inline MPI_Op init_op() {
             \hspace*{0.5cm}%
         }
     \end{figure}
-    Dall'heatmap in Figura~\ref{fig:gather_heatmap_bine_vs_all} si osserva che per l'operazione di Gather
-    l'algoritmo Bine ottiene miglioramenti prestazionali molto marcati, raggiungendo uno speedup massimo 
-    di $2.95\times$ (+195\%) su 64 nodi con messaggi da 8\,MiB, e un incremento di $2.64\times$ (+164\%) su 128 nodi. Tale incremento è dovuto al fatto che in MPICH 
-    le implementazioni di riferimento sono limitate (essenzialmente basate sull'albero binomiale), e Bine 
+    Dalla heatmap in Figura~\ref{fig:gather_heatmap_bine_vs_all} si osserva che Gather è l'operazione in cui
+    l'algoritmo Bine ottiene lo speedup migliore, raggiungendo un incremento di $2.95\times$ (+195\%) su 64 nodi con messaggi da 8\,MiB, e uno di $2.64\times$ (+164\%) su 128 nodi. 
+    Questo incremento è dovuto al fatto che in MPICH 
+    le implementazioni di riferimento sono limitate, e Bine 
     sfrutta efficacemente la località nei passi finali in cui il volume di dati accumulato verso la radice diventa considerevole.
-    Nel confronto ristretto all'albero binomiale (Figura~\ref{fig:gather_heatmap_bine_vs_tree_butterfly}), 
-    Bine mantiene uno speedup positivo su quasi l'intero spettro di taglie e numero di nodi (85.7\% di casi vincenti e media di $1.50\times$), evidenziando 
-    un picco di $2.97\times$ su 64 nodi per messaggi da 8\,MiB.
+    Nel confronto ristretto all'albero binomiale (Figura~\ref{fig:gather_heatmap_bine_vs_tree_butterfly}) si 
+    conferma l'incremento di performance rispetto all'algoritmo binomiale.
 
 \subsection{Scatter}
 
@@ -320,8 +335,8 @@ static inline MPI_Op init_op() {
             \hspace*{0.5cm}%
         }
     \end{figure}
-    Come evidenziato dalla Figura~\ref{fig:scatter_heatmap_bine_vs_all}, l'operazione di Scatter mostra 
-    un andamento coerente con la sua natura duale rispetto alla Gather. L'algoritmo Bine raggiunge un valore 
+    Analogamente all'operazione Gather, anche per la Scatter il principale algoritmo di riferimento in MPICH è l'albero binomiale.
+    Nella Figura~\ref{fig:scatter_heatmap_bine_vs_all}, l'algoritmo Bine raggiunge un valore 
     massimo di speedup pari a $1.87\times$ su 128 nodi con messaggi di taglia 16\,MiB, riducendo la distanza media 
     dei salti di comunicazione dalla radice verso i nodi foglia e vincendo nell'87.8\% delle configurazioni. 
     Nel confronto ristretto agli algoritmi ad albero (Figura~\ref{fig:scatter_heatmap_bine_vs_tree_butterfly}), 
@@ -355,13 +370,11 @@ static inline MPI_Op init_op() {
         }
     \end{figure}
     Dall'analisi dell'heatmap in Figura~\ref{fig:allgather_heatmap_bine_vs_all} si rileva che le varianti Bine per 
-    l'Allgather offrono prestazioni superiori specialmente per taglie comprese tra 4\,KiB e 4\,MiB, 
-    con un picco di speedup pari a $1.64\times$ su 128 nodi. In questo regime, la variante \texttt{permute} azzera l'overhead 
-    di ripacchettamento dei dati intermedi, massimizzando il throughput della rete. Per messaggi estremamente grandi a basso 
-    numero di nodi, gli algoritmi ad anello (\texttt{ring\_mpich}) mantengono buone prestazioni per via dell'elevato grado 
-    di pipeline, ma all'aumentare della scala a 64 e 128 nodi la complessità logaritmica di Bine si rivela più scalabile.
-    Nel confronto specifico con le famiglie ad albero, recursive doubling e Bruck (Figura~\ref{fig:allgather_heatmap_bine_vs_tree_butterfly}), 
-    Bine mostra un dominio marcato con il 76.6\% di casi vincenti, raggiungendo uno speedup fino a $1.79\times$ su 128 nodi con messaggi da 2\,MiB.
+    l'Allgather offrono prestazioni superiori specialmente per taglie comprese tra 128\,KiB e 64\,MiB, 
+    con un picco di speedup pari a $1.64\times$ su 64 nodi. Per messaggi estremamente grandi a basso numero di nodi ($p \le 16$), gli algoritmi ad anello (\texttt{ring\_mpich}) mantengono buone prestazioni per via dell'elevato grado di pipeline, sfruttando appieno il costo di banda teorico ottimale $\left(\frac{p-1}{p}\right) n \beta$ con un impatto di latenza $(p-1)\alpha$ ancora contenuto. Tuttavia, all'aumentare della scala a 64 e 128 nodi, la latenza lineare del Ring diventa fortemente penalizzante (raggiungendo $127$ passi seriali su 128 nodi), mentre la complessità logaritmica di Bine ($T = \log_2(p)\alpha + \left(\frac{p-1}{p}\right) n \beta$, pari a soli 7 passi) garantisce una scalabilità nettamente superiore.
+    Nel confronto di Figura~\ref{fig:allgather_heatmap_bine_vs_tree_butterfly}, dove non appare l'algoritmo ad anello, 
+    la variante Bine \emph{Block by Block} raggiunge uno speedup maggiore dove era surclassato dal \texttt{ring\_mpich}, fino a $1.79\times$ su 64 nodi con messaggi da 512\,MiB, 
+    dimostrandosi una buona alternativa rispetto a tutti gli altri algoritmi ad albero e a farfalla,superando sia \texttt{recursive\_doubling} grazie alla maggiore località topologica, sia \texttt{brucks\_mpich} evitando l'overhead delle rotazioni locali in memoria.
 
 \subsection{Reduce-scatter}
 
@@ -395,7 +408,7 @@ static inline MPI_Op init_op() {
     permette di minimizzare il costo di sincronizzazione nei passaggi halving.
     Nel confronto ristretto agli algoritmi recursive halving e doubling (Figura~\ref{fig:reduce_scatter_heatmap_bine_vs_tree_butterfly}), 
     Bine registra un netto vantaggio sul 70.2\% delle configurazioni, con speedup che raggiungono $2.50\times$ 
-    su 128 nodi con messaggi da 4\,MiB, a testimonianza della riduzione della congestione sui link globali.
+    su 128 nodi con messaggi da 4\,MiB, grazie alla minore congestione sui link globali.
 
 \subsection{Allreduce}
 
@@ -422,12 +435,12 @@ static inline MPI_Op init_op() {
             \hspace*{0.5cm}%
         }
     \end{figure}
-    Dall'heatmap in Figura~\ref{fig:allreduce_heatmap_bine_vs_all} si evince che la variante Bine a latenza 
-    ottiene buone prestazioni rispetto a <nome algoritmi> (fino a 2\,KiB), dove lo speedup tocca 
+    Dalla heatmap in Figura~\ref{fig:allreduce_heatmap_bine_vs_all} si evince che la variante Bine a latenza 
+    ottiene buone prestazioni rispetto agli algoritmi ad albero binomiale e recursive doubling per messaggi piccoli (fino a 2\,KiB), dove lo speedup tocca 
     $1.17\times$ su 64 nodi. Per messaggi di grandi dimensioni, la variante a banda a due stadi (Reduce-Scatter 
     seguita da Allgather) compete con gli algoritmi basati su anello (\texttt{ring\_mpich}) e Rabenseifner: 
-    mentre su configurazioni a pochi nodi gli anelli traggono beneficio dalla granularità fine di suddivisione, 
-    all'aumentare dei nodi (64 e 128 nodi) Bine recupera competitività grazie alla minore distanza di rete percorsa dai blocchi.
+    mentre su configurazioni a pochi nodi l'anello beneficia del costo di banda minimo $2\left(\frac{p-1}{p}\right)n\beta$ a fronte di un overhead di latenza $2(p-1)\alpha$ contenuto, 
+    all'aumentare dei nodi (64 e 128 nodi) la latenza lineare dell'anello degrada visibilmente, permettendo a Bine di prevalere grazie alla scalabilità logaritmica $2\log_2(p)\alpha$ e alla sensibile riduzione della congestione tra i gruppi della rete.
     Nel confronto ristretto con alberi binomiali e recursive doubling (Figura~\ref{fig:allreduce_heatmap_bine_vs_tree_butterfly}), 
     Bine conferma le prestazioni migliori con uno speedup fino a $1.17\times$ su 128 nodi e messaggi di taglia 1\,MiB.
 
@@ -457,5 +470,10 @@ static inline MPI_Op init_op() {
         }
     \end{figure}
 
+    In Figura~\ref{fig:alltoall_heatmap_bine_vs_all} risulta che Alltoall sia l'algoritmo Bine più sfavorito 
+    rispetto agli altri algoritmi di riferimento in MPICH, con uno speedup di circa $0.78\times$ sui messaggi grandi contro \texttt{scattered\_mpich} e \texttt{pairwise\_mpich}. 
+    Questo divario di prestazioni su messaggi medi e grandi si ha perché questi algoritmi sono ottimizzati per la banda ($n\beta$), poiché scambiano i dati direttamente a coppie senza passi intermedi. 
 
+    La validità dell'algoritmo Bine è però dimostrata nel confronto con l'algoritmo di Bruck (Figura~\ref{fig:alltoall_heatmap_bine_vs_tree_butterfly}), con uno speedup medio di $1.33\times$ e un picco di $2.20\times$ su 8 nodi e 128\,KiB. 
+    In questo caso il confronto avviene esclusivamente contro \texttt{brucks\_mpich}, che è l'unico algoritmo per Alltoall in MPICH basato su passi logaritmici ($\log_2(p)\alpha$). In questo confronto Bine vince nell'89.8\% dei casi, riducendo la contesa sulla rete rispetto alle rotazioni standard di Bruck.
 

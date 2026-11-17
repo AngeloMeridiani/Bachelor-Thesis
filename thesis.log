@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.9.25)  15 NOV 2026 19:34
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2025/dev/Debian) (preloaded format=pdflatex 2026.9.25)  17 NOV 2026 01:18
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1215,7 +1215,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `lmss' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-<sapienzalogo.pdf, id=256, 288.07625pt x 89.33376pt>
+<sapienzalogo.pdf, id=244, 288.07625pt x 89.33376pt>
 File: sapienzalogo.pdf Graphic file (type pdf)
 <use sapienzalogo.pdf>
 Package pdftex.def Info: sapienzalogo.pdf  used on input line 140.
@@ -1306,18 +1306,22 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 
 [4] (./Chapters/introduzione.tex
 Chapter 1.
+<images/50-years-processor-trend.pdf, id=341, 289.08pt x 201.75375pt>
+File: images/50-years-processor-trend.pdf Graphic file (type pdf)
+<use images/50-years-processor-trend.pdf>
+Package pdftex.def Info: images/50-years-processor-trend.pdf  used on input lin
+e 14.
+(pdftex.def)             Requested size: 348.48193pt x 243.22386pt.
 
 
 [1
 
 
 
-]) (./Chapters/background.tex
+ <./images/50-years-processor-trend.pdf>]
+LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 4
+7.
 
-[2{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}]
-Chapter 2.
-LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 2
-1.
 (/usr/share/texmf/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
@@ -1327,44 +1331,62 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             See the microtype manual for details.
 
 
-[3
+[2]) (./Chapters/background.tex
 
-]
-Overfull \hbox (9.67259pt too wide) in paragraph at lines 43--44
-[]\T1/lmr/bx/n/10.95 (-20) Comunicazione Bloc-cante: \T1/lmr/m/n/10.95 (-20) Le
- fun-zioni bloc-canti (come \T1/lmtt/m/n/10.95 MPI_Send \T1/lmr/m/n/10.95 (-20)
- o \T1/lmtt/m/n/10.95 MPI_Recv\T1/lmr/m/n/10.95 (-20) )
+[3]
+Chapter 2.
+
+
+[4
+
+{/usr/share/texmf/fonts/enc/dvips/lm/lm-rm.enc}{/usr/share/texmf/fonts/enc/dvip
+s/lm/lm-mathit.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathsy.enc}]
+Underfull \hbox (badness 10000) in paragraph at lines 31--37
+
  []
 
+
+
+[5]
+
+[6]
+
+[7{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10.95> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 54.
-<images/MPICH_Arch.drawio.pdf, id=375, 463.7325pt x 241.86359pt>
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 108.
+<images/MPICH_Arch.drawio.pdf, id=411, 463.7325pt x 241.86359pt>
 File: images/MPICH_Arch.drawio.pdf Graphic file (type pdf)
 <use images/MPICH_Arch.drawio.pdf>
-Package pdftex.def Info: images/MPICH_Arch.drawio.pdf  used on input line 60.
+Package pdftex.def Info: images/MPICH_Arch.drawio.pdf  used on input line 115.
 (pdftex.def)             Requested size: 396.0pt x 206.54086pt.
 
 
-[4{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathit.enc}{/usr/share/texmf/fonts/en
-c/dvips/lm/lm-mathsy.enc}]
-Underfull \hbox (badness 10000) in paragraph at lines 72--74
+[8 <./images/MPICH_Arch.drawio.pdf>]
+<images/binomial_costruction.png, id=432, 320.397pt x 152.36925pt>
+File: images/binomial_costruction.png Graphic file (type png)
+<use images/binomial_costruction.png>
+Package pdftex.def Info: images/binomial_costruction.png  used on input line 12
+9.
+(pdftex.def)             Requested size: 336.60242pt x 160.08542pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 140--142
 
  []
 
 
 
-[5 <./images/MPICH_Arch.drawio.pdf>]
+[9 <./images/binomial_costruction.png>]
 
-[6{/usr/share/texmf/fonts/enc/dvips/lm/lm-mathex.enc}]
-Underfull \hbox (badness 10000) in paragraph at lines 133--135
+[10]
+Underfull \hbox (badness 10000) in paragraph at lines 198--200
 
  []
 
 
 
-[7]
+[11]
 
-[8]) (./Chapters/implementazione.tex
+[12]) (./Chapters/implementazione.tex
 (/usr/share/texlive/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2024/09/23 1.10c listings language file
 )
@@ -1372,46 +1394,30 @@ File: lstlang1.sty 2024/09/23 1.10c listings language file
 File: lstmisc.sty 2024/09/23 1.10c (Carsten Heinz)
 )
 
-[9]
+[13]
 Chapter 3.
 
 
-[10
+[14
 
 ]
-Overfull \hbox (1.52768pt too wide) in paragraph at lines 116--119
-\T1/lmtt/m/n/10.95 func-commkind \T1/lmr/m/n/10.95 (-20) (es. \T1/lmtt/m/n/10.9
-5 bcast-intra\T1/lmr/m/n/10.95 (-20) ), \T1/lmtt/m/n/10.95 extra_params \T1/lmr
-/m/n/10.95 (-20) (come \T1/lmtt/m/n/10.95 bine_type\T1/lmr/m/n/10.95 (-20) ), \
-T1/lmtt/m/n/10.95 cvar_params
- []
 
-
-
-[11]
-Overfull \hbox (27.14836pt too wide) in paragraph at lines 140--143
+[15]
+Overfull \hbox (27.14836pt too wide) in paragraph at lines 136--139
 []\T1/lmr/m/n/10.95 (-20) Infine, per l'allocazione tem-po-ranea dei buffer si 
 adotta la macro \T1/lmtt/m/n/10.95 MPIR_CHKLMEM_MALLOC
  []
 
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <10> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 150.
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 146.
 
-
-[12]
-
-[13]
-LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <9> not available
-(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 242.
-
-
-[14]
-
-[15]
 
 [16]
 
 [17]
+LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <9> not available
+(Font)              Font shape `T1/lmtt/b/n' tried instead on input line 238.
+
 
 [18]
 
@@ -1419,9 +1425,19 @@ LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <9> not available
 
 [20]
 
-[21]) (./Chapters/test_e_benchmark.tex
+[21]
 
 [22]
+
+[23]
+
+[24]
+
+[25]
+
+[26]) (./Chapters/test_e_benchmark.tex
+
+[27]
 Chapter 4.
 (/usr/share/texlive/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2024/09/23 1.10c listings language file
@@ -1435,17 +1451,10 @@ Underfull \hbox (badness 10000) in paragraph at lines 5--6
 
 
 
-[23
+[28
 
 ]
-Overfull \hbox (41.73448pt too wide) in paragraph at lines 53--55
-\T1/lmr/m/n/10.95 (-20) Tale tipo è stato reg-is-trato a run-time me-di-ante \T
-1/lmtt/m/n/10.95 MPI_Type_create_struct \T1/lmr/m/n/10.95 (-20) e \T1/lmtt/m/n/
-10.95 MPI_Get_address
- []
-
-
-Overfull \hbox (44.17094pt too wide) in paragraph at lines 75--79
+Overfull \hbox (44.17094pt too wide) in paragraph at lines 83--87
  []\T1/lmr/bx/n/10.95 (-20) Buffer Non Con-tigui:[] \T1/lmr/m/n/10.95 (-20) Tra
 mite le fun-zioni \T1/lmtt/m/n/10.95 MPI_Type_vector \T1/lmr/m/n/10.95 (-20) e 
 \T1/lmtt/m/n/10.95 MPI_Type_create_resized
@@ -1453,266 +1462,263 @@ mite le fun-zioni \T1/lmtt/m/n/10.95 MPI_Type_vector \T1/lmr/m/n/10.95 (-20) e
 
 
 
-[24]
+[29]
 
-[25]
+[30]
 
-[26]
-<images/leonardo_bcast_bine_vs_all.pdf, id=710, 752.84692pt x 465.95418pt>
+[31]
+<images/leonardo_bcast_bine_vs_all.pdf, id=827, 752.84692pt x 465.95418pt>
 File: images/leonardo_bcast_bine_vs_all.pdf Graphic file (type pdf)
 <use images/leonardo_bcast_bine_vs_all.pdf>
 Package pdftex.def Info: images/leonardo_bcast_bine_vs_all.pdf  used on input l
-ine 216.
+ine 229.
 (pdftex.def)             Requested size: 269.2771pt x 166.65556pt.
-<images/leonardo_bcast_bine_vs_tree_butterfly.pdf, id=711, 752.84692pt x 465.95
+<images/leonardo_bcast_bine_vs_tree_butterfly.pdf, id=828, 752.84692pt x 465.95
 418pt>
 File: images/leonardo_bcast_bine_vs_tree_butterfly.pdf Graphic file (type pdf)
 <use images/leonardo_bcast_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/leonardo_bcast_bine_vs_tree_butterfly.pdf  used
- on input line 216.
+ on input line 229.
 (pdftex.def)             Requested size: 269.2771pt x 166.65556pt.
 
 
-[27 <./images/leonardo_bcast_bine_vs_all.pdf> <./images/leonardo_bcast_bine_vs_
-tree_butterfly.pdf>]
-<images/leonardo_reduce_bine_vs_all.pdf, id=755, 752.84221pt x 465.95418pt>
+[32]
+<images/leonardo_reduce_bine_vs_all.pdf, id=841, 752.84221pt x 465.95418pt>
 File: images/leonardo_reduce_bine_vs_all.pdf Graphic file (type pdf)
 <use images/leonardo_reduce_bine_vs_all.pdf>
 Package pdftex.def Info: images/leonardo_reduce_bine_vs_all.pdf  used on input 
-line 251.
+line 267.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
-<images/leonardo_reduce_bine_vs_tree_butterfly.pdf, id=756, 752.84221pt x 465.9
+<images/leonardo_reduce_bine_vs_tree_butterfly.pdf, id=842, 752.84221pt x 465.9
 5418pt>
 File: images/leonardo_reduce_bine_vs_tree_butterfly.pdf Graphic file (type pdf)
 
 <use images/leonardo_reduce_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/leonardo_reduce_bine_vs_tree_butterfly.pdf  use
-d on input line 251.
+d on input line 267.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
-<images/leonardo_gather_bine_vs_all.pdf, id=761, 752.84221pt x 465.95418pt>
+
+
+[33 <./images/leonardo_bcast_bine_vs_all.pdf> <./images/leonardo_bcast_bine_vs_
+tree_butterfly.pdf>]
+<images/leonardo_gather_bine_vs_all.pdf, id=886, 752.84221pt x 465.95418pt>
 File: images/leonardo_gather_bine_vs_all.pdf Graphic file (type pdf)
 <use images/leonardo_gather_bine_vs_all.pdf>
 Package pdftex.def Info: images/leonardo_gather_bine_vs_all.pdf  used on input 
-line 287.
+line 303.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
-<images/leonardo_gather_bine_vs_tree_butterfly.pdf, id=762, 752.84221pt x 465.9
+<images/leonardo_gather_bine_vs_tree_butterfly.pdf, id=887, 752.84221pt x 465.9
 5418pt>
 File: images/leonardo_gather_bine_vs_tree_butterfly.pdf Graphic file (type pdf)
 
 <use images/leonardo_gather_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/leonardo_gather_bine_vs_tree_butterfly.pdf  use
-d on input line 287.
+d on input line 303.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
 
 
-[28 <./images/leonardo_reduce_bine_vs_all.pdf> <./images/leonardo_reduce_bine_v
+[34 <./images/leonardo_reduce_bine_vs_all.pdf> <./images/leonardo_reduce_bine_v
 s_tree_butterfly.pdf>]
-<images/leonardo_scatter_bine_vs_all.pdf, id=808, 752.84221pt x 465.95418pt>
+<images/leonardo_scatter_bine_vs_all.pdf, id=932, 752.84221pt x 465.95418pt>
 File: images/leonardo_scatter_bine_vs_all.pdf Graphic file (type pdf)
 <use images/leonardo_scatter_bine_vs_all.pdf>
 Package pdftex.def Info: images/leonardo_scatter_bine_vs_all.pdf  used on input
- line 321.
+ line 336.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
-<images/leonardo_scatter_bine_vs_tree_butterfly.pdf, id=809, 752.35805pt x 465.
+<images/leonardo_scatter_bine_vs_tree_butterfly.pdf, id=933, 752.35805pt x 465.
 95418pt>
 File: images/leonardo_scatter_bine_vs_tree_butterfly.pdf Graphic file (type pdf
 )
 <use images/leonardo_scatter_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/leonardo_scatter_bine_vs_tree_butterfly.pdf  us
-ed on input line 321.
+ed on input line 336.
 (pdftex.def)             Requested size: 269.2771pt x 166.76932pt.
 
 
-[29 <./images/leonardo_gather_bine_vs_all.pdf> <./images/leonardo_gather_bine_v
+[35 <./images/leonardo_gather_bine_vs_all.pdf> <./images/leonardo_gather_bine_v
 s_tree_butterfly.pdf>]
-Overfull \hbox (5.47142pt too wide) in paragraph at lines 333--337
+Overfull \hbox (5.47142pt too wide) in paragraph at lines 348--352
 \T1/lmtt/m/n/10.95 remap_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 bine
 _two_blocks_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 brucks_mpich\T1/l
 mr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 k_brucks_mpich\T1/lmr/m/n/10.95 (-20) ,
  \T1/lmtt/m/n/10.95 recexch_
  []
 
-<images/leonardo_allgather_bine_vs_all.pdf, id=853, 752.84221pt x 465.95418pt>
+<images/leonardo_allgather_bine_vs_all.pdf, id=977, 752.84221pt x 465.95418pt>
 File: images/leonardo_allgather_bine_vs_all.pdf Graphic file (type pdf)
 <use images/leonardo_allgather_bine_vs_all.pdf>
 Package pdftex.def Info: images/leonardo_allgather_bine_vs_all.pdf  used on inp
-ut line 355.
+ut line 370.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
-<images/leonardo_allgather_bine_vs_tree_butterfly.pdf, id=854, 752.84221pt x 46
+<images/leonardo_allgather_bine_vs_tree_butterfly.pdf, id=978, 752.84221pt x 46
 5.95418pt>
 File: images/leonardo_allgather_bine_vs_tree_butterfly.pdf Graphic file (type p
 df)
 <use images/leonardo_allgather_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/leonardo_allgather_bine_vs_tree_butterfly.pdf  
-used on input line 355.
+used on input line 370.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
 
 
-[30 <./images/leonardo_scatter_bine_vs_all.pdf> <./images/leonardo_scatter_bine
+[36 <./images/leonardo_scatter_bine_vs_all.pdf> <./images/leonardo_scatter_bine
 _vs_tree_butterfly.pdf>]
-Overfull \hbox (40.05508pt too wide) in paragraph at lines 368--371
+Overfull \hbox (40.05508pt too wide) in paragraph at lines 381--384
 \T1/lmtt/m/n/10.95 bine_permute_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.
 95 bine_send_remap_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 non_blocki
 ng_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 non_commutative_
  []
 
 
-Overfull \hbox (5.22392pt too wide) in paragraph at lines 368--371
+Overfull \hbox (5.22392pt too wide) in paragraph at lines 381--384
 \T1/lmtt/m/n/10.95 mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 pairwise_m
 pich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 recursive_doubling_mpich \T1/l
 mr/m/n/10.95 (-20) e \T1/lmtt/m/n/10.95 recursive_halving_mpich\T1/lmr/m/n/10.9
 5 (-20) .
  []
 
-<images/leonardo_reduce_scatter_bine_vs_all.pdf, id=898, 752.84221pt x 465.9541
-8pt>
+<images/leonardo_reduce_scatter_bine_vs_all.pdf, id=1022, 752.84221pt x 465.954
+18pt>
 File: images/leonardo_reduce_scatter_bine_vs_all.pdf Graphic file (type pdf)
 <use images/leonardo_reduce_scatter_bine_vs_all.pdf>
 Package pdftex.def Info: images/leonardo_reduce_scatter_bine_vs_all.pdf  used o
-n input line 389.
+n input line 402.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
-<images/leonardo_reduce_scatter_bine_vs_tree_butterfly.pdf, id=899, 752.85036pt
- x 465.95418pt>
+<images/leonardo_reduce_scatter_bine_vs_tree_butterfly.pdf, id=1023, 752.85036p
+t x 465.95418pt>
 File: images/leonardo_reduce_scatter_bine_vs_tree_butterfly.pdf Graphic file (t
 ype pdf)
 <use images/leonardo_reduce_scatter_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/leonardo_reduce_scatter_bine_vs_tree_butterfly.
-pdf  used on input line 389.
+pdf  used on input line 402.
 (pdftex.def)             Requested size: 269.2771pt x 166.65556pt.
 
 
-[31 <./images/leonardo_allgather_bine_vs_all.pdf> <./images/leonardo_allgather_
+[37 <./images/leonardo_allgather_bine_vs_all.pdf> <./images/leonardo_allgather_
 bine_vs_tree_butterfly.pdf>]
-Overfull \hbox (17.06015pt too wide) in paragraph at lines 402--405
+Overfull \hbox (17.06015pt too wide) in paragraph at lines 415--418
 \T1/lmtt/m/n/10.95 recexch_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 re
 cursive_doubling_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 recursive_mu
 ltiplying_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 ring_
  []
 
-<images/leonardo_allreduce_bine_vs_all_mean.pdf, id=943, 752.84221pt x 465.9541
-8pt>
+<images/leonardo_allreduce_bine_vs_all_mean.pdf, id=1067, 752.84221pt x 465.954
+18pt>
 File: images/leonardo_allreduce_bine_vs_all_mean.pdf Graphic file (type pdf)
 <use images/leonardo_allreduce_bine_vs_all_mean.pdf>
 Package pdftex.def Info: images/leonardo_allreduce_bine_vs_all_mean.pdf  used o
-n input line 423.
+n input line 436.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
-<images/leonardo_allreduce_bine_vs_tree_butterfly.pdf, id=944, 752.84221pt x 46
-5.95418pt>
+<images/leonardo_allreduce_bine_vs_tree_butterfly.pdf, id=1068, 752.84221pt x 4
+65.95418pt>
 File: images/leonardo_allreduce_bine_vs_tree_butterfly.pdf Graphic file (type p
 df)
 <use images/leonardo_allreduce_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/leonardo_allreduce_bine_vs_tree_butterfly.pdf  
-used on input line 423.
+used on input line 436.
 (pdftex.def)             Requested size: 269.2771pt x 166.66267pt.
 
 
-[32 <./images/leonardo_reduce_scatter_bine_vs_all.pdf> <./images/leonardo_reduc
+[38 <./images/leonardo_reduce_scatter_bine_vs_all.pdf> <./images/leonardo_reduc
 e_scatter_bine_vs_tree_butterfly.pdf>]
-Overfull \hbox (44.03368pt too wide) in paragraph at lines 436--439
+Overfull \hbox (44.03368pt too wide) in paragraph at lines 449--452
 \T1/lmtt/m/n/10.95 non_blocking_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.
 95 pairwise_mpich\T1/lmr/m/n/10.95 (-20) , \T1/lmtt/m/n/10.95 pairwise_sendrecv
 _replace_mpich \T1/lmr/m/n/10.95 (-20) e \T1/lmtt/m/n/10.95 scattered_
  []
 
-<images/leonardo_alltoall_bine_vs_all.pdf, id=990, 752.1354pt x 465.95418pt>
+<images/leonardo_alltoall_bine_vs_all.pdf, id=1114, 752.1354pt x 465.95418pt>
 File: images/leonardo_alltoall_bine_vs_all.pdf Graphic file (type pdf)
 <use images/leonardo_alltoall_bine_vs_all.pdf>
 Package pdftex.def Info: images/leonardo_alltoall_bine_vs_all.pdf  used on inpu
-t line 457.
+t line 470.
 (pdftex.def)             Requested size: 269.2771pt x 166.81909pt.
-<images/leonardo_alltoall_bine_vs_tree_butterfly.pdf, id=991, 752.84692pt x 465
-.95418pt>
+<images/leonardo_alltoall_bine_vs_tree_butterfly.pdf, id=1115, 752.84692pt x 46
+5.95418pt>
 File: images/leonardo_alltoall_bine_vs_tree_butterfly.pdf Graphic file (type pd
 f)
 <use images/leonardo_alltoall_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/leonardo_alltoall_bine_vs_tree_butterfly.pdf  u
-sed on input line 457.
+sed on input line 470.
 (pdftex.def)             Requested size: 269.2771pt x 166.65556pt.
 
 
-[33 <./images/leonardo_allreduce_bine_vs_all_mean.pdf> <./images/leonardo_allre
+[39 <./images/leonardo_allreduce_bine_vs_all_mean.pdf> <./images/leonardo_allre
 duce_bine_vs_tree_butterfly.pdf>]) (./Chapters/conclusione.tex
 
-[34 <./images/leonardo_alltoall_bine_vs_all.pdf> <./images/leonardo_alltoall_bi
+[40 <./images/leonardo_alltoall_bine_vs_all.pdf> <./images/leonardo_alltoall_bi
 ne_vs_tree_butterfly.pdf>]
 Chapter 5.
 
-Overfull \hbox (24.24313pt too wide) in paragraph at lines 21--37
+Overfull \hbox (24.24313pt too wide) in paragraph at lines 25--41
  [][] 
  []
 
-<images/boxplot_bine_vs_all_multinodes.pdf, id=1069, 444.90585pt x 420.88306pt>
+
+
+[41
+
+]
+<images/boxplot_bine_vs_all_multinodes.pdf, id=1200, 444.90585pt x 420.88306pt>
 
 File: images/boxplot_bine_vs_all_multinodes.pdf Graphic file (type pdf)
 <use images/boxplot_bine_vs_all_multinodes.pdf>
 Package pdftex.def Info: images/boxplot_bine_vs_all_multinodes.pdf  used on inp
-ut line 57.
+ut line 61.
 (pdftex.def)             Requested size: 229.68073pt x 217.2806pt.
-<images/boxplot_bine_vs_all.pdf, id=1070, 444.55774pt x 420.88306pt>
+<images/boxplot_bine_vs_all.pdf, id=1201, 444.55774pt x 420.88306pt>
 File: images/boxplot_bine_vs_all.pdf Graphic file (type pdf)
 <use images/boxplot_bine_vs_all.pdf>
-Package pdftex.def Info: images/boxplot_bine_vs_all.pdf  used on input line 57.
+Package pdftex.def Info: images/boxplot_bine_vs_all.pdf  used on input line 61.
 
 (pdftex.def)             Requested size: 229.68073pt x 217.44757pt.
 
 
-[35
-
-]
-<images/boxplot_bine_vs_tree_butterfly_multinodes.pdf, id=1079, 444.55774pt x 4
+[42 <./images/boxplot_bine_vs_all_multinodes.pdf> <./images/boxplot_bine_vs_all
+.pdf>]
+<images/boxplot_bine_vs_tree_butterfly_multinodes.pdf, id=1232, 444.55774pt x 4
 20.88306pt>
 File: images/boxplot_bine_vs_tree_butterfly_multinodes.pdf Graphic file (type p
 df)
 <use images/boxplot_bine_vs_tree_butterfly_multinodes.pdf>
 Package pdftex.def Info: images/boxplot_bine_vs_tree_butterfly_multinodes.pdf  
-used on input line 84.
+used on input line 88.
 (pdftex.def)             Requested size: 229.68073pt x 217.44757pt.
-<images/boxplot_bine_vs_tree_butterfly.pdf, id=1080, 444.55774pt x 420.88306pt>
+<images/boxplot_bine_vs_tree_butterfly.pdf, id=1233, 444.55774pt x 420.88306pt>
 
 File: images/boxplot_bine_vs_tree_butterfly.pdf Graphic file (type pdf)
 <use images/boxplot_bine_vs_tree_butterfly.pdf>
 Package pdftex.def Info: images/boxplot_bine_vs_tree_butterfly.pdf  used on inp
-ut line 84.
+ut line 88.
 (pdftex.def)             Requested size: 229.68073pt x 217.44757pt.
+)
 
-
-[36 <./images/boxplot_bine_vs_all_multinodes.pdf> <./images/boxplot_bine_vs_all
-.pdf>])
-
-[37 <./images/boxplot_bine_vs_tree_butterfly_multinodes.pdf> <./images/boxplot_
+[43 <./images/boxplot_bine_vs_tree_butterfly_multinodes.pdf> <./images/boxplot_
 bine_vs_tree_butterfly.pdf>]
 
-[38] (./thesis.bbl
+[44] (./thesis.bbl
 
-[39
+[45
 
 
 
 ])
 
-[40] (./thesis.aux)
+[46] (./thesis.aux)
  ***********
 LaTeX2e <2024-11-01> patch level 2
 L3 programming layer <2025-01-18>
  ***********
-
-
-Package rerunfilecheck Warning: File `thesis.out' has changed.
-(rerunfilecheck)                Rerun to get outlines right
-(rerunfilecheck)                or use package `bookmark'.
-
-Package rerunfilecheck Info: Checksums for `thesis.out':
-(rerunfilecheck)             Before: 0BA67214CE477621322FF62D3DBE16BC;9728
-(rerunfilecheck)             After:  81648387FD209E931EDA9975718B335B;9728.
+Package rerunfilecheck Info: File `thesis.out' has not changed.
+(rerunfilecheck)             Checksum: DDCF4DF467DDA2B519BC928B18D24F4C;9129.
  ) 
 Here is how much of TeX's memory you used:
- 40426 strings out of 475094
- 843312 string characters out of 5764481
- 1552181 words of memory out of 5000000
- 62198 multiletter control sequences out of 15000+600000
- 674644 words of font info for 249 fonts, out of 8000000 for 9000
+ 40734 strings out of 475094
+ 848399 string characters out of 5764481
+ 1589702 words of memory out of 5000000
+ 62392 multiletter control sequences out of 15000+600000
+ 675800 words of font info for 262 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 84i,18n,131p,1630b,2102s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,15n,131p,1630b,2204s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf/fonts/ty
 pe1/public/lm/lmbx12.pfb></usr/share/texmf/fonts/type1/public/lm/lmbx8.pfb></us
 r/share/texmf/fonts/type1/public/lm/lmex10.pfb></usr/share/texmf/fonts/type1/pu
@@ -1727,10 +1733,10 @@ pe1/public/lm/lmss17.pfb></usr/share/texmf/fonts/type1/public/lm/lmssbx10.pfb><
 are/texmf/fonts/type1/public/lm/lmtk10.pfb></usr/share/texmf/fonts/type1/public
 /lm/lmtt10.pfb></usr/share/texmf/fonts/type1/public/lm/lmtt9.pfb></usr/share/te
 xmf/fonts/type1/public/lm/lmtti10.pfb>
-Output written on thesis.pdf (45 pages, 977223 bytes).
+Output written on thesis.pdf (51 pages, 1073553 bytes).
 PDF statistics:
- 1327 PDF objects out of 1440 (max. 8388607)
- 1055 compressed objects within 11 object streams
- 301 named destinations out of 1000 (max. 500000)
- 73835 words of extra memory for PDF output out of 74296 (max. 10000000)
+ 1472 PDF objects out of 1728 (max. 8388607)
+ 1186 compressed objects within 12 object streams
+ 389 named destinations out of 1000 (max. 500000)
+ 73821 words of extra memory for PDF output out of 74296 (max. 10000000)
 
