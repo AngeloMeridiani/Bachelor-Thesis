@@ -67,7 +67,7 @@
 \AcademicYear{2025/2026}
 \advisor{Prof. De Sensi Daniele}
 \copyyear{2026}
-\thesistype{Bachelor's Thesis}
+\thesistype{Relazione di Tirocinio}
 
 \versiondate{\today}
 
@@ -123,6 +123,8 @@
 
 \usepackage{hyperref}
 \hypersetup{
+			plainpages=false,
+      pdfpagelabels=true,
 			colorlinks=true,
 			linkcolor=sapred,
 			anchorcolor=sapred,
@@ -141,7 +143,27 @@
 %\input{Chapters/ringraziamenti}
 
 \begin{abstract}
-    Questo è il riassunto della tesi (circa 6-7 righe).
+Nei moderni supercomputer con topologie gerarchiche come Dragonfly+, gli algoritmi
+collettivi MPI tradizionali accoppiano i processi solo in base al rank logico,
+ignorando la rete sottostante e aumentando la contesa sui collegamenti globali.
+Gli algoritmi Bine (\emph{binomial negabinary}) sfruttano la rappresentazione
+in base $-2$ per ridurre fino al 33\% la distanza logica tra processi
+comunicanti, a parità di costo nel modello di Hockney. Questa relazione
+descrive l'implementazione in MPICH (PR~8037) delle varianti bloccanti di otto
+collettive: \textit{Broadcast}, \textit{Reduce}, \textit{Scatter}, \textit{Gather}, 
+\textit{Reduce-scatter}, \textit{Allgather}, \textit{Allreduce} e \textit{Alltoall}. 
+L'implementazione supporta datatype derivati,
+\texttt{MPI\_IN\_PLACE} e la selezione tramite CVAR; un numero di processi non
+potenza di due è gestito solo da \textit{Broadcast} ottimizzata per la latenza, \textit{Reduce} e \textit{Allreduce}.
+Le prestazioni sono state misurate sul cluster Leonardo (CINECA) fino a 128
+nodi. Rispetto a tutti gli algoritmi nativi di MPICH, Bine ottiene i risultati
+migliori su Reduce, Gather e Scatter (vittorie nell'86--96\% delle
+configurazioni, con uno speedup massimo di 2.95$\times$ su Gather) ed è
+competitivo su Allgather e Broadcast (circa 62--64\% di vittorie), mentre su
+Reduce-scatter, Allreduce e Alltoall prevale solo in una minoranza di
+configurazioni. Nel confronto con i soli algoritmi ad albero e a farfalla, il
+vantaggio più netto si osserva su Alltoall rispetto all'algoritmo di Bruck
+(fino a 2.20$\times$) e su Reduce-scatter (fino a 2.50$\times$).
 \end{abstract}
 
 \tableofcontents

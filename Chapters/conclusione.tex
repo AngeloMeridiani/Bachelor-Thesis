@@ -2,7 +2,7 @@
 
     In questo lavoro sono state implementate in MPICH otto operazioni collettive basate sugli alberi Bine, sottoposte al team di sviluppo tramite la Pull Request \href{https://github.com/pmodels/mpich/pull/8037}{\texttt{PR 8037}}.
     I benchmark eseguiti sul cluster Leonardo fino a 128 nodi mostrano che Bine migliora le prestazioni rispetto agli algoritmi nativi nella maggioranza delle configurazioni testate, con incrementi fino al $+195\%$ sulla Gather e un tasso di vittoria del 96.2\% sulla Reduce.
-    Nel confronto ristretto alla famiglia ad albero e a farfalla, Bine risulta superiore in tutte le collettive, confermando che la riduzione del 33\% della distanza tra rank comunicanti si traduce in un vantaggio concreto sulle topologie gerarchiche come Dragonfly+.
+    Nel confronto ristretto alla famiglia ad albero e a farfalla, Bine risulta superiore nella maggior parte delle collettive, con l'eccezione della collettiva \texttt{Allreduce} con un \textit{Win Rate} del 34\%, confermando che la riduzione del 33\% della distanza tra rank comunicanti si traduce in un vantaggio concreto sulle topologie gerarchiche come Dragonfly+.
 
     I \textit{boxplot} presentati in questo capitolo riassumono la distribuzione del miglioramento prestazionale
     degli algoritmi Bine rispetto alle implementazioni native di MPICH fino a 128 nodi, al variare della dimensione del messaggio (da 32~B a 512~MiB).
@@ -61,10 +61,12 @@
         }
     \end{figure}
 
-    Dall'analisi della tabella ~\ref{tab:bine_speedup_wins} e delle Figure~\ref{fig:boxplot_bine_vs_all_multinodes} e~\ref{fig:boxplot_bine_vs_all}, che mettono a confronto gli algoritmi Bine con l'intero insieme di algoritmi disponibili in MPICH, notiamo che
-    nelle operazioni di \texttt{Gather}, \texttt{Scatter} e \texttt{Reduce}, Bine dimostra una netta superiorità rispetto all'intera libreria nativa, con tassi di vittoria compresi tra l'85.7\% e il 96.2\%. La mediana dei miglioramenti è sempre positiva (con una media del $+45\%$ nella Gather e del $+16\%$ nello Scatter), confermando come la riduzione della distanza logica tra rank riduca drasticamente il transito sui collegamenti nelle topologie come Dragonfly+.
-    Nelle operazioni collettive composite (\texttt{Allgather} e \texttt{Bcast}), Bine prevale nella maggioranza delle configurazioni (61.7\% e 64.2\%), registrando picchi di speedup superiori a $1.60\times$ e $1.40\times$ rispettivamente.
-    Nelle collettive a massima densità di traffico (\texttt{Allreduce} e \texttt{Alltoall}), le implementazioni concorrenti basate su topologie ad anello o scambi a coppie (\textit{pairwise}) saturano la banda punto-a-punto nei regimi a grandi messaggi; ciononostante, Bine mantiene un comportamento perfettamente stabile e competitivo per messaggi di taglia ridotta e intermedia.
+    Dall'analisi della tabella ~\ref{tab:bine_speedup_wins} e delle Figure~\ref{fig:boxplot_bine_vs_all_multinodes} e~\ref{fig:boxplot_bine_vs_all} si nota che
+    nelle operazioni di \texttt{Gather}, \texttt{Scatter} e \texttt{Reduce}, Bine si dimostra vantaggiosa rispetto all'intera libreria nativa, con tassi di vittoria compresi tra l'85.7\% e il 96.2\%. 
+    La mediana dei miglioramenti è sempre positiva (con una media del $+45\%$ nella Gather e del $+16\%$ nello Scatter), confermando come la riduzione della distanza logica tra rank riduca il transito sui collegamenti nelle topologie come Dragonfly+.
+    Nelle operazioni collettive \texttt{Allgather} e \texttt{Bcast}, Bine prevale in buona parte delle configurazioni (61.7\% e 64.2\%), registrando picchi di speedup superiori a $1.60\times$ e $1.40\times$ rispettivamente.
+    L'algoritmo \textit{Ring}, nella collettiva \texttt{Allreduce}, e \textit{Pairwise}, nella \texttt{Alltoall}, saturano la banda punto-a-punto nei regimi a grandi messaggi; 
+    ciononostante, la variante Allreduce ottimizzata per la latenza mantiene speedup positivi per vettori piccoli e medi, al contrario dell'Alltoall. 
 
 
 \section{Valutazione riassuntiva delle performance Bine vs Tree/Butterflies}
@@ -90,9 +92,8 @@
 
     Dal confronto illustrato nelle Figure~\ref{fig:boxplot_bine_vs_tree_butterfly_multinodes} e~\ref{fig:boxplot_bine_vs_tree_butterfly}
     emerge la superiorità di Bine sulla maggior parte delle collettive, con percentuali di vittoria che toccano l'89.8\% nello \texttt{Scatter} e nell'\texttt{Alltoall}, l'85.7\% nella \texttt{Gather}, il 76.6\% nell'\texttt{Allgather} e il 96.2\% nella \texttt{Reduce}.
-    Nel caso dell'\texttt{Alltoall}, il confronto con l'algoritmo di Bruck evidenzia uno speedup medio del $1.33\times$ con punte di $2.20\times$ su 128 nodi: la rotazione logica operata su distanze cicliche a base $-2$ abbatte radicalmente la congestione rispetto alla progressione in potenze di due tradizionali.
+    Nel caso dell'\texttt{Alltoall}, il confronto con l'algoritmo di Bruck evidenzia che la rotazione logica operata su distanze cicliche a base $-2$ abbatte radicalmente la congestione rispetto alla progressione in potenze di due tradizionali.
     Anche nella \texttt{Reduce-Scatter}, Bine vince nel 70.2\% dei casi rispetto al recursive halving classico, toccando uno speedup massimo di $2.50\times$.
-    Questi risultati confermano sperimentalmente le previsioni dei modelli analitici, evidenziando il beneficio della base negabinaria nel migliorare la località del traffico di rete.
 
 \section{Sviluppi Futuri}
 

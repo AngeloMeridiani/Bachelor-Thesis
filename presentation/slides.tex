@@ -1,0 +1,311 @@
+\documentclass[aspectratio=169, 11pt]{beamer}
+
+\usetheme{metropolis}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{trees, positioning, arrows.meta}
+
+% Definizione colori nodi per l'albero Bine / Binomiale
+\definecolor{c0}{HTML}{43A047}    % Green
+\definecolor{c1}{HTML}{1B5E20}    % Dark Green
+\definecolor{c2}{HTML}{1976D2}    % Blue
+\definecolor{c3}{HTML}{42A5F5}    % Light Blue
+\definecolor{c4}{HTML}{6D4C41}    % Brown
+\definecolor{c5}{HTML}{8D6E63}    % Light Brown
+\definecolor{c6}{HTML}{757575}    % Gray
+\definecolor{c7}{HTML}{9E9D24}    % Olive
+\definecolor{c8}{HTML}{283593}    % Indigo
+\definecolor{c9}{HTML}{4E342E}    % Dark Brown
+\definecolor{c10}{HTML}{00838F}   % Teal
+\definecolor{c11}{HTML}{1565C0}   % Royal Blue
+\definecolor{c12}{HTML}{E65100}   % Deep Orange
+\definecolor{c13}{HTML}{EF6C00}   % Orange
+\definecolor{c14}{HTML}{F9A825}   % Yellow
+\definecolor{c15}{HTML}{9E9D24}   % Yellow-Green
+
+% Colore istituzionale Sapienza (uguale a sapthesis.cls)
+\definecolor{sapred}{rgb}{0.5098039,0.1411765,0.2}
+
+% Personalizzazione tema Beamer / Metropolis con stile Sapienza
+\setbeamercolor{palette primary}{bg=sapred, fg=white}
+\setbeamercolor{titlelike}{fg=sapred}
+\setbeamercolor{structure}{fg=sapred}
+\setbeamercolor{progress bar}{fg=sapred, bg=sapred!20}
+\setbeamercolor{title separator}{fg=sapred}
+\setbeamercolor{progress bar in head/foot}{fg=sapred, bg=sapred!20}
+\setbeamercolor{progress bar in section page}{fg=sapred, bg=sapred!20}
+
+% Layout personalizzato per la title page: logo in alto a destra, ben separato dal titolo
+\setbeamertemplate{title graphic}{%
+  \begin{flushright}%
+    \vspace{1.0cm}%
+    \inserttitlegraphic%
+  \end{flushright}%
+}
+
+% Percorsi per immagini e logo
+\graphicspath{{../images/}{../}}
+
+\title{Implementation of the Bine Tree Algorithms in MPICH}
+\subtitle{Relazione di Tirocinio --- Sapienza Università di Roma}
+\author{\textbf{Studente:} Angelo Meridiani \quad (Matr. 2108333)}
+\institute{%
+    \textbf{Relatore:} Prof. De Sensi Daniele \\[0.5ex]
+    Facoltà di Ingegneria dell'informazione, informatica e statistica \\
+    Corso di Laurea in Informatica
+}
+\date{Anno Accademico 2025/2026}
+\titlegraphic{\includegraphics[height=1.1cm]{sapienzalogo}}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Contesto e Motivazioni}
+    \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item Supercomputer moderni con topologie gerarchiche (\textbf{Dragonfly+}).
+                \item I link globali sono soggetti a contesa nelle operazioni collettive.
+                \item Gli alberi \textbf{Bine} sfruttano la rappresentazione in base $-2$ per ridurre fino al \textbf{33\%} la distanza logica tra processi comunicanti.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.60\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{50-years-processor-trend.pdf}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Obiettivi}
+    \begin{itemize}
+        \item Supercomputer moderni con topologie gerarchiche (\textbf{Dragonfly+}).
+        \item I link globali sono soggetti a contesa nelle operazioni collettive.
+        \item Gli alberi \textbf{Bine} sfruttano la rappresentazione in base $-2$ per ridurre fino al \textbf{33\%} la distanza logica tra processi comunicanti.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Architettura di MPICH}
+    \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item Implementazione MPI standard di riferimento ad alte prestazioni.
+                \item Struttura modulare a livelli:
+                \begin{itemize}
+                    \item \textbf{MPI Layer}: API standard esposte.
+                    \item \textbf{Coll Framework} (\texttt{src/mpi/coll}): algoritmi per le collettive.
+                    \item \textbf{CH4 Device}: layer di comunicazione a bassa latenza.
+                    \item \textbf{Yaksa}: gestione datatype derivati e vettori non contigui.
+                \end{itemize}
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{MPICH-arch.jpg}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Alberi Bine vs Binomiali: Scelta del Partner}
+    \begin{itemize}
+        \item Comunicazione organizzata in $s = \log_2 p$ passi ($i \in [0, s-1]$).
+    \end{itemize}
+
+    \vspace{0.2em}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Binomial Tree (Base 2):}
+            \begin{itemize}
+                \item Salto: $\delta_{\text{bin}}(i) = 2^{s - i - 1}$
+                \item Partner: $r_{\text{partner}} = r \oplus \delta_{\text{bin}}(i)$
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Bine Tree (Base $-2$):}
+            \begin{itemize}
+                \item Salto: $\delta_{\text{bine}}(i) \approx \frac{2^{s-i}}{3}$
+                \item Partner (maschera $s-i$ bit a 1):
+                \[
+                    r_{\text{partner}} = \text{nb2rank}\big(\text{rank2nb}(r) \oplus m_{s-i}\big)
+                \]
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.4em}
+    \begin{center}
+        \textbf{Rapporto teorico tra le distanze:}
+        \[
+            \frac{\delta_{\text{bine}}(i)}{\delta_{\text{bin}}(i)} = \frac{\frac{2}{3} \cdot 2^{s-i-1}}{2^{s-i-1}} = \frac{2}{3} \implies \mathbf{-33\% \text{ distanza logica}}
+        \]
+    \end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Alberi Bine vs Binomiali: Struttura a Confronto}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{Bine Tree ($p=16$)}\\[1ex]
+            \resizebox{0.95\textwidth}{!}{%
+            \begin{tikzpicture}[font=\sffamily, >=Latex]
+            \useasboundingbox (-2, 1.2) rectangle (10.2, 9.4);
+            \tikzset{
+                tn/.style={circle, draw=#1, fill=#1!15, thick, minimum size=8.5mm, 
+                           inner sep=0pt, font=\sffamily\bfseries\small, text=#1}
+            }
+            \node[tn=c0] (t0) at (2, 8.8) {0};
+            \node[tn=c1]  (t1)  at (-0.8, 7) {1};
+            \node[tn=c15] (t15) at (1,    7) {15};
+            \node[tn=c3]  (t3)  at (3,    7) {3};
+            \node[tn=c11] (t11) at (7,    7) {11};
+
+            \node[tn=c14] (t14) at (-1.5, 5.2) {14};
+            \node[tn=c2]  (t2)  at (2,    5.2) {2};
+            \node[tn=c4]  (t4)  at (3.8,  5.2) {4};
+            \node[tn=c10] (t10) at (5.8,  5.2) {10};
+            \node[tn=c12] (t12) at (7,    5.2) {12};
+            \node[tn=c8]  (t8)  at (8.5,  5.2) {8};
+
+            \node[tn=c5]  (t5)  at (3.8, 3.4) {5};
+            \node[tn=c13] (t13) at (7.5, 3.4) {13};
+            \node[tn=c9]  (t9)  at (8.5, 3.4) {9};
+            \node[tn=c7]  (t7)  at (9.5, 3.4) {7};
+
+            \node[tn=c6]  (t6)  at (9.5, 1.7) {6};
+
+            \draw[thick] (t0) -- (t1);
+            \draw[thick] (t0) -- (t15);
+            \draw[thick] (t0) -- (t3);
+            \draw[thick] (t0) -- (t11);
+            \draw[thick] (t1)  -- (t14);
+            \draw[thick] (t3)  -- (t2);
+            \draw[thick] (t3)  -- (t4);
+            \draw[thick] (t11) -- (t10);
+            \draw[thick] (t11) -- (t12);
+            \draw[thick] (t11) -- (t8);
+            \draw[thick] (t4) -- (t5);
+            \draw[thick] (t8) -- (t13);
+            \draw[thick] (t8) -- (t9);
+            \draw[thick] (t8) -- (t7);
+            \draw[thick] (t7) -- (t6);
+            \end{tikzpicture}%
+            }
+        \end{column}
+
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{Binomial Tree ($p=16$)}\\[1ex]
+            \resizebox{0.95\textwidth}{!}{%
+            \begin{tikzpicture}[font=\sffamily, >=Latex]
+            \useasboundingbox (-3.6, 1.2) rectangle (7.6, 9.4);
+            \tikzset{
+                tn/.style={circle, draw=#1, fill=#1!15, thick, minimum size=8.5mm, 
+                           inner sep=0pt, font=\sffamily\bfseries\small, text=#1}
+            }
+            \node[tn=c0] (r0) at (2, 8.8) {0};
+            \node[tn=c8]  (r8)  at (-1, 7) {8};
+            \node[tn=c4]  (r4)  at (2,    7) {4};
+            \node[tn=c2]  (r2)  at (4,    7) {2};
+            \node[tn=c1]  (r1)  at (7,    7) {1};
+
+            \node[tn=c12] (r12) at (-2, 5.2) {12};
+            \node[tn=c10] (r10) at (-1, 5.2) {10};
+            \node[tn=c9]  (r9)  at (0,   5.2) {9};
+            \node[tn=c6]  (r6)  at (1.5, 5.2) {6};
+            \node[tn=c5]  (r5)  at (2.5, 5.2) {5};
+            \node[tn=c3]  (r3)  at (4,   5.2) {3};
+
+            \node[tn=c14] (r14) at (-3, 3.4) {14};
+            \node[tn=c13] (r13) at (-2, 3.4) {13};
+            \node[tn=c11] (r11) at (-1, 3.4) {11};
+            \node[tn=c7]  (r7)  at (1.5, 3.4) {7};
+
+            \node[tn=c15] (r15) at (-3, 1.7) {15};
+
+            \draw[thick] (r0) -- (r8);
+            \draw[thick] (r0) -- (r4);
+            \draw[thick] (r0) -- (r2);
+            \draw[thick] (r0) -- (r1);
+            \draw[thick] (r8) -- (r12);
+            \draw[thick] (r8) -- (r10);
+            \draw[thick] (r8) -- (r9);
+            \draw[thick] (r4) -- (r6);
+            \draw[thick] (r4) -- (r5);
+            \draw[thick] (r2) -- (r3);
+            \draw[thick] (r12) -- (r14);
+            \draw[thick] (r12) -- (r13);
+            \draw[thick] (r10) -- (r11);
+            \draw[thick] (r6)  -- (r7);
+            \draw[thick] (r14) -- (r15);
+            \end{tikzpicture}%
+            }
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Benchmark: Broadcast su Cluster Leonardo}
+    \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Bine vs ALL}\\[0.5ex]
+            \includegraphics[width=0.98\textwidth]{leonardo_bcast_bine_vs_all.pdf}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Bine vs Tree/Butterfly}\\[0.5ex]
+            \includegraphics[width=0.98\textwidth]{leonardo_bcast_bine_vs_tree_butterfly.pdf}
+        \end{column}
+    \end{columns}
+    \vspace{0.3em}
+    \begin{itemize}
+        \item \textbf{Messaggi piccoli ($\le 2$\,KiB)}: la variante latenza vince nettamente (fino a \textbf{$1.40\times$} su 64 nodi).
+        \item \textbf{Messaggi grandi}: la variante bandwidth compete con \texttt{pipelined\_tree} (segmentazione del buffer).
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Benchmark: Gather su Cluster Leonardo}
+    \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Bine vs ALL}\\[0.5ex]
+            \includegraphics[width=0.98\textwidth]{leonardo_gather_bine_vs_all.pdf}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Bine vs Tree/Butterfly}\\[0.5ex]
+            \includegraphics[width=0.98\textwidth]{leonardo_gather_bine_vs_tree_butterfly.pdf}
+        \end{column}
+    \end{columns}
+    \vspace{0.3em}
+    \begin{itemize}
+        \item \textbf{Collettiva con i migliori risultati}: speedup fino a \textbf{$2.95\times$} (+195\%) su 64 nodi e \textbf{$2.64\times$} su 128 nodi (8\,MiB).
+        \item La località di Bine elimina la congestione verso la radice quando il volume accumulato cresce.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Benchmark: Allreduce su Cluster Leonardo}
+    \begin{columns}[c]
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Bine vs ALL}\\[0.5ex]
+            \includegraphics[width=0.98\textwidth]{leonardo_allreduce_bine_vs_all_mean.pdf}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \textbf{Bine vs Tree/Butterfly}\\[0.5ex]
+            \includegraphics[width=0.98\textwidth]{leonardo_allreduce_bine_vs_tree_butterfly.pdf}
+        \end{column}
+    \end{columns}
+    \vspace{0.3em}
+    \begin{itemize}
+        \item \textbf{Messaggi piccoli}: variante latenza vince sul binomiale (\textbf{$1.17\times$} a 64 nodi).
+        \item \textbf{Messaggi grandi}: pareggio con \textit{Rabenseifner} ($0.97\times$--$1.02\times$); supera \textit{Ring} su 64--128 nodi per degradazione della latenza $2(p-1)\alpha$.
+    \end{itemize}
+\end{frame}
+
+\end{document}
