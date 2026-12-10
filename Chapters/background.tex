@@ -263,54 +263,43 @@
 
 \node[font=\sffamily\bfseries\Large] at (2, 10) {Bine Tree};
 
-% ═══════════════════════════════════════════════════════════════
-%  Bine Tree 
-% ═══════════════════════════════════════════════════════════════
+% --- BINE TREE (p=16) ---
 
-\node[tn=c0] (t0) at (2, 8.8) {0};
+\node[tn=c0]  (t0)  at (2.5,  8.8) {0};
+\node[tn=c1]  (t1)  at (-0.8, 7)   {1};
+\node[tn=c15] (t15) at (0.8,  7)   {15};
+\node[tn=c3]  (t3)  at (3.2,  7)   {3};
+\node[tn=c11] (t11) at (7.2,  7)   {11};
 
-\node[tn=c1]  (t1)  at (-0.8, 7) {1};
-\node[tn=c15] (t15) at (1,    7) {15};
-\node[tn=c3]  (t3)  at (3,    7) {3};
-\node[tn=c11] (t11) at (7,    7) {11};
+\node[tn=c14] (t14) at (0.8,  5.2) {14};
+\node[tn=c2]  (t2)  at (2.4,  5.2) {2};
+\node[tn=c4]  (t4)  at (4.0,  5.2) {4};
+\node[tn=c10] (t10) at (5.4,  5.2) {10};
+\node[tn=c12] (t12) at (6.8,  5.2) {12};
+\node[tn=c8]  (t8)  at (8.6,  5.2) {8};
 
-\node[tn=c14] (t14) at (-1.5, 5.2) {14};
-\node[tn=c2]  (t2)  at (2,    5.2) {2};
-\node[tn=c4]  (t4)  at (3.8,  5.2) {4};
-\node[tn=c10] (t10) at (5.8,  5.2) {10};
-\node[tn=c12] (t12) at (7,    5.2) {12};
-\node[tn=c8]  (t8)  at (8.5,  5.2) {8};
+\node[tn=c5]  (t5)  at (4.0,  3.4) {5};
+\node[tn=c13] (t13) at (6.8,  3.4) {13};
+\node[tn=c9]  (t9)  at (8.0,  3.4) {9};
+\node[tn=c7]  (t7)  at (9.3,  3.4) {7};
 
-\node[tn=c5]  (t5)  at (3.8, 3.4) {5};
-\node[tn=c13] (t13) at (7.5, 3.4) {13};
-\node[tn=c9]  (t9)  at (8.5, 3.4) {9};
-\node[tn=c7]  (t7)  at (9.5, 3.4) {7};
+\node[tn=c6]  (t6)  at (9.3,  1.7) {6};
 
-\node[tn=c6]  (t6)  at (9.5, 1.7) {6};
-
-% ── Tree edges ──
-% Level 0 → 1
-\draw[thick]         (t0) -- node[el, left]        {} (t1);
-\draw[thick]         (t0) -- node[el, right=1pt]   {} (t15);
-\draw[thick]         (t0) -- node[el, right]       {} (t3);
-\draw[thick] (t0) -- node[el, above]       {} (t11);
-
-% Level 1 → 2
-\draw[thick] (t1)  -- node[el, left]      {} (t14);
-\draw[thick] (t3)  -- node[el, left]      {} (t2);
-\draw[thick] (t3)  -- node[el, right]     {} (t4);
-\draw[thick] (t11) -- node[el, left]      {} (t10);
-\draw[thick] (t11) -- node[el, left=1pt]  {} (t12);
-\draw[thick] (t11) -- node[el, right]     {} (t8);
-
-% Level 2 → 3
-\draw[thick] (t4) -- node[el, left]        {} (t5);
-\draw[thick] (t8) -- node[el, left]        {} (t13);
-\draw[thick] (t8) -- node[el, left=1pt]    {} (t9);
-\draw[thick] (t8) -- node[el, right]       {} (t7);
-
-% Level 3 → 4
-\draw[thick] (t7) -- node[el, right]    {} (t6);
+\draw[thick] (t0)  -- (t1);
+\draw[thick] (t0)  -- (t15);
+\draw[thick] (t0)  -- (t3);
+\draw[thick] (t0)  -- (t11);
+\draw[thick] (t15) -- (t14);
+\draw[thick] (t3)  -- (t2);
+\draw[thick] (t3)  -- (t4);
+\draw[thick] (t11) -- (t10);
+\draw[thick] (t11) -- (t12);
+\draw[thick] (t11) -- (t8);
+\draw[thick] (t4)  -- (t5);
+\draw[thick] (t12) -- (t13);
+\draw[thick] (t8)  -- (t9);
+\draw[thick] (t8)  -- (t7);
+\draw[thick] (t7)  -- (t6);
 
 % ═══════════════════════════════════════════════════════════════
 %             BINOMIAL TREE 

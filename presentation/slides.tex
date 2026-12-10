@@ -1,311 +1,503 @@
 \documentclass[aspectratio=169, 11pt]{beamer}
 
-\usetheme{metropolis}
+\usetheme[progressbar=frametitle, block=fill]{metropolis}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[italian]{babel}
 \usepackage{booktabs}
+\usepackage{colortbl}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{trees, positioning, arrows.meta}
+\usepackage{amssymb}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\setbeamersize{text margin left=0.6cm, text margin right=0.3cm}
 
-% Definizione colori nodi per l'albero Bine / Binomiale
-\definecolor{c0}{HTML}{43A047}    % Green
-\definecolor{c1}{HTML}{1B5E20}    % Dark Green
-\definecolor{c2}{HTML}{1976D2}    % Blue
-\definecolor{c3}{HTML}{42A5F5}    % Light Blue
-\definecolor{c4}{HTML}{6D4C41}    % Brown
-\definecolor{c5}{HTML}{8D6E63}    % Light Brown
-\definecolor{c6}{HTML}{757575}    % Gray
-\definecolor{c7}{HTML}{9E9D24}    % Olive
-\definecolor{c8}{HTML}{283593}    % Indigo
-\definecolor{c9}{HTML}{4E342E}    % Dark Brown
-\definecolor{c10}{HTML}{00838F}   % Teal
-\definecolor{c11}{HTML}{1565C0}   % Royal Blue
-\definecolor{c12}{HTML}{E65100}   % Deep Orange
-\definecolor{c13}{HTML}{EF6C00}   % Orange
-\definecolor{c14}{HTML}{F9A825}   % Yellow
-\definecolor{c15}{HTML}{9E9D24}   % Yellow-Green
-
-% Colore istituzionale Sapienza (uguale a sapthesis.cls)
+\definecolor{c0}{HTML}{43A047}  \definecolor{c1}{HTML}{1B5E20}
+\definecolor{c2}{HTML}{1976D2}  \definecolor{c3}{HTML}{42A5F5}
+\definecolor{c4}{HTML}{6D4C41}  \definecolor{c5}{HTML}{8D6E63}
+\definecolor{c6}{HTML}{757575}  \definecolor{c7}{HTML}{9E9D24}
+\definecolor{c8}{HTML}{283593}  \definecolor{c9}{HTML}{4E342E}
+\definecolor{c10}{HTML}{00838F} \definecolor{c11}{HTML}{1565C0}
+\definecolor{c12}{HTML}{E65100} \definecolor{c13}{HTML}{EF6C00}
+\definecolor{c14}{HTML}{F9A825} \definecolor{c15}{HTML}{7CB342}
 \definecolor{sapred}{rgb}{0.5098039,0.1411765,0.2}
 
-% Personalizzazione tema Beamer / Metropolis con stile Sapienza
 \setbeamercolor{palette primary}{bg=sapred, fg=white}
 \setbeamercolor{titlelike}{fg=sapred}
 \setbeamercolor{structure}{fg=sapred}
+\setbeamercolor{alerted text}{fg=sapred}
 \setbeamercolor{progress bar}{fg=sapred, bg=sapred!20}
 \setbeamercolor{title separator}{fg=sapred}
 \setbeamercolor{progress bar in head/foot}{fg=sapred, bg=sapred!20}
 \setbeamercolor{progress bar in section page}{fg=sapred, bg=sapred!20}
-
-% Layout personalizzato per la title page: logo in alto a destra, ben separato dal titolo
+\setbeamercolor{block title}{bg=sapred, fg=white}
+\setbeamercolor{block body}{bg=sapred!7, fg=black}
+\setbeamertemplate{frame footer}{\insertshortauthor\ \textbullet\ Bine Trees in MPICH}
 \setbeamertemplate{title graphic}{%
-  \begin{flushright}%
-    \vspace{1.0cm}%
-    \inserttitlegraphic%
-  \end{flushright}%
-}
-
-% Percorsi per immagini e logo
+  \begin{flushright}\vspace{0.2cm}\inserttitlegraphic\end{flushright}}
 \graphicspath{{../images/}{../}}
 
-\title{Implementation of the Bine Tree Algorithms in MPICH}
+% ---- Componenti grafici ----
+% \infocard{larghezza}{altezza}{titolo}{testo}
+\newcommand{\infocard}[4]{%
+  \begin{tikzpicture}
+    \node[draw=sapred!35, fill=sapred!5, rounded corners=4pt, text width=#1,
+          minimum height=#2, align=center, inner sep=6pt]
+      {{\bfseries\color{sapred}#3}\\[3pt]\small #4};
+  \end{tikzpicture}}
+% \statcard{valore}{etichetta}{sotto}
+\newcommand{\statcard}[3]{%
+  \begin{tikzpicture}
+    \node[draw=sapred!40, fill=sapred!6, rounded corners=3pt, minimum width=3.15cm,
+          minimum height=1.9cm, align=center, inner sep=3pt]
+      {{\LARGE\bfseries\color{sapred}#1}\\[1pt]{\small\bfseries #2}\\{\scriptsize #3}};
+  \end{tikzpicture}}
+% \keyfact{parola chiave}{frase breve}
+\newcommand{\keyfact}[2]{\noindent%
+  \colorbox{sapred}{\parbox[c][0.95cm][c]{2.7cm}{\centering\color{white}\bfseries #1}}%
+  \hspace{8pt}\parbox[c][0.95cm][c]{4.6cm}{\normalsize #2}\par\vspace{7pt}}
+\newcommand{\okmark}{\textcolor{c0}{$\checkmark$}}
+\newcommand{\nomark}{\textcolor{sapred}{$\times$}}
+\newcommand{\wincell}[1]{\cellcolor{c0!22}\textbf{#1}}
+
+\title[Bine Trees in MPICH]{Implementation of the Bine Tree Algorithms in MPICH}
 \subtitle{Relazione di Tirocinio --- Sapienza Università di Roma}
-\author{\textbf{Studente:} Angelo Meridiani \quad (Matr. 2108333)}
+\author[A. Meridiani]{\textbf{Studente:} Angelo Meridiani \quad \textbf{Matricola:} 2108333}
 \institute{%
-    \textbf{Relatore:} Prof. De Sensi Daniele \\[0.5ex]
+    \textbf{Relatore:} Prof. De Sensi Daniele \\[0.3ex]
     Facoltà di Ingegneria dell'informazione, informatica e statistica \\
-    Corso di Laurea in Informatica
-}
+    Corso di Laurea in Informatica}
 \date{Anno Accademico 2025/2026}
-\titlegraphic{\includegraphics[height=1.1cm]{sapienzalogo}}
+\titlegraphic{\includegraphics[height=0.95cm]{sapienzalogo}}
 
 \begin{document}
-
 \maketitle
 
-\begin{frame}{Contesto e Motivazioni}
-    \begin{columns}[c]
-        \begin{column}{0.48\textwidth}
-            \begin{itemize}
-                \item Supercomputer moderni con topologie gerarchiche (\textbf{Dragonfly+}).
-                \item I link globali sono soggetti a contesa nelle operazioni collettive.
-                \item Gli alberi \textbf{Bine} sfruttano la rappresentazione in base $-2$ per ridurre fino al \textbf{33\%} la distanza logica tra processi comunicanti.
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.60\textwidth}
-            \centering
-            \includegraphics[width=\textwidth]{50-years-processor-trend.pdf}
-        \end{column}
-    \end{columns}
+% 1 ---------------- CONTESTO ----------------
+\renewcommand{\keyfact}[2]{\noindent%
+  \colorbox{sapred}{\parbox[c][0.82cm][c]{0.33\linewidth}{\centering\color{white}\bfseries\scriptsize #1}}%
+  \hspace{4pt}\parbox[c][0.82cm][c]{0.60\linewidth}{\footnotesize #2}\par\vspace{5pt}}
+
+\begin{frame}{Introduzione e Motivazioni}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}
+      \keyfact{Sistemi distribuiti}{Collettive MPI critiche su migliaia di nodi}
+      \keyfact{Reti Dragonfly+}{Link locali veloci; link globali \textbf{oversubscribed}}
+      \keyfact{Algoritmi classici}{Accoppiano i rank ignorando i collegamenti}
+      \hspace{2pt}
+      \begin{tikzpicture}
+        \node[fill=sapred, text=white, rounded corners=4pt, inner sep=6pt,
+              text width=\dimexpr\linewidth-12pt\relax, align=center]
+          {\small\textbf{Alberi Bine:} $-33\%$ di distanza logica $\Rightarrow$ meno traffico sui link globali};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tikzpicture}[font=\sffamily, >=Latex]
+        % Gruppo 0
+        \draw[draw=c0!80, fill=c0!6, rounded corners=6pt, thick] (-0.3,-0.3) rectangle (2.9,3.5);
+        \node[font=\sffamily\bfseries\small, text=c1] at (1.3,3.15) {Gruppo 0 (locale)};
+        \foreach \id/\x/\y in {0/0.5/2.25, 1/2.1/2.25, 2/0.5/0.75, 3/2.1/0.75}
+          \node[circle, draw=c1, fill=white, thick, minimum size=6.2mm, font=\bfseries\small] (g0n\id) at (\x,\y) {\id};
+        \foreach \a/\b in {0/1, 0/2, 0/3, 1/2, 1/3, 2/3}
+          \draw[c0!85, line width=1.4pt] (g0n\a)--(g0n\b);
+
+        % Gruppo 1
+        \draw[draw=c0!80, fill=c0!6, rounded corners=6pt, thick] (4.7,-0.3) rectangle (7.9,3.5);
+        \node[font=\sffamily\bfseries\small, text=c1] at (6.3,3.15) {Gruppo 1 (locale)};
+        \foreach \id/\x/\y in {4/5.5/2.25, 5/7.1/2.25, 6/5.5/0.75, 7/7.1/0.75}
+          \node[circle, draw=c1, fill=white, thick, minimum size=6.2mm, font=\bfseries\small] (g1n\id) at (\x,\y) {\id};
+        \foreach \a/\b in {4/5, 4/6, 4/7, 5/6, 5/7, 6/7}
+          \draw[c0!85, line width=1.4pt] (g1n\a)--(g1n\b);
+
+        % Link globali oversubscribed
+        \draw[sapred, line width=1.8pt] (2.9,1.75)--(4.7,1.75);
+        \draw[sapred, line width=1.8pt] (2.9,1.35)--(4.7,1.35);
+        \node[fill=white, draw=sapred!60, rounded corners=3pt, inner sep=2.5pt,
+              font=\sffamily\bfseries\scriptsize, text=sapred, align=center] at (3.8,0.6)
+          {Link globali\\oversubscribed};
+
+      \end{tikzpicture}}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Obiettivi}
-    \begin{itemize}
-        \item Supercomputer moderni con topologie gerarchiche (\textbf{Dragonfly+}).
-        \item I link globali sono soggetti a contesa nelle operazioni collettive.
-        \item Gli alberi \textbf{Bine} sfruttano la rappresentazione in base $-2$ per ridurre fino al \textbf{33\%} la distanza logica tra processi comunicanti.
+% 2 ---------------- IDEA (GRAFICA) ----------------
+\begin{frame}{Calcolo del partner di comunicazione}
+  \centering
+  \resizebox{0.92\linewidth}{!}{%
+  \begin{tikzpicture}[font=\sffamily, >=Latex]
+    % --- Traccia 1: Binomiale ---
+    \node[anchor=west, font=\sffamily\bfseries\small, text=c2] at (-0.2,4)
+      {Binomiale (base $2$, passo $i = 0$)};
+    \node[anchor=east, font=\sffamily\scriptsize, text=c2] at (12.95,3.85)
+      {$\text{rank } 0 \oplus \text{maschera } 1000_2 = \mathbf{8}$};
+    \foreach \r in {0,...,15} {
+      \ifnum\r=0
+        \node[circle, draw=c2, fill=c2!25, thick, minimum size=5.2mm, inner sep=0pt, font=\bfseries\scriptsize] (b\r) at (\r*0.85,2.85) {\r};
+      \else\ifnum\r=8
+        \node[circle, draw=c2, fill=c2!25, thick, minimum size=5.2mm, inner sep=0pt, font=\bfseries\scriptsize] (b\r) at (\r*0.85,2.85) {\r};
+      \else\ifnum\r<8
+        \node[circle, draw=c2!45, fill=c2!8, minimum size=5.2mm, inner sep=0pt, font=\scriptsize, text=c2] (b\r) at (\r*0.85,2.85) {\r};
+      \else
+        \node[circle, draw=black!30, fill=black!3, minimum size=5.2mm, inner sep=0pt, font=\scriptsize, text=black!60] (b\r) at (\r*0.85,2.85) {\r};
+      \fi\fi\fi
+    }
+    \draw[->, ultra thick, c2] (b0.north) to[bend left=7]
+      node[pos=0.5, above, font=\sffamily\bfseries\scriptsize, text=c2] {$\delta_{\text{bin}} = 8$} (b8.north);
+
+    % --- Traccia 2: Bine ---
+    \node[anchor=west, font=\sffamily\bfseries\small, text=sapred] at (-0.2,1.85)
+      {Bine (base $-2$, passo $i = 0$)};
+    \node[anchor=east, font=\sffamily\scriptsize, text=sapred] at (12.95,1.85)
+      {$\text{rank } 0 \oplus \text{maschera } 1111_{-2} = -5 \equiv \mathbf{11} \pmod{16}$};
+    \foreach \r in {0,...,15} {
+      \ifnum\r=0
+        \node[circle, draw=sapred, fill=sapred!25, thick, minimum size=5.2mm, inner sep=0pt, font=\bfseries\scriptsize] (n\r) at (\r*0.85,0.95) {\r};
+      \else\ifnum\r=11
+        \node[circle, draw=sapred, fill=sapred!25, thick, minimum size=5.2mm, inner sep=0pt, font=\bfseries\scriptsize] (n\r) at (\r*0.85,0.95) {\r};
+      \else\ifnum\r>11
+        \node[circle, draw=sapred!45, fill=sapred!8, minimum size=5.2mm, inner sep=0pt, font=\scriptsize, text=sapred] (n\r) at (\r*0.85,0.95) {\r};
+      \else
+        \node[circle, draw=black!30, fill=black!3, minimum size=5.2mm, inner sep=0pt, font=\scriptsize, text=black!60] (n\r) at (\r*0.85,0.95) {\r};
+      \fi\fi\fi
+    }
+    % Uscita ciclica a sinistra dello 0
+    \draw[ultra thick, sapred, rounded corners=5pt] (n0.south) -- (0,0.12) -- (-0.55,0.12);
+    \draw[ultra thick, sapred, dashed] (-0.55,0.12) -- (-0.95,0.12);
+
+    % Rientro ciclico da destra fino all'11
+    \draw[ultra thick, sapred, dashed] (13.70,0.12) -- (13.30,0.12);
+    \draw[->, ultra thick, sapred, rounded corners=5pt] (13.30,0.12) --
+      node[pos=0.5, below, font=\sffamily\bfseries\scriptsize, text=sapred] {$\delta_{\text{bine}} = 5$}
+      (9.35,0.12) -- (n11.south);
+  \end{tikzpicture}}\\[0.5em]
+  \statcard{$s = \log_2 p$}{Stessi passi}{identico numero di round}\hfill
+  \statcard{$\tfrac{2}{3}$}{Rapporto $\delta_{\text{bine}}/\delta_{\text{bin}}$}{$\Rightarrow$ \textbf{$-33\%$} di distanza}\hfill
+  \statcard{$\alpha + n\beta$}{Costo Hockney}{invariato rispetto al binomiale}
+\end{frame}
+
+% 3 ---------------- ALBERI CON DISTANZE ----------------
+\begin{frame}[fragile]{Struttura a confronto ($p=16$) — Distanza ciclica sugli archi}
+  \centering
+  \resizebox{0.93\linewidth}{!}{%
+  \begin{tikzpicture}[font=\sffamily]
+    \tikzset{
+      tn/.style={circle, draw=#1, fill=#1!15, thick, minimum size=8.5mm,
+                 inner sep=0pt, font=\sffamily\bfseries\small, text=#1},
+      d1/.style={fill=white, draw=black!30, rounded corners=2pt, inner sep=1.3pt,
+                 font=\sffamily\scriptsize, text=black!75},
+      dhi/.style={fill=sapred!10, draw=sapred!70, rounded corners=2pt, inner sep=1.5pt,
+                  font=\sffamily\bfseries\scriptsize, text=sapred}
+    }
+    % --- BINE TREE ---
+    \node[font=\sffamily\bfseries] at (4.2,10.0) {Bine Tree (distanza media: $1.53$)};
+    \foreach \id/\x/\y in {0/2.5/8.8, 1/-0.8/7, 15/0.8/7, 3/3.2/7, 11/7.2/7,
+      14/0.8/5.2, 2/2.4/5.2, 4/4/5.2, 10/5.4/5.2, 12/6.8/5.2, 8/8.6/5.2,
+      5/4/3.4, 13/6.8/3.4, 9/8/3.4, 7/9.3/3.4, 6/9.3/1.7}
+      \node[tn=c\id] (t\id) at (\x,\y) {\id};
+    % Archi Bine con distanza ciclica min(|u-v|, 16-|u-v|)
+    \foreach \a/\b/\d in {0/1/1, 0/15/1, 15/14/1, 3/2/1, 3/4/1, 11/10/1, 11/12/1,
+      4/5/1, 12/13/1, 8/9/1, 8/7/1, 7/6/1}
+      \draw[thick, black!65] (t\a)--(t\b) node[midway, d1] {\d};
+    \foreach \a/\b/\d in {0/3/3, 0/11/5, 11/8/3}
+      \draw[very thick, sapred] (t\a)--(t\b) node[midway, dhi] {\d};
+
+    % --- BINOMIAL TREE ---
+    \begin{scope}[shift={(14.2,0)}]
+      \node[font=\sffamily\bfseries] at (2,10.0) {Binomial Tree (distanza media: $2.13$)};
+      \foreach \id/\x/\y in {0/2/8.8, 8/-1/7, 4/2/7, 2/4/7, 1/7/7,
+        12/-2/5.2, 10/-1/5.2, 9/0/5.2, 6/1.5/5.2, 5/2.5/5.2, 3/4/5.2,
+        14/-3/3.4, 13/-2/3.4, 11/-1/3.4, 7/1.5/3.4, 15/-3/1.7}
+        \node[tn=c\id] (r\id) at (\x,\y) {\id};
+      % Archi Binomial con distanza ciclica
+      \foreach \a/\b/\d in {0/1/1, 8/9/1, 4/5/1, 2/3/1, 12/13/1, 10/11/1, 6/7/1, 14/15/1}
+        \draw[thick, black!65] (r\a)--(r\b) node[midway, d1] {\d};
+      \foreach \a/\b/\d in {0/8/8, 0/4/4, 0/2/2, 8/12/4, 8/10/2, 4/6/2, 12/14/2}
+        \draw[very thick, sapred] (r\a)--(r\b) node[midway, dhi] {\d};
+    \end{scope}
+  \end{tikzpicture}}\\[0.2em]
+  {\footnotesize \textbullet\ \ In rosso gli archi con distanza $> 1$}
+\end{frame}
+
+% 5 ---------------- MPICH ----------------
+\begin{frame}{Il contributo in MPICH}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=\textwidth, height=0.68\textheight, keepaspectratio]{MPICH-arch.jpg}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \infocard{6.5cm}{1.15cm}{Libreria MPI di riferimento}{Vincitrice dell'\textbf{ACM Software System Award 2024}}\\[5pt]
+      \infocard{6.5cm}{1.15cm}{Contributo upstream (\texttt{PR \#8037})}{Pull Request aperta sul repository ufficiale \texttt{pmodels/mpich}}\\[5pt]
+      \infocard{6.5cm}{1.15cm}{Implementazione}{Algoritmi implementati in \texttt{src/mpi/coll} (Machine-independent Collectives)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 4 ---------------- COLLETTIVE ----------------
+\begin{frame}{Le 8 collettive implementate}
+  \centering
+  {\small\textbf{\color{sapred}Con radice}}\\[3pt]
+  \infocard{3.1cm}{1.5cm}{Bcast}{Latency \okmark\\Bandwidth}\hfill
+  \infocard{3.1cm}{1.5cm}{Reduce}{Latency \okmark\\Bandwidth \okmark}\hfill
+  \infocard{3.1cm}{1.5cm}{Scatter}{Albero Bine}\hfill
+  \infocard{3.1cm}{1.5cm}{Gather}{Albero Bine}\\[0.8em]
+  {\small\textbf{\color{sapred}Senza radice}}\\[3pt]
+  \infocard{3.1cm}{1.5cm}{Allgather}{4 varianti}\hfill
+  \infocard{3.1cm}{1.5cm}{Reduce-scatter}{3 varianti}\hfill
+  \infocard{3.1cm}{1.5cm}{Allreduce}{Latency \okmark\\Bandwidth \okmark}\hfill
+  \infocard{3.1cm}{1.5cm}{Alltoall}{Stile Bruck}\\[0.8em]
+  {\footnotesize Tutte le 16 varianti sono \textbf{bloccanti}\\[2pt]
+  \okmark\ = supporta anche $p \neq 2^k$ (5 varianti su 16)}
+\end{frame}
+
+\begin{frame}{Dettagli Implementativi in MPICH e Casi Limite}
+  \centering\vspace{0.1cm}
+  \infocard{6.3cm}{2.3cm}{Gestione $p \neq 2^k$ (5/16 varianti)}{%
+    Riduzione al massimo $2^k \le p$:\\
+    \texttt{Bcast\_lat}: invio parallelo ai $p-2^k$ extra.\\
+    \texttt{Reduce/Allreduce}: pairing dei primi $2e$ rank, con $e = p-2^k$.}\\[0.8em]
+  \infocard{6.3cm}{2.3cm}{Datatype non contigui \& \texttt{IN\_PLACE}}{%
+    Un solo \textit{packing} iniziale via \texttt{MPIR\_Localcopy} (Yaksa) evitando impacchettamenti ripetuti nel layer CH4.}\hfill
+  \infocard{6.3cm}{2.3cm}{Memoria Sicura \& Offset}{%
+    Allocazione memoria via \texttt{MPIR\_CHKLMEM\_MALLOC} e allineamento con \texttt{true\_lb} per lower bound $\neq 0$.}
+\end{frame}
+
+
+% 6 ---------------- PICO ----------------
+\begin{frame}{Integrazione in PICO}
+  \centering\vspace{0.3cm}
+  \begin{tikzpicture}[>=Latex]
+    \node[draw=sapred!40, fill=sapred!5, rounded corners=4pt, text width=3.7cm, align=center,
+          inner sep=6pt, minimum height=3cm] (a)
+      {{\bfseries\color{sapred}1. JSON \& TUI}\\[5pt]\ttfamily\scriptsize bine\_imp = send\_remap};
+    \node[draw=sapred!40, fill=sapred!5, rounded corners=4pt, text width=3.7cm, align=center,
+          inner sep=6pt, minimum height=3cm, right=1cm of a] (b)
+      {{\bfseries\color{sapred}2. CVAR}\\[5pt]\ttfamily\scriptsize \ldots\_ALGORITHM=bine\\\ldots\_BINE\_TYPE=send\_remap};
+    \node[draw=sapred!40, fill=sapred!5, rounded corners=4pt, text width=3.7cm, align=center,
+          inner sep=6pt, minimum height=3cm, right=1cm of b] (c)
+      {{\bfseries\color{sapred}3. SLURM}\\[5pt]\small Leonardo\\tempo = max tra i rank};
+    \draw[->, ultra thick, sapred] (a)--(b);
+    \draw[->, ultra thick, sapred] (b)--(c);
+  \end{tikzpicture}\\[1.2em]
+\end{frame}
+
+% 7 ---------------- METODOLOGIA 1: VALIDAZIONE ----------------
+\begin{frame}{Validazione della correttezza}
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Suite nativa MPICH (\texttt{make testing})}
+        \begin{itemize}\setlength\itemsep{6pt}
+          \item Esteso \texttt{coll\_cvars.txt} per coprire tutte le 8 collettive e le 16 varianti.
+          \item Testate varianti di permutazione (\texttt{Permute}, \texttt{Send Remap}, \texttt{Block by Block}, \texttt{Two Blocks}).
+          \item Verifica su esecuzioni intra-nodo e multi-nodo.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Test custom in C (casi limite MPI)}
+        \begin{itemize}\setlength\itemsep{6pt}
+          \item \textbf{Datatype non contigui:} \texttt{struct} con padding, vettori strided, $lb \neq 0$ (packing via \texttt{MPIR\_Localcopy}).
+          \item \textbf{Buffer e operatori:} \texttt{MPI\_IN\_PLACE}, \texttt{MPI\_Op} custom, radici arbitrarie ($\text{root} \neq 0$).
+          \item \textbf{Precisione FP:} fallback su \texttt{float} in \texttt{Allreduce\_lat} ($p \ge 7$).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 8 ---------------- METODOLOGIA 2: SETUP SPERIMENTALE ----------------
+\begin{frame}{Setup sperimentale su Leonardo}
+  \centering\vspace{0.2cm}
+  \infocard{4.5cm}{3.1cm}{Leonardo Booster (CINECA)}{Xeon Platinum 8358 (32c)\\512\,GB RAM \ \\200G HDR \textbf{Dragonfly+} \textbullet\ \ 1 proc./nodo}\hfill
+  \infocard{4.4cm}{3.1cm}{Spazio dei test}{\Large\bfseries 4--128 nodi\\[3pt]32\,B--512\,MiB\\[4pt]\footnotesize vincolo $p = 2^k$}\hfill
+  \infocard{4.4cm}{3.1cm}{Protocollo PICO}{Warmup $20\%$\\Sincronizzazione \texttt{MPI\_Barrier}\\Tempo = max tra i rank}\\[1.1em]
+  \begin{tikzpicture}
+    \node[draw=sapred!45, fill=sapred!6, rounded corners=4pt, text width=13.8cm,
+          align=center, inner sep=7pt]
+      {\small\textbf{Metrica:} Speedup $= T_{\text{BestOther}} / T_{\text{Bine}}$ \quad\textbullet\quad
+       \textbf{Confronto:} vs \textbf{ALL} (intera libreria MPICH) e vs \textbf{Tree/Butterfly} (algoritmi logaritmici)};
+  \end{tikzpicture}
+\end{frame}
+
+% 9-11 ---------------- HEATMAP ----------------
+\newcommand{\benchH}{0.64\textheight}
+
+\begin{frame}{Benchmark: Broadcast}
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    {\small\textbf{Bcast vs ALL}\par\vspace{0.2em}}
+    \includegraphics[width=\linewidth, height=0.55\textheight, keepaspectratio]{leonardo_bcast_bine_vs_all.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    {\small\textbf{Bcast vs Tree/Butterfly}\par\vspace{0.2em}}
+    \includegraphics[width=\linewidth, height=0.55\textheight, keepaspectratio]{leonardo_bcast_bine_vs_tree_butterfly.pdf}
+  \end{minipage}\\[0.35em]
+  \begin{tikzpicture}
+    \node[draw=sapred!35, fill=sapred!5, rounded corners=3pt, text width=14.1cm,
+          align=center, inner sep=4pt, font=\scriptsize]
+      {\textbf{Asse X} = \# nodi ($4\text{--}128$) \ \textbullet\ \ \textbf{Asse Y} = dimensione buffer ($32\,\text{B--}512\,\text{MiB}$)\\
+       \textbf{Cella} = variante Bine migliore (\texttt{BiL} = Latency, \texttt{BiBdw} = Bandwidth, \texttt{Bi} = singola) \\
+       \textbf{Speedup} = $T_{\text{BestOther}}/T_{\text{Bine}}$ (\textbf{\color{c1}verde $>1\times$} Bine vince, \textbf{\color{sapred}rosso $<1\times$} perde) \ \textbullet\ \ Picco Bcast: \textbf{$1.40\times$}};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Benchmark: Gather e Scatter vs ALL}
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    {\small\textbf{Gather}\par\vspace{0.2em}}
+    \includegraphics[width=\linewidth, height=\benchH, keepaspectratio]{leonardo_gather_bine_vs_all.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    {\small\textbf{Scatter}\par\vspace{0.2em}}
+    \includegraphics[width=\linewidth, height=\benchH, keepaspectratio]{leonardo_scatter_bine_vs_all.pdf}
+  \end{minipage}\\[0.6em]
+  Picchi: \textbf{$2.95\times$} (Gather) \ \textbullet\ \ \textbf{$1.87\times$} (Scatter)
+\end{frame}
+
+\begin{frame}{Benchmark: Alltoall vs ALL e vs Bruck}
+  \centering
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    {\small\textbf{vs ALL}\par\vspace{0.2em}}
+    \includegraphics[width=\linewidth, height=0.60\textheight, keepaspectratio]{leonardo_alltoall_bine_vs_all.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}\centering
+    {\small\textbf{vs Tree/Butterfly}\par\vspace{0.2em}}
+    \includegraphics[width=\linewidth, height=0.60\textheight, keepaspectratio]{leonardo_alltoall_bine_vs_tree_butterfly.pdf}
+  \end{minipage}\\[0.4em]
+  {\footnotesize \textbf{vs ALL:} Pairwise e Scattered dominano su grandi taglie (\texttt{Bi} indica la variante Bine testata; il rosso indica che Pairwise/Scattered prevale) \ \textbullet\ \ \textbf{vs Bruck:} fino a \textbf{$2.20\times$}}
+\end{frame}
+
+% 12 ---------------- SINTESI ----------------
+\begin{frame}{Risultati in sintesi (4--128 nodi)}
+  \centering
+  \begin{minipage}[c]{0.49\linewidth}\centering
+    {\small\textbf{Bine vs ALL}\par\vspace{0.15em}}
+    \includegraphics[width=\linewidth, height=0.62\textheight, keepaspectratio]{boxplot_bine_vs_all_multinodes.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.49\linewidth}\centering
+    {\small\textbf{Bine vs Tree/Butterfly}\par\vspace{0.15em}}
+    \includegraphics[width=\linewidth, height=0.62\textheight, keepaspectratio]{boxplot_bine_vs_tree_butterfly_multinodes.pdf}
+  \end{minipage}\\[0.35em]
+  {\scriptsize \textbf{Come leggere i boxplot:} \textbf{Asse Y} = collettiva (tra parentesi il Win Rate $\%$) \ \textbullet\ \ \textbf{Asse X} = improvement $(T_{\text{BestOther}}/T_{\text{Bine}}-1)\%$ dove Bine vince \ \textbullet\ \ \textbf{Box} = 25°--75° percentile, \textbf{linea} = mediana, \textbf{punto} = media, \textbf{cerchi} = outlier}
+\end{frame}
+
+% 13 ---------------- TABELLA ----------------
+\begin{frame}{Risultati in sintesi (riepilogo numerico)}
+  \centering\small
+  \setlength{\tabcolsep}{11pt}\renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{\textcolor{sapred}{vs Tree/Butterfly}}} & \multicolumn{2}{c}{\textbf{\textcolor{sapred}{vs ALL}}} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    \textbf{Collettiva} & \textbf{Win} & \textbf{Max} & \textbf{Win} & \textbf{Max} \\ \midrule
+    \textbf{Reduce}         & \wincell{96.2\%} & 1.72$\times$ & \wincell{96.2\%} & 1.72$\times$ \\
+    \textbf{Scatter}        & \wincell{89.8\%} & \wincell{2.01$\times$} & \wincell{87.8\%} & 1.87$\times$ \\
+    \textbf{Gather}         & \wincell{85.7\%} & \wincell{2.97$\times$} & \wincell{85.7\%} & 2.95$\times$ \\
+    \textbf{Alltoall}       & \wincell{89.8\%} & \wincell{2.20$\times$} & 6.1\% & 1.01$\times$ \\
+    \textbf{Allgather}      & 76.6\% & 1.79$\times$ & 61.7\% & 1.64$\times$ \\
+    \textbf{Reduce-Scatter} & 70.2\% & \wincell{2.50$\times$} & 31.9\% & 1.39$\times$ \\
+    \textbf{Bcast}          & 66.0\% & 1.40$\times$ & 64.2\% & 1.40$\times$ \\
+    \textbf{Allreduce}      & 34.0\% & 1.17$\times$ & 34.0\% & 1.17$\times$ \\ \bottomrule
+  \end{tabular}
+\end{frame}
+
+% 15 ---------------- CONCLUSIONI ----------------
+\begin{frame}{Conclusioni}
+  \begin{block}{Contributi principali del tirocinio}
+    \begin{itemize}\setlength\itemsep{6pt}
+      \item \textbf{8 collettive bloccanti (16 varianti):} implementate nel core di MPICH (\texttt{src/mpi/coll}).
+      \item \textbf{Contributo su PICO:} integrata la logica di selezione delle varianti Bine e della dimensione dei segmenti.
+      \item \textbf{Pull Request ufficiale (\texttt{PR \#8037}):} proposta l'integrazione nel repository ufficiale \texttt{pmodels/mpich}.
+      \item \textbf{Rispettato lo standard di MPICH:} supportati \texttt{MPI\_IN\_PLACE}, datatype derivati non contigui, \texttt{MPI\_Op} custom e $\text{root} \neq 0$.
+      \item \textbf{Valutazione su Leonardo (4--128 nodi):} speedup fino a \textbf{$2.95\times$} sulle collettive con radice e \textbf{$2.20\times$} a parità di costo teorico.
     \end{itemize}
+  \end{block}
 \end{frame}
 
-\begin{frame}{Architettura di MPICH}
-    \begin{columns}[c]
-        \begin{column}{0.48\textwidth}
-            \begin{itemize}
-                \item Implementazione MPI standard di riferimento ad alte prestazioni.
-                \item Struttura modulare a livelli:
-                \begin{itemize}
-                    \item \textbf{MPI Layer}: API standard esposte.
-                    \item \textbf{Coll Framework} (\texttt{src/mpi/coll}): algoritmi per le collettive.
-                    \item \textbf{CH4 Device}: layer di comunicazione a bassa latenza.
-                    \item \textbf{Yaksa}: gestione datatype derivati e vettori non contigui.
-                \end{itemize}
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.52\textwidth}
-            \centering
-            \includegraphics[width=\textwidth]{MPICH-arch.jpg}
-        \end{column}
-    \end{columns}
-\end{frame}
-
-\begin{frame}{Alberi Bine vs Binomiali: Scelta del Partner}
-    \begin{itemize}
-        \item Comunicazione organizzata in $s = \log_2 p$ passi ($i \in [0, s-1]$).
+% 16 ---------------- SVILUPPI FUTURI ----------------
+\begin{frame}{Sviluppi futuri}
+  \begin{block}{Estensioni e integrazione upstream}
+    \begin{itemize}\setlength\itemsep{8pt}
+      \item \textbf{Merge upstream:} completamento della revisione della \texttt{PR \#8037} e selezione automatica senza \texttt{CVAR}.
+      \item \textbf{Supporto generale $p \neq 2^k$:} estensione alle rimanenti varianti (oltre alle 5 già coperte).
+      \item \textbf{Collettive non bloccanti:} implementazione tramite framework \textbf{TSP} di MPICH (offloading su DAG).
     \end{itemize}
-
-    \vspace{0.2em}
-    \begin{columns}[T]
-        \begin{column}{0.48\textwidth}
-            \textbf{Binomial Tree (Base 2):}
-            \begin{itemize}
-                \item Salto: $\delta_{\text{bin}}(i) = 2^{s - i - 1}$
-                \item Partner: $r_{\text{partner}} = r \oplus \delta_{\text{bin}}(i)$
-            \end{itemize}
-        \end{column}
-
-        \begin{column}{0.48\textwidth}
-            \textbf{Bine Tree (Base $-2$):}
-            \begin{itemize}
-                \item Salto: $\delta_{\text{bine}}(i) \approx \frac{2^{s-i}}{3}$
-                \item Partner (maschera $s-i$ bit a 1):
-                \[
-                    r_{\text{partner}} = \text{nb2rank}\big(\text{rank2nb}(r) \oplus m_{s-i}\big)
-                \]
-            \end{itemize}
-        \end{column}
-    \end{columns}
-
-    \vspace{0.4em}
-    \begin{center}
-        \textbf{Rapporto teorico tra le distanze:}
-        \[
-            \frac{\delta_{\text{bine}}(i)}{\delta_{\text{bin}}(i)} = \frac{\frac{2}{3} \cdot 2^{s-i-1}}{2^{s-i-1}} = \frac{2}{3} \implies \mathbf{-33\% \text{ distanza logica}}
-        \]
-    \end{center}
+  \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Alberi Bine vs Binomiali: Struttura a Confronto}
-    \begin{columns}[T]
-        \begin{column}{0.5\textwidth}
-            \centering
-            \textbf{Bine Tree ($p=16$)}\\[1ex]
-            \resizebox{0.95\textwidth}{!}{%
-            \begin{tikzpicture}[font=\sffamily, >=Latex]
-            \useasboundingbox (-2, 1.2) rectangle (10.2, 9.4);
-            \tikzset{
-                tn/.style={circle, draw=#1, fill=#1!15, thick, minimum size=8.5mm, 
-                           inner sep=0pt, font=\sffamily\bfseries\small, text=#1}
-            }
-            \node[tn=c0] (t0) at (2, 8.8) {0};
-            \node[tn=c1]  (t1)  at (-0.8, 7) {1};
-            \node[tn=c15] (t15) at (1,    7) {15};
-            \node[tn=c3]  (t3)  at (3,    7) {3};
-            \node[tn=c11] (t11) at (7,    7) {11};
-
-            \node[tn=c14] (t14) at (-1.5, 5.2) {14};
-            \node[tn=c2]  (t2)  at (2,    5.2) {2};
-            \node[tn=c4]  (t4)  at (3.8,  5.2) {4};
-            \node[tn=c10] (t10) at (5.8,  5.2) {10};
-            \node[tn=c12] (t12) at (7,    5.2) {12};
-            \node[tn=c8]  (t8)  at (8.5,  5.2) {8};
-
-            \node[tn=c5]  (t5)  at (3.8, 3.4) {5};
-            \node[tn=c13] (t13) at (7.5, 3.4) {13};
-            \node[tn=c9]  (t9)  at (8.5, 3.4) {9};
-            \node[tn=c7]  (t7)  at (9.5, 3.4) {7};
-
-            \node[tn=c6]  (t6)  at (9.5, 1.7) {6};
-
-            \draw[thick] (t0) -- (t1);
-            \draw[thick] (t0) -- (t15);
-            \draw[thick] (t0) -- (t3);
-            \draw[thick] (t0) -- (t11);
-            \draw[thick] (t1)  -- (t14);
-            \draw[thick] (t3)  -- (t2);
-            \draw[thick] (t3)  -- (t4);
-            \draw[thick] (t11) -- (t10);
-            \draw[thick] (t11) -- (t12);
-            \draw[thick] (t11) -- (t8);
-            \draw[thick] (t4) -- (t5);
-            \draw[thick] (t8) -- (t13);
-            \draw[thick] (t8) -- (t9);
-            \draw[thick] (t8) -- (t7);
-            \draw[thick] (t7) -- (t6);
-            \end{tikzpicture}%
-            }
-        \end{column}
-
-        \begin{column}{0.5\textwidth}
-            \centering
-            \textbf{Binomial Tree ($p=16$)}\\[1ex]
-            \resizebox{0.95\textwidth}{!}{%
-            \begin{tikzpicture}[font=\sffamily, >=Latex]
-            \useasboundingbox (-3.6, 1.2) rectangle (7.6, 9.4);
-            \tikzset{
-                tn/.style={circle, draw=#1, fill=#1!15, thick, minimum size=8.5mm, 
-                           inner sep=0pt, font=\sffamily\bfseries\small, text=#1}
-            }
-            \node[tn=c0] (r0) at (2, 8.8) {0};
-            \node[tn=c8]  (r8)  at (-1, 7) {8};
-            \node[tn=c4]  (r4)  at (2,    7) {4};
-            \node[tn=c2]  (r2)  at (4,    7) {2};
-            \node[tn=c1]  (r1)  at (7,    7) {1};
-
-            \node[tn=c12] (r12) at (-2, 5.2) {12};
-            \node[tn=c10] (r10) at (-1, 5.2) {10};
-            \node[tn=c9]  (r9)  at (0,   5.2) {9};
-            \node[tn=c6]  (r6)  at (1.5, 5.2) {6};
-            \node[tn=c5]  (r5)  at (2.5, 5.2) {5};
-            \node[tn=c3]  (r3)  at (4,   5.2) {3};
-
-            \node[tn=c14] (r14) at (-3, 3.4) {14};
-            \node[tn=c13] (r13) at (-2, 3.4) {13};
-            \node[tn=c11] (r11) at (-1, 3.4) {11};
-            \node[tn=c7]  (r7)  at (1.5, 3.4) {7};
-
-            \node[tn=c15] (r15) at (-3, 1.7) {15};
-
-            \draw[thick] (r0) -- (r8);
-            \draw[thick] (r0) -- (r4);
-            \draw[thick] (r0) -- (r2);
-            \draw[thick] (r0) -- (r1);
-            \draw[thick] (r8) -- (r12);
-            \draw[thick] (r8) -- (r10);
-            \draw[thick] (r8) -- (r9);
-            \draw[thick] (r4) -- (r6);
-            \draw[thick] (r4) -- (r5);
-            \draw[thick] (r2) -- (r3);
-            \draw[thick] (r12) -- (r14);
-            \draw[thick] (r12) -- (r13);
-            \draw[thick] (r10) -- (r11);
-            \draw[thick] (r6)  -- (r7);
-            \draw[thick] (r14) -- (r15);
-            \end{tikzpicture}%
-            }
-        \end{column}
-    \end{columns}
+\begin{frame}[standout]
+  \Huge Fine\\[0.3em]
 \end{frame}
 
-\begin{frame}{Benchmark: Broadcast su Cluster Leonardo}
-    \begin{columns}[c]
-        \begin{column}{0.48\textwidth}
-            \centering
-            \textbf{Bine vs ALL}\\[0.5ex]
-            \includegraphics[width=0.98\textwidth]{leonardo_bcast_bine_vs_all.pdf}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \centering
-            \textbf{Bine vs Tree/Butterfly}\\[0.5ex]
-            \includegraphics[width=0.98\textwidth]{leonardo_bcast_bine_vs_tree_butterfly.pdf}
-        \end{column}
-    \end{columns}
-    \vspace{0.3em}
-    \begin{itemize}
-        \item \textbf{Messaggi piccoli ($\le 2$\,KiB)}: la variante latenza vince nettamente (fino a \textbf{$1.40\times$} su 64 nodi).
-        \item \textbf{Messaggi grandi}: la variante bandwidth compete con \texttt{pipelined\_tree} (segmentazione del buffer).
-    \end{itemize}
+% ============================================================
+% SLIDE DI BACKUP (da incollare dopo il frame "Fine")
+% ============================================================
+\appendix
+\setbeamertemplate{frame footer}{}
+
+% --- BACKUP 1: MODELLO DI HOCKNEY ---
+\begin{frame}{Backup: Costi Teorici nel Modello di Hockney ($T = \alpha + n\beta + n\gamma$)}
+  \centering\scriptsize
+  \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{ll>{\centering\arraybackslash}p{5.2cm}l}
+    \toprule
+    \textbf{Collettiva} & \textbf{Variante} & \textbf{Costo Bine ($p = 2^k$)} & \textbf{Confronto Teorico} \\
+    \midrule
+    \textbf{Bcast} & Lat / Bdw &
+      \textit{Lat:} $\log_2 p\,\alpha + n\log_2 p\,\beta$ \newline
+      \textit{Bdw:} $2\log_2 p\,\alpha + 2n\frac{p-1}{p}\beta$ &
+      = Binomial / Rabenseifner \\
+    \midrule
+    \textbf{Reduce} & Lat / Bdw &
+      \textit{Lat:} $\log_2 p\,\alpha + n\log_2 p(\beta+\gamma)$ \newline
+      \textit{Bdw:} $2\log_2 p\,\alpha + 2n\frac{p-1}{p}\beta + n\frac{p-1}{p}\gamma$ &
+      = Binomial / Rabenseifner \\
+    \midrule
+    \textbf{Scatter / Gather} & Albero Bine &
+      $\log_2 p\,\alpha + n\frac{p-1}{p}\beta$ &
+      = Albero Binomiale \\
+    \midrule
+    \textbf{Allreduce} & Lat / Bdw &
+      \textit{Lat:} $\log_2 p\,\alpha + n\log_2 p(\beta+\gamma)$ \newline
+      \textit{Bdw:} $2\log_2 p\,\alpha + 2n\frac{p-1}{p}\beta + n\frac{p-1}{p}\gamma$ &
+      = Rec. Doubling / Rabenseifner \\
+    \midrule
+    \textbf{Reduce-scatter} & Perm / Remap &
+      \textit{Perm:} $\log_2 p\,\alpha + n\frac{p-1}{p}(\beta+\gamma)$ \newline
+      \textit{Remap:} $(\log_2 p + 1)\alpha + n\beta + n\frac{p-1}{p}\gamma$ &
+      = Rec. Halving ($+\alpha$ Remap) \\
+    \midrule
+    \textbf{Allgather} & Perm / 2-Blk &
+      \textit{Perm:} $\log_2 p\,\alpha + n\frac{p-1}{p}\beta$ \newline
+      \textit{2-Blk:} $2\log_2 p\,\alpha + n\frac{p-1}{p}\beta$ &
+      = Rec. Doubling \\
+    \midrule
+    \textbf{Alltoall} & Rotazione Bine &
+      $\log_2 p\,\alpha + \frac{n}{2}\log_2 p\,\beta$ &
+      = Bruck ($< n\beta$ di Pairwise) \\
+    \bottomrule
+  \end{tabular}\\[0.4em]
 \end{frame}
 
-\begin{frame}{Benchmark: Gather su Cluster Leonardo}
-    \begin{columns}[c]
-        \begin{column}{0.48\textwidth}
-            \centering
-            \textbf{Bine vs ALL}\\[0.5ex]
-            \includegraphics[width=0.98\textwidth]{leonardo_gather_bine_vs_all.pdf}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \centering
-            \textbf{Bine vs Tree/Butterfly}\\[0.5ex]
-            \includegraphics[width=0.98\textwidth]{leonardo_gather_bine_vs_tree_butterfly.pdf}
-        \end{column}
-    \end{columns}
-    \vspace{0.3em}
-    \begin{itemize}
-        \item \textbf{Collettiva con i migliori risultati}: speedup fino a \textbf{$2.95\times$} (+195\%) su 64 nodi e \textbf{$2.64\times$} su 128 nodi (8\,MiB).
-        \item La località di Bine elimina la congestione verso la radice quando il volume accumulato cresce.
-    \end{itemize}
-\end{frame}
-
-\begin{frame}{Benchmark: Allreduce su Cluster Leonardo}
-    \begin{columns}[c]
-        \begin{column}{0.48\textwidth}
-            \centering
-            \textbf{Bine vs ALL}\\[0.5ex]
-            \includegraphics[width=0.98\textwidth]{leonardo_allreduce_bine_vs_all_mean.pdf}
-        \end{column}
-        \begin{column}{0.48\textwidth}
-            \centering
-            \textbf{Bine vs Tree/Butterfly}\\[0.5ex]
-            \includegraphics[width=0.98\textwidth]{leonardo_allreduce_bine_vs_tree_butterfly.pdf}
-        \end{column}
-    \end{columns}
-    \vspace{0.3em}
-    \begin{itemize}
-        \item \textbf{Messaggi piccoli}: variante latenza vince sul binomiale (\textbf{$1.17\times$} a 64 nodi).
-        \item \textbf{Messaggi grandi}: pareggio con \textit{Rabenseifner} ($0.97\times$--$1.02\times$); supera \textit{Ring} su 64--128 nodi per degradazione della latenza $2(p-1)\alpha$.
-    \end{itemize}
+% --- BACKUP 2: VARIANTI DI PERMUTAZIONE ---
+\begin{frame}{Backup: Varianti di Permutazione (\texttt{Allgather} e \texttt{Reduce-scatter})}
+  \centering\vspace{0.1cm}
+  \infocard{6.3cm}{2.3cm}{1. Permute (Default)}{%
+    Riordino in memoria tramite cicli disgiunti (\texttt{MPII\_Bine\_reorder\_blocks}).\\
+    \textbf{1 msg/passo}, zero overhead di rete; ideale per messaggi piccoli.}\hfill
+  \infocard{6.3cm}{2.3cm}{2. Send Remap}{%
+    Trasmette blocchi contigui come se fossero permutati + \textbf{1 passo finale} di scambio.\\
+    Evita copie locali; ottimo su molti nodi.}\\[0.8em]
+  \infocard{6.3cm}{2.3cm}{3. Block by Block}{%
+    Invia ogni singolo blocco separatamente ($(p-1)\alpha$ messaggi).\\
+    Zero permutazioni e massimo overlap calcolo/rete su grandi buffer.}\hfill
+  \infocard{6.3cm}{2.3cm}{4. Two Blocks (solo Allgather)}{%
+    Sfrutta la contiguità circolare del buffer: al più \textbf{2 msg/passo} ($2\log_2 p\,\alpha$).\\
+    Nessun riordino post-comunicazione.}
 \end{frame}
 
 \end{document}
